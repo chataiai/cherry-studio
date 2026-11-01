@@ -2965,7 +2965,7 @@
   "onboarding.welcome.other_provider": "ตั้งค่าผู้ให้บริการอื่น",
   "onboarding.welcome.setup_hint": "คุณสามารถเปลี่ยนผู้ให้บริการได้ตลอดเวลาในการตั้งค่า",
   "onboarding.welcome.subtitle": "เชื่อมต่อผู้ให้บริการเพื่อปลดล็อก AI Workstation แบบครบวงจรของคุณ",
-  "onboarding.welcome.title": "ยินดีต้อนรับสู่ Cherry Studio",
+  "onboarding.welcome.title": "ยินดีต้อนรับสู่ SkinBuddy Studio",
   "openclaw.error.select_provider_model": "กรุณาเลือกผู้ให้บริการและโมเดลก่อน",
   "openclaw.gateway.open_dashboard": "เปิด OpenClaw",
   "openclaw.title": "OpenClaw",

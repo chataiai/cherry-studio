@@ -8,7 +8,8 @@ import { cn } from '@cherrystudio/ui/lib/utils'
 const buttonVariants = cva(
   cn(
     'inline-flex items-center justify-center gap-2 whitespace-nowrap',
-    'rounded-md font-normal transition-all',
+    'rounded-md font-normal duration-200 ease-out transition-[color,background-color,border-color,box-shadow,transform]',
+    'hover:-translate-y-0.5 hover:shadow-sm',
     'disabled:pointer-events-none disabled:opacity-40',
     "shrink-0 outline-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_.lucide:not(.lucide-custom)]:text-current [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     'data-[busy=true]:cursor-progress data-[busy=true]:opacity-40',

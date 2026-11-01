@@ -994,7 +994,7 @@
           "children": [
             {
               "category": "preferences",
-              "defaultValue": "#00b96b",
+              "defaultValue": "#1677FF",
               "originalKey": "colorPrimary",
               "status": "classified",
               "targetKey": "ui.theme_user.color_primary",

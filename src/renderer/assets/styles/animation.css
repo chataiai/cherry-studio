@@ -334,3 +334,27 @@
     background-color: color-mix(in srgb, var(--primary) 18%, transparent);
   }
 }
+
+/* 欢迎页品牌区入场编排：fade-in + 上移 8px，每层间隔 120ms 依次亮相 */
+@keyframes animation-brand-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animation-brand-reveal {
+  animation: animation-brand-reveal 400ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animation-brand-reveal {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}

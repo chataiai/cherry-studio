@@ -441,10 +441,25 @@ export default function OnboardingPage({
             {step === 'welcome' && (
               <div className="flex h-full w-full items-center justify-center px-6 pb-20">
                 <div className="flex w-full max-w-[420px] flex-col items-center">
-                  <img src={AppLogo} alt="Cherry Studio" className="size-16 rounded-xl" />
+                  <img
+                    src={AppLogo}
+                    alt="美业伙伴 SkinBuddy Studio"
+                    className="animation-brand-reveal size-16 rounded-xl"
+                  />
                   <div className="mt-5 flex flex-col gap-2 text-center">
-                    <h1 className="m-0 font-semibold text-2xl text-foreground">{t('onboarding.welcome.title')}</h1>
-                    <p className="m-0 text-muted-foreground text-sm">{t('onboarding.welcome.subtitle')}</p>
+                    <h1
+                      className="animation-brand-reveal m-0 font-semibold text-[30px] text-[#1F2329]"
+                      style={{ animationDelay: '120ms' }}>
+                      欢迎使用 SkinBuddy Studio
+                    </h1>
+                    <p className="animation-brand-reveal m-0 text-[22px] text-foreground" style={{ animationDelay: '240ms' }}>
+                      美业伙伴
+                    </p>
+                    <p
+                      className="animation-brand-reveal m-0 text-muted-foreground text-[15px]"
+                      style={{ animationDelay: '360ms' }}>
+                      AI 原生美业操作系统
+                    </p>
                   </div>
                   <div className="mt-8 flex w-full flex-col gap-3">
                     <Button
