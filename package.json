@@ -1,6 +1,6 @@
 {
   "name": "CherryStudio",
-  "version": "2.1.10",
+  "version": "1.0.0",
   "private": true,
   "description": "A powerful AI assistant for producer.",
   "homepage": "https://github.com/CherryHQ/cherry-studio",
@@ -476,6 +476,7 @@
     "pako": "1.0.11",
     "partial-json": "0.1.7",
     "pdf-lib": "^1.17.1",
+    "png-to-ico": "^3.0.2",
     "postcss": "8.5.6",
     "qrcode": "^1.5.4",
     "qrcode.react": "^4.2.0",

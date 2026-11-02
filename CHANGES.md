@@ -86,3 +86,9 @@
 - 提取阈值 L>100，彻底剔除原深色圆形底的细微渐变，避免残留浅色圆环/杂边
 - src/renderer/assets/images/logo.png(512)、build/icon.png(1024)、build/logo.png(512)、build/icons/16~1024 — 全部重新生成（build/icon.ico / build/icon.icns 仍待转换）
 - 说明：外形改为圆角方形，图形仍为 Electron 官方默认图标的轨道线与电子点
+
+## 任务7：打包正式版准备（Windows NSIS）
+- package.json version → 1.0.0（原为 2.1.10）
+- electron-builder.yml — productName 已是 SkinBuddy Studio，appId 保持 com.kangfenmao.CherryStudio；win.executableName / nsis 配置无需改动
+- build/icon.png → build/icon.ico — 新增 devDep png-to-ico@3.0.2（npmmirror），新增 scripts/convert-png-to-ico.cjs；输出含 256/48/32/16 四个 entry；ICO magic 校验通过；旧 icns 未覆盖（macOS 非本次目标）
+- resources/cherry-studio/release-history.json — 头部追加 1.0.0 条目（2026-11-02，说明「SkinBuddy Studio 首个内部正式版」），解决打包时报错「must contain current stable version 1.0.0」；releaseNotes 采用完整双语段落 `<!--LANG:en-->` + `<!--LANG:zh-CN-->` + `<!--LANG:END-->`，结构与所有历史条目完全一致（en 段为简短说明 "First internal release of SkinBuddy Studio."）
