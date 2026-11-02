@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
  * above the setter, LOGS_DIR would come back as the undiverted default.
  */
 
+// The default suffix is 'DevIsolated' as of the dev-isolation change.
 const DEFAULT_LOGS = '/default/Logs/CherryStudio'
 const DEFAULT_USER_DATA = '/default/userData/CherryStudio'
 const DEV_PROFILE_ROOT = '/private/tmp/cherry-profile'
@@ -113,8 +114,19 @@ describe('LOGS_DIR dev diversion', () => {
     stubPlatform('darwin')
     const { setAppLogsPath } = stubElectron()
     const { LOGS_DIR } = await loadConstants()
-    expect(setAppLogsPath).toHaveBeenCalledWith(`${DEFAULT_LOGS}Dev`)
-    expect(LOGS_DIR).toBe(`${DEFAULT_LOGS}Dev`)
+    expect(setAppLogsPath).toHaveBeenCalledWith(`${DEFAULT_LOGS}DevIsolated`)
+    expect(LOGS_DIR).toBe(`${DEFAULT_LOGS}DevIsolated`)
+  })
+
+  // Regression guard for dev launches that report isPackaged=true: electron-vite
+  // injects NODE_ENV=development, and that alone must keep the run isolated.
+  it('dev NODE_ENV with isPackaged=true still suffixes logs', async () => {
+    stubPlatform('darwin')
+    vi.stubEnv('NODE_ENV', 'development')
+    const { setAppLogsPath } = stubElectron({ isPackaged: true })
+    const { LOGS_DIR } = await loadConstants()
+    expect(setAppLogsPath).toHaveBeenCalledWith(`${DEFAULT_LOGS}DevIsolated`)
+    expect(LOGS_DIR).toBe(`${DEFAULT_LOGS}DevIsolated`)
   })
 
   it('dev Windows: nests logs under the suffixed userData (win32 semantics)', async () => {
@@ -123,7 +135,7 @@ describe('LOGS_DIR dev diversion', () => {
     const { setAppLogsPath } = stubElectron({ userData: 'C:\\Users\\dev\\AppData\\Roaming\\CherryStudio' })
     const { LOGS_DIR } = await loadConstants()
     vi.doUnmock('node:path')
-    const expected = 'C:\\Users\\dev\\AppData\\Roaming\\CherryStudioDev\\logs'
+    const expected = 'C:\\Users\\dev\\AppData\\Roaming\\CherryStudioDevIsolated\\logs'
     expect(setAppLogsPath).toHaveBeenCalledWith(expected)
     expect(LOGS_DIR).toBe(expected)
   })
@@ -132,7 +144,7 @@ describe('LOGS_DIR dev diversion', () => {
     stubPlatform('linux')
     stubElectron()
     const { LOGS_DIR } = await loadConstants()
-    expect(LOGS_DIR).toBe(path.join(`${DEFAULT_USER_DATA}Dev`, 'logs'))
+    expect(LOGS_DIR).toBe(path.join(`${DEFAULT_USER_DATA}DevIsolated`, 'logs'))
   })
 
   it('dev: honors the configured CS_DEV_USER_DATA_SUFFIX', async () => {
@@ -143,12 +155,12 @@ describe('LOGS_DIR dev diversion', () => {
     expect(LOGS_DIR).toBe(`${DEFAULT_LOGS}DevQuito`)
   })
 
-  it('dev: blank configured suffix falls back to Dev', async () => {
+  it('dev: blank configured suffix falls back to DevIsolated', async () => {
     stubPlatform('darwin')
     vi.stubEnv('CS_DEV_USER_DATA_SUFFIX', '   ')
     stubElectron()
     const { LOGS_DIR } = await loadConstants()
-    expect(LOGS_DIR).toBe(`${DEFAULT_LOGS}Dev`)
+    expect(LOGS_DIR).toBe(`${DEFAULT_LOGS}DevIsolated`)
   })
 
   it('dev: a traversal suffix aborts startup instead of collapsing LOGS_DIR onto the packaged directory', async () => {

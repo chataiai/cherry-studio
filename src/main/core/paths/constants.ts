@@ -20,8 +20,18 @@ import { app } from 'electron'
 
 export const CHERRY_HOME_DIRNAME = '.cherrystudio'
 
+// Dev instance detection. `!app.isPackaged` alone is unreliable: some dev
+// launches report isPackaged=true, which silently collapses dev data onto the
+// packaged userData directory. NODE_ENV=development is injected by electron-vite
+// in dev, so union the two to keep every local run isolated.
+const IS_DEV = process.env.NODE_ENV === 'development'
+
+function isDevInstance(): boolean {
+  return IS_DEV || !app.isPackaged
+}
+
 function resolveDevProfileRoot(): string | undefined {
-  if (app.isPackaged) return undefined
+  if (!isDevInstance()) return undefined
 
   const configured = process.env.CS_DEV_PROFILE_ROOT?.trim()
   if (!configured) return undefined
@@ -39,7 +49,7 @@ export const CHERRY_HOME = DEV_PROFILE_ROOT
   : path.join(os.homedir(), CHERRY_HOME_DIRNAME)
 export const BOOT_CONFIG_PATH = path.join(CHERRY_HOME, 'boot-config.json')
 
-const DEFAULT_DEV_USER_DATA_SUFFIX = 'Dev'
+const DEFAULT_DEV_USER_DATA_SUFFIX = 'DevIsolated'
 
 // The suffix is concatenated into directory names, so it must stay a single
 // path component: separators, drive colons, and control/Windows-forbidden
@@ -51,12 +61,12 @@ const DEFAULT_DEV_USER_DATA_SUFFIX = 'Dev'
 const FORBIDDEN_DEV_USER_DATA_SUFFIX = /[\\/:*?"<>|]|\p{Cc}/u
 
 /**
- * Dev-instance directory suffix (`CherryStudio` → `CherryStudioDev`),
+ * Dev-instance directory suffix (`CherryStudio` → `CherryStudioDevIsolated`),
  * overridable via CS_DEV_USER_DATA_SUFFIX.
  *
  * Blank values fall back to the default; a value that is not a single path
  * component aborts startup instead, because falling back would silently merge
- * a profile meant to be isolated into the shared `Dev` one. Throwing is also
+ * a profile meant to be isolated into the shared `DevIsolated` one. Throwing is also
  * the only way to report this: @logger is unavailable here, since
  * LoggerService consumes LOGS_DIR from this file.
  */
@@ -73,7 +83,7 @@ function resolveDevUserDataSuffix(): string {
 }
 
 /**
- * Dev-instance userData directory (`…/CherryStudio` → `…/CherryStudioDev`).
+ * Dev-instance userData directory (`…/CherryStudio` → `…/CherryStudioDevIsolated`).
  * Applied by `core/preboot/userDataLocation.ts` and — on Windows and Linux,
  * where logs live inside userData — by the logs diversion below, so both
  * derive from one definition.
@@ -88,7 +98,7 @@ export function resolveDevUserDataPath(): string {
 // derives from the app *name* (~/Library/Logs/CherryStudio), elsewhere from
 // the not-yet-suffixed userData — so without this a dev run would interleave
 // its logs with a packaged install's.
-if (!app.isPackaged) {
+if (isDevInstance()) {
   app.setAppLogsPath(
     DEV_PROFILE_ROOT
       ? path.join(DEV_PROFILE_ROOT, 'logs')

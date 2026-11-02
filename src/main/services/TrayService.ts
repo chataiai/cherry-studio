@@ -13,7 +13,9 @@ import { t } from '@main/i18n'
 import { getApplicationId } from '@main/utils/appEdition'
 import { isRunningWindowsExecutableSigned } from '@main/utils/windowsExecutableSignature'
 
-import icon from '../../../build/tray_icon.png?asset'
+// Windows/Linux tray icon follows the packaged app icon so dev matches the
+// installed build (rounded-square temp icon instead of Electron's default).
+import icon from '../../../build/icons/32x32.png?asset'
 import iconDark from '../../../build/tray_icon_dark.png?asset'
 import iconLight from '../../../build/tray_icon_light.png?asset'
 

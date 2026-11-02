@@ -67,8 +67,9 @@ cp .env.example .env
 pnpm dev
 ```
 
-By default, development runs append `Dev` to Electron's default `userData`
-directory, keeping local dev data separate from packaged app data. To run
+By default, development runs append `DevIsolated` to Electron's default `userData`
+directory, keeping local dev data separate from packaged app data. This applies
+whenever `NODE_ENV=development` (electron-vite dev) or the app is unpackaged. To run
 an entirely isolated development profile, set an absolute profile root in
 `.env`:
 
@@ -103,7 +104,7 @@ CS_DEV_USER_DATA_SUFFIX=DevParis pnpm dev
 
 The suffix must be a single path component (no path separator, drive colon,
 `* ? " < > |`, control character, or trailing dot). Blank values fall back to
-`Dev`; anything else that breaks those rules stops the dev run instead of
+`DevIsolated`; anything else that breaks those rules stops the dev run instead of
 falling back, so two instances never end up sharing one directory.
 
 ### Debug

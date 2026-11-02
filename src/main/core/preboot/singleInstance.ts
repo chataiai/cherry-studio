@@ -2,6 +2,7 @@ import { app } from 'electron'
 
 import { application } from '@application'
 import { loggerService } from '@logger'
+import { isDev } from '@main/core/platform'
 
 const logger = loggerService.withContext('SingleInstance')
 
@@ -36,6 +37,15 @@ const logger = loggerService.withContext('SingleInstance')
  * See core/preboot/README.md for the preboot membership criteria.
  */
 export function requireSingleInstance(): void {
+  // Dev bypass: Chrome's Windows Mutex is keyed on EXE path + AppUserModelId,
+  // not userData suffix. If the packaged `SkinBuddy Studio.exe` ever claims
+  // the lock, dev cannot win it back without a log-off. Skip the lock entirely
+  // in dev so hot-reload iteration never stalls on a stale kernel object.
+  if (isDev) {
+    logger.info('Dev mode: skipping single-instance lock (safe for iteration)')
+    return
+  }
+
   if (app.requestSingleInstanceLock()) return
 
   logger.info('Another Cherry Studio instance already holds the single-instance lock; exiting')

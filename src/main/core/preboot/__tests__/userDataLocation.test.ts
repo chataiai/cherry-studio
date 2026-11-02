@@ -80,13 +80,13 @@ function stubElectron(opts: ElectronStubOptions = {}) {
   }))
 }
 
-function stubConstants(flags: PlatformFlags) {
+function stubConstants(flags: PlatformFlags & { isDev?: boolean }) {
   vi.doMock('@main/core/platform', () => ({
     isLinux: flags.isLinux,
     isWin: flags.isWin,
     isPortable: flags.isPortable,
     isMac: !flags.isLinux && !flags.isWin,
-    isDev: false
+    isDev: flags.isDev ?? false
   }))
 }
 
@@ -284,7 +284,7 @@ describe('isUsableDataDir', () => {
 
 describe('resolveUserDataLocation', () => {
   describe('normal resolution (no pending relocation)', () => {
-    it('app.isPackaged=false: appends Dev suffix and ignores BootConfig', async () => {
+    it('app.isPackaged=false: appends DevIsolated suffix and ignores BootConfig', async () => {
       stubConstants({ isLinux: false, isWin: false, isPortable: false })
       stubElectron({ isPackaged: false, userData: '/mock/userData' })
       // BootConfig is populated but should be ignored — the dev branch runs
@@ -294,7 +294,20 @@ describe('resolveUserDataLocation', () => {
       stubFs()
       const { resolveUserDataLocation } = await loadModule()
       resolveUserDataLocation()
-      expect(setPathMock).toHaveBeenCalledWith('userData', '/mock/userDataDev')
+      expect(setPathMock).toHaveBeenCalledWith('userData', '/mock/userDataDevIsolated')
+      expect(setPathMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('isDev=true with app.isPackaged=true: still applies the dev suffix', async () => {
+      stubConstants({ isLinux: false, isWin: false, isPortable: false, isDev: true })
+      stubElectron({ isPackaged: true, userData: '/mock/userData' })
+      // isDev alone must select the isolated dev directory even when Electron
+      // reports isPackaged=true, and BootConfig must still be ignored.
+      stubBootConfig({ 'app.user_data_path': { '/mock/exe': '/custom/data' } })
+      stubFs()
+      const { resolveUserDataLocation } = await loadModule()
+      resolveUserDataLocation()
+      expect(setPathMock).toHaveBeenCalledWith('userData', '/mock/userDataDevIsolated')
       expect(setPathMock).toHaveBeenCalledTimes(1)
     })
 
@@ -326,7 +339,7 @@ describe('resolveUserDataLocation', () => {
       expect(bootConfigGetMock).not.toHaveBeenCalled()
     })
 
-    it('app.isPackaged=false: blank configured dev suffix falls back to Dev', async () => {
+    it('app.isPackaged=false: blank configured dev suffix falls back to DevIsolated', async () => {
       vi.stubEnv('CS_DEV_USER_DATA_SUFFIX', '   ')
       stubConstants({ isLinux: false, isWin: false, isPortable: false })
       stubElectron({ isPackaged: false, userData: '/mock/userData' })
@@ -334,7 +347,7 @@ describe('resolveUserDataLocation', () => {
       stubFs()
       const { resolveUserDataLocation } = await loadModule()
       resolveUserDataLocation()
-      expect(setPathMock).toHaveBeenCalledWith('userData', '/mock/userDataDev')
+      expect(setPathMock).toHaveBeenCalledWith('userData', '/mock/userDataDevIsolated')
       expect(setPathMock).toHaveBeenCalledTimes(1)
     })
 
@@ -548,9 +561,9 @@ describe('resolveUserDataLocation', () => {
       // logic, otherwise a stale pending relocation in BootConfig would
       // mutate the dev userData. cpSync should never run in dev mode.
       expect(cpSyncMock).not.toHaveBeenCalled()
-      // setPath is still called — but with the Dev suffix, not the
+      // setPath is still called — but with the DevIsolated suffix, not the
       // relocation target.
-      expect(setPathMock).toHaveBeenCalledWith('userData', '/mock/userDataDev')
+      expect(setPathMock).toHaveBeenCalledWith('userData', '/mock/userDataDevIsolated')
       expect(setPathMock).toHaveBeenCalledTimes(1)
     })
   })

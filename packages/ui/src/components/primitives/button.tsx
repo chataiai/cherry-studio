@@ -19,16 +19,16 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'button-sheen bg-neutral-900 text-white hover:bg-neutral-800 hover:shadow-md focus-visible:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 dark:focus-visible:bg-neutral-200',
+          'bg-neutral-900 text-white hover:bg-neutral-800 hover:shadow-md focus-visible:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 dark:focus-visible:bg-neutral-200',
         destructive:
-          'button-sheen bg-destructive text-white hover:bg-destructive-hover hover:shadow-md focus-visible:bg-destructive-hover',
+          'bg-destructive text-white hover:bg-destructive-hover hover:shadow-md focus-visible:bg-destructive-hover',
         outline:
-          'border border-border bg-transparent text-foreground shadow-none hover:bg-accent focus-visible:border-primary focus-visible:bg-accent',
+          'button-soft border border-border bg-transparent text-foreground shadow-none focus-visible:border-primary focus-visible:bg-accent',
         secondary:
-          'rounded-lg bg-secondary text-secondary-foreground shadow-none hover:bg-secondary-hover focus-visible:bg-secondary-hover',
+          'button-soft rounded-lg bg-secondary text-secondary-foreground shadow-none focus-visible:bg-secondary-hover',
         /** Dialog primary action style: same color hierarchy as default, with a flatter v2 shell. */
         emphasis:
-          'button-sheen rounded-lg bg-neutral-900 text-white shadow-none hover:bg-neutral-800 hover:shadow-md focus-visible:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 dark:focus-visible:bg-neutral-200',
+          'rounded-lg bg-neutral-900 text-white shadow-none hover:bg-neutral-800 hover:shadow-md focus-visible:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 dark:focus-visible:bg-neutral-200',
         ghost:
           'text-neutral-900 shadow-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground dark:text-neutral-100',
         link: 'text-neutral-900 underline-offset-4 hover:text-neutral-700 hover:underline focus-visible:text-neutral-700 focus-visible:underline dark:text-neutral-100 dark:hover:text-neutral-300 dark:focus-visible:text-neutral-300'

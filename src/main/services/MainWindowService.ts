@@ -9,7 +9,7 @@ import { application } from '@application'
 import { loggerService } from '@logger'
 import { installDevtoolsExtensions } from '@main/core/devtools'
 import { BaseService, Emitter, type Event, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
-import { isLinux, isLinuxWayland, isMac, isWin } from '@main/core/platform'
+import { isDev, isLinux, isLinuxWayland, isMac, isWin } from '@main/core/platform'
 import { isAppRendererUrl } from '@main/core/security/validateSender'
 import { getTitleBarOverlay, syncTitleBarOverlayWithTheme } from '@main/core/window/titleBarOverlay'
 import { WindowType } from '@main/core/window/types'
@@ -268,6 +268,10 @@ export class MainWindowService extends BaseService {
       options: {
         darkTheme: nativeTheme.shouldUseDarkColors,
         ...(isLinux && { icon: linuxIcon }),
+        // Dev: Windows taskbar / alt-tab otherwise falls back to electron.exe's
+        // default circular icon. Point it at the packaged app icon so dev matches
+        // the installed build.
+        ...(isDev && isWin && { icon: iconPath }),
         ...(this.usesTitleBarOverlay() && {
           titleBarStyle: 'hidden',
           titleBarOverlay: getTitleBarOverlay(MAIN_TITLE_BAR_HEIGHT)

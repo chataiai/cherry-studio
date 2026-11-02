@@ -467,8 +467,7 @@ export default function OnboardingPage({
                     <Button
                       type="button"
                       size="lg"
-                      className="h-11 w-full rounded-xl text-white hover:brightness-110 transition-[filter]"
-                      style={{ backgroundColor: '#0958D9' }}
+                      className="button-primary h-11 w-full rounded-xl text-white"
                       loading={isPrimaryLoginPending}
                       disabled={
                         isUpdatingPrivacy || (shouldUseCherryAccountLogin && cloudStatus?.phase === 'signed-in')

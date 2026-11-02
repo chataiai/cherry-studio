@@ -5,7 +5,7 @@ import { app } from 'electron'
 
 import { loggerService } from '@logger'
 import { DEV_PROFILE_ROOT, resolveDevUserDataPath } from '@main/core/paths/constants'
-import { isLinux, isPortable, isWin } from '@main/core/platform'
+import { isDev, isLinux, isPortable, isWin } from '@main/core/platform'
 import { bootConfigService } from '@main/data/bootConfig'
 
 const logger = loggerService.withContext('Preboot')
@@ -34,6 +34,32 @@ export function canonicalizeUserDataPath(userDataPath: string): string {
   return path.normalize(userDataPath)
 }
 
+const DIR_CREATE_ATTEMPTS = 6
+const DIR_CREATE_RETRY_MS = 150
+
+function sleepSync(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+}
+
+/**
+ * Create a directory before Electron derives crashDumps / sessionData from it.
+ * Windows antivirus and the search indexer can briefly hold a directory while
+ * it is created and surface a transient EPERM; retrying instead of crashing
+ * keeps a cold start of a brand-new isolated profile reliable.
+ */
+function ensureDirectory(dir: string): void {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      fs.mkdirSync(dir, { recursive: true })
+      return
+    } catch (error) {
+      if (fs.existsSync(dir)) return
+      if (attempt >= DIR_CREATE_ATTEMPTS) throw error
+      sleepSync(DIR_CREATE_RETRY_MS)
+    }
+  }
+}
+
 /**
  * Resolve Electron's userData directory before the path registry is frozen.
  * Pending relocation is deliberately not executed here: after the source path
@@ -49,9 +75,14 @@ export function canonicalizeUserDataPath(userDataPath: string): string {
  * storage to the selected directory as well.
  */
 export function resolveUserDataLocation(): void {
-  if (!app.isPackaged) {
+  // `isDev` (NODE_ENV=development) is the primary signal; `!app.isPackaged`
+  // keeps unpackaged runs on the same isolated path when NODE_ENV is not set.
+  if (isDev || !app.isPackaged) {
     const devPath = resolveDevUserDataPath()
-    if (DEV_PROFILE_ROOT) fs.mkdirSync(devPath, { recursive: true })
+    // Electron resolves derived paths (crashDumps, sessionData) lazily and
+    // throws if the relocated userData directory does not exist yet. Create it
+    // up front so a brand-new isolated profile can start.
+    ensureDirectory(devPath)
     app.setPath('userData', devPath)
     logger.info(DEV_PROFILE_ROOT ? 'userData set from dev profile root' : 'userData set with dev suffix', { devPath })
     return

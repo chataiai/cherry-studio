@@ -138,3 +138,21 @@
 - 图标：electron-builder.yml 显式 `win.icon: build/icon.ico`、nsis `installerIcon`/`uninstallerIcon: build/icon.ico`，确保应用/安装器/卸载器图标嵌入（开始菜单/任务栏空白排查结论：原配置依赖 auto-detect，现显式指定）
 - macOS 权限文案：electron-builder.yml `extendInfo` 中 NSSpeechRecognition/NSCalendars/NSReminders/NSAppleEvents 等 UsageDescription 由 Cherry Studio → SkinBuddy Studio（系统权限弹窗可见文案）
 - 验证：pnpm typecheck 全工作区通过（exit 0）；cherryAssistantSeeder 测试断言同步新名称/头像（测试运行因 better-sqlite3 原生模块 NODE_MODULE_VERSION 不匹配无法初始化 DB，属环境问题，与本次改动无关）
+
+## 微调O：按钮动效终稿（移除 sheen）+ dev 图标/置顶回退（含未登记的微调N）
+- src/renderer/assets/styles/animation.css — 彻底删除 button-sheen（@keyframes button-sheen-sweep、`.button-sheen`、`::before`、`:hover::before`、`.button-sheen-primary`），改为两套纯微交互：`.button-primary`（底色 #0958d9 → #1c63dd、box-shadow 0 4px 12px rgba(9,88,217,.25)、translate 0 -1px，300ms）与 `.button-soft`（白底 → #f7f8fa、border-color var(--border-strong)、box-shadow 0 2px 8px rgba(0,0,0,.06)、translate 0 -1px）；`.dark .button-soft:hover` 兜底为 var(--accent)；prefers-reduced-motion 保留（仅过渡颜色/阴影，去掉位移）
+- packages/ui/src/components/primitives/button.tsx — default/destructive/emphasis 移除 button-sheen；outline/secondary 挂 button-soft 并删除原 hover:bg-accent / hover:bg-secondary-hover（文字配色未变）
+- src/renderer/windows/main/onboarding/OnboardingPage.tsx — 欢迎页主按钮 class 由 button-sheen-primary 改为 button-primary
+- src/main/services/TrayService.ts — Windows/Linux 托盘图标 import 由 build/tray_icon.png 改为 build/icons/32x32.png（与打包版一致的圆角方形图标；mac 的 iconDark/iconLight 不变）
+- src/main/services/MainWindowService.ts — dev + Windows 时向 WindowManager 注入 `icon: iconPath`（build/icon.png），修正 dev 任务栏/alt-tab 回退到 electron.exe 圆形默认图标的问题（打包版仍由 electron-builder 嵌入 icon.ico）
+- src/main/core/window/WindowManager.ts — 删除 isDev 分支的 setAlwaysOnTop(true)（dev 窗口置顶已完成历史使命，恢复可正常层叠）
+- 沉淀：Tailwind v4 的 -translate-y-* 生成独立 `translate` 属性，hover 上浮须写 `translate` 而非 `transform`，否则与基础类叠加成 -3px；animation.css 位于 layer(app)，可稳定覆盖 utilities 层的 hover:-translate-y-0.5 / hover:shadow-sm
+- 验证：pnpm dev 重启成功（主窗口标题「美业伙伴 SkinBuddy Studio」正常显示，无启动阻塞）
+
+## 微调P：dev userData 隔离固化（DevIsolated）
+- src/main/core/paths/constants.ts — 默认 dev 后缀由 `Dev` 改为 `DevIsolated`；新增 `isDevInstance()`（`NODE_ENV === 'development' || !app.isPackaged`），`resolveDevProfileRoot()` 与 dev 日志分流统一改用该判定；`resolveDevUserDataPath()` 逻辑不变（`DEV_PROFILE_ROOT` 优先，否则默认 userData + 后缀）
+- src/main/core/preboot/userDataLocation.ts — dev 分支判定由 `!app.isPackaged` 改为 `isDev || !app.isPackaged`（未设置 NODE_ENV 的未打包运行仍隔离）；`setPath` 前先 `ensureDirectory()` 创建目录（6 次 ×150ms 重试），避免 Electron 惰性解析 crashDumps 时因目录不存在而抛 `Failed to get 'crashDumps' path`
+- 生产/打包逻辑未改动：BootConfig `app.user_data_path`、portable 分支、`CS_DEV_PROFILE_ROOT` 行为保持原样
+- 默认值固化后 `CS_DEV_USER_DATA_SUFFIX` 不再是必需项（仍可覆盖，空白值回落 `DevIsolated`；非法后缀仍直接抛错）
+- src/main/core/paths/__tests__/constants.test.ts、src/main/core/preboot/__tests__/userDataLocation.test.ts — 同步期望为 `DevIsolated`，新增 `isDev=true + isPackaged=true` 用例
+- docs/contrib/development.md — 默认后缀说明改为 `DevIsolated`，补充 `NODE_ENV=development` 或未打包时生效
