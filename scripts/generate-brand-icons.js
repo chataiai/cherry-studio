@@ -1,14 +1,11 @@
 /**
- * Generate SkinBuddy Studio brand icons.
+ * Generate SkinBuddy Studio app icons.
  *
  * Usage: node scripts/generate-brand-icons.js
  *
- * 方案：明亮蓝渐变 squircle 底（#1677FF → #4096FF，圆角≈22%）
- * + 中央白色「轨道线条」图形（三圈交叉椭圆，角度 30° / 90° / 150°，
- * 整体略呈竖向以贴近参照图比例），最大外接尺寸占外框 65%，
- * 线宽按「48px 下 2.5px」换算（2.5 × 1024 / 48 ≈ 53.33）。
- * 所有尺寸均由矢量按目标分辨率原生栅格化（不拉伸低分辨率位图），
- * 保证 48 / 64px 线条锐利。
+ * 造型：从 Electron 官方默认图标（build/icon-source.png，1024）中提取
+ * 浅白轨道线与电子点，置于深炭灰微渐变（#2B2F36 → #3A3F47）
+ * squircle 底（圆角≈22%），图形居中占外框约 70%，不重绘图形。
  * 颜色与 src/shared/config/brand.ts 同步维护。
  *
  * .ico / .icns conversion is not available in this environment — see CHANGES.md.
@@ -18,73 +15,94 @@ const fs = require('fs')
 const sharp = require('sharp')
 
 const REPO_ROOT = path.join(__dirname, '..')
+const SOURCE = path.join(REPO_ROOT, 'build/icon-source.png')
 
 // Keep in sync with src/shared/config/brand.ts
-const ICON_BG_FROM = '#1677FF'
-const ICON_BG_TO = '#4096FF'
+const ICON_BG_FROM = '#2B2F36'
+const ICON_BG_TO = '#3A3F47'
 
 const SIZE = 1024
-const RADIUS = Math.round(SIZE * 0.22) // squircle corner radius ≈ 22% of side
-const GLYPH_RATIO = 0.65 // 中央图形最大外接尺寸占外框约 65%
-
-// 轨道椭圆参数（参照图比例：三圈交叉轨道，长宽比约 2.2:1，整体略高于宽）
-const ORBIT_RX = 306
-const ORBIT_RY = 141
-// 线宽：48px 下 2.5px → 1024 画布下 2.5 × 1024 / 48 ≈ 53.33
-const ORBIT_STROKE = (2.5 * SIZE) / 48
-const ORBIT_ROTATIONS = [30, 90, 150]
-// 中心圆点半径（约外框 2.5%，对应参照图中的原子核）
-const CORE_RADIUS = 26
-
-/** 生成指定像素尺寸的 SVG（宽高即目标尺寸，由 librsvg 原生栅格化，避免重采样） */
-function iconSvg(size) {
-  const orbits = ORBIT_ROTATIONS.map(
-    (angle) =>
-      `<ellipse cx="${SIZE / 2}" cy="${SIZE / 2}" rx="${ORBIT_RX}" ry="${ORBIT_RY}"` +
-      ` transform="rotate(${angle} ${SIZE / 2} ${SIZE / 2})"/>`
-  ).join('\n    ')
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${SIZE} ${SIZE}">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${ICON_BG_FROM}"/>
-      <stop offset="1" stop-color="${ICON_BG_TO}"/>
-    </linearGradient>
-  </defs>
-  <rect width="${SIZE}" height="${SIZE}" rx="${RADIUS}" fill="url(#bg)"/>
-  <g fill="none" stroke="#FFFFFF" stroke-width="${ORBIT_STROKE}">
-    ${orbits}
-  </g>
-  <circle cx="${SIZE / 2}" cy="${SIZE / 2}" r="${CORE_RADIUS}" fill="#FFFFFF"/>
-</svg>`
-}
+const RADIUS = Math.round(SIZE * 0.22)
+const GLYPH_RATIO = 0.7
+const GLYPH_COLOR = [207, 247, 255]
 
 const TARGETS = [
-  // Renderer logo (welcome page / about page / migration window)
   { file: 'src/renderer/assets/images/logo.png', size: 512 },
-  // Dev window / packaging source icons
   { file: 'build/icon.png', size: 1024 },
   { file: 'build/logo.png', size: 512 },
   ...[16, 24, 32, 48, 64, 128, 256, 512, 1024].map((size) => ({ file: `build/icons/${size}x${size}.png`, size }))
 ]
 
-/** 校验中央图形最大外接尺寸（含描边）是否约为外框的 65% */
-function glyphMaxExtent() {
-  return ORBIT_RX * 2 + ORBIT_STROKE
+function bgSvg(size) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${SIZE} ${SIZE}">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="${ICON_BG_FROM}"/><stop offset="1" stop-color="${ICON_BG_TO}"/>
+  </linearGradient></defs>
+  <rect width="${SIZE}" height="${SIZE}" rx="${RADIUS}" fill="url(#bg)"/>
+</svg>`
+}
+
+/** 按亮度把浅色轨道线转成干净 alpha 遮罩，并裁到内容 bbox */
+async function extractGlyph() {
+  const { data, info } = await sharp(SOURCE).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  let left = info.width
+  let top = info.height
+  let right = -1
+  let bottom = -1
+  const alpha = Buffer.alloc(info.width * info.height)
+  for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+    const a = data[i + 3] / 255
+    const L = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]
+    // 只保留明显亮于深底的轨道线像素，避免原深色圆形底的细微渐变残留成浅色圆环
+    const cov = Math.min(1, Math.max(0, (L - 100) / 140))
+    const value = Math.round(cov * a * 255)
+    alpha[p] = value
+    const x = p % info.width
+    const y = Math.floor(p / info.width)
+    if (value > 2) {
+      if (x < left) left = x
+      if (x > right) right = x
+      if (y < top) top = y
+      if (y > bottom) bottom = y
+    }
+  }
+  const rgba = Buffer.alloc(alpha.length * 4)
+  for (let p = 0; p < alpha.length; p++) {
+    rgba[p * 4] = GLYPH_COLOR[0]
+    rgba[p * 4 + 1] = GLYPH_COLOR[1]
+    rgba[p * 4 + 2] = GLYPH_COLOR[2]
+    rgba[p * 4 + 3] = alpha[p]
+  }
+  const bbox = { left, top, width: right - left + 1, height: bottom - top + 1 }
+  const mask = await sharp(rgba, { raw: { width: info.width, height: info.height, channels: 4 } })
+    .extract(bbox)
+    .png()
+    .toBuffer()
+  console.log(`glyph bbox ${bbox.width}x${bbox.height}`)
+  return mask
 }
 
 async function main() {
-  const ratio = glyphMaxExtent() / SIZE
-  console.log(
-    `glyph max extent ${glyphMaxExtent().toFixed(1)}px ≈ ${(ratio * 100).toFixed(1)}% (target 65%), ` +
-      `stroke ${ORBIT_STROKE.toFixed(2)}px @1024 = ${((ORBIT_STROKE * 48) / SIZE).toFixed(2)}px @48`
-  )
+  const glyph = await extractGlyph()
+  const meta = await sharp(SOURCE).metadata()
+  console.log(`source ${meta.width}x${meta.height}, glyph ${GLYPH_RATIO * 100}% of frame`)
 
   for (const { file, size } of TARGETS) {
     const dest = path.join(REPO_ROOT, file)
     fs.mkdirSync(path.dirname(dest), { recursive: true })
-    // 每个尺寸都从矢量原生渲染到目标分辨率，不做位图缩放
-    await sharp(Buffer.from(iconSvg(size)), { density: 72 }).png().toFile(dest)
+    const glyphSize = Math.round(size * GLYPH_RATIO)
+    const scaled = await sharp(glyph)
+      .resize({ width: glyphSize, height: glyphSize, fit: 'inside', kernel: 'lanczos3' })
+      .png()
+      .toBuffer()
+    const gm = await sharp(scaled).metadata()
+    const composed = await sharp(Buffer.from(bgSvg(size)))
+      .composite([
+        { input: scaled, left: Math.round((size - gm.width) / 2), top: Math.round((size - gm.height) / 2) }
+      ])
+      .png()
+      .toBuffer()
+    fs.writeFileSync(dest, composed)
     console.log(`wrote ${file} (${size}x${size})`)
   }
   console.log('\nDone. build/icon.ico and build/icon.icns are NOT regenerated — convert them from build/icon.png when an ico/icns tool is available (打包图标待转换).')

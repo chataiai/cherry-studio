@@ -15,7 +15,7 @@ export const BRAND_COLORS = {
   deep: '#0958D9',
   /** 品牌浅色端 */
   light: '#69B1FF',
-  /** 图标图形前景色（白色三圈交叉轨道线条） */
+  /** 图标图形前景色（当前图标使用 Electron 默认图标的浅白轨道线条） */
   foreground: '#FFFFFF'
 } as const
 

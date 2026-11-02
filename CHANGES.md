@@ -73,3 +73,16 @@
 - scripts/generate-brand-icons.js — 按用户提供的「白色轨道线条」参照图重绘：三圈交叉椭圆（30°/90°/150°，rx 306 / ry 141 ≈ 2.2:1，整体略高于宽），线宽 53.33（≈ 48px 下 2.5px），新增中心白色圆点（r 26），最大外接尺寸 665px = 外框 65.0%；squircle 蓝渐变底（#1677FF→#4096FF）不变
 - 渲染方式改为「每个尺寸用对应 width/height 的 SVG 由 sharp/librsvg 原生栅格化」，不再由 1024 位图缩放，避免低分辨率拉伸导致线条发虚（48/64px 目视锐利）
 - src/renderer/assets/images/logo.png(512)、build/icon.png(1024)、build/logo.png(512)、build/icons/16~1024 — 全部重新生成并校验尺寸正确（build/icon.ico / build/icon.icns 仍待转换）
+
+## 微调K：图标改用 Electron 官方原图（图标暂用 Electron 默认图标，后续再定品牌终版）
+- build/icon-source.png（新增）— 从本机 Electron 44.9.3 的 `dist/resources/default_app.asar` 提取官方默认应用图标 `icon.png`（1024×1024）。官方仓库 main 分支的 `shell/browser/resources/default_app/icon.png` 已不存在（镜像与 raw 均 404），故取安装包内同一文件
+- 已确认原图内容与任务栏参照图一致：深色圆形底 + 浅白三圈轨道线 + 三个电子圆点 + 中心点（非自绘版本）
+- scripts/generate-brand-icons.js — 改为「读取 icon-source.png → 按目标尺寸高质量缩放」，不套蓝底、不重绘；1024 直接复制原文件
+- src/renderer/assets/images/logo.png(512)、build/icon.png(1024)、build/logo.png(512)、build/icons/16~1024 — 全部按官方原图替换（build/icon.ico / build/icon.icns 仍待转换）
+- 说明：微调J / J2 的蓝底轨道重绘方案已弃用；图标暂用 Electron 默认图标，后续再定品牌终版
+
+## 微调L：图标外形改为圆角方形
+- scripts/generate-brand-icons.js — 从 icon-source.png 按亮度提取官方轨道线与电子点（转成独立 alpha 遮罩后统一着色浅白 #CFF7FF），合成到深炭灰微渐变（#2B2F36→#3A3F47）squircle 底（圆角≈22%）；图形居中、最大外接占外框 70%；不重绘图形
+- 提取阈值 L>100，彻底剔除原深色圆形底的细微渐变，避免残留浅色圆环/杂边
+- src/renderer/assets/images/logo.png(512)、build/icon.png(1024)、build/logo.png(512)、build/icons/16~1024 — 全部重新生成（build/icon.ico / build/icon.icns 仍待转换）
+- 说明：外形改为圆角方形，图形仍为 Electron 官方默认图标的轨道线与电子点
