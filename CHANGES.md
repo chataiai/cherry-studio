@@ -92,3 +92,49 @@
 - electron-builder.yml — productName 已是 SkinBuddy Studio，appId 保持 com.kangfenmao.CherryStudio；win.executableName / nsis 配置无需改动
 - build/icon.png → build/icon.ico — 新增 devDep png-to-ico@3.0.2（npmmirror），新增 scripts/convert-png-to-ico.cjs；输出含 256/48/32/16 四个 entry；ICO magic 校验通过；旧 icns 未覆盖（macOS 非本次目标）
 - resources/cherry-studio/release-history.json — 头部追加 1.0.0 条目（2026-11-02，说明「SkinBuddy Studio 首个内部正式版」），解决打包时报错「must contain current stable version 1.0.0」；releaseNotes 采用完整双语段落 `<!--LANG:en-->` + `<!--LANG:zh-CN-->` + `<!--LANG:END-->`，结构与所有历史条目完全一致（en 段为简短说明 "First internal release of SkinBuddy Studio."）
+
+## 任务8-v1.1：打包配置完善（安装器身份与 Cherry Studio 彻底分离）
+- electron-builder.yml nsis — createDesktopShortcut 由 always 改为 true，新增 createStartMenuShortcut: true
+- package.json — author → 以颜为本（广州）科技有限公司；description → AI 原生美业操作系统
+- electron-builder.yml — 新增顶层 copyright: Copyright © 2026 以颜为本（广州）科技有限公司
+- 关于页版权：AboutSettings.tsx 及全部 locale 中均无 ©/Copyright/kangfenmao 字样（全局检索确认），无需修改
+- 【冲突修复】electron-builder.yml appId → com.yiyanweiben.skinbuddy（原 com.kangfenmao.CherryStudio 会让安装器被识别为 Cherry Studio 升级并覆盖 D:\Cherry Studio）；nsis.guid 全新生成 f7b78625-6ac2-4f30-9808-8dbfb849fa65（弃用 41a4ccd8-…）
+- scripts/__tests__/edition-packaging.test.ts — 「global product identity」断言同步为新 appId/GUID/productName（该测试自换皮起已因 productName 断言失败，本轮一并修正）；vitest --project scripts 18/18 通过
+- src/main/utils/appEdition.ts — 运行时 APPLICATION_IDS.global → com.yiyanweiben.skinbuddy（AppUserModelId/通知归属与安装器身份完全一致；用户数据目录由 package.json name 决定，不受影响）
+- TrayService / SelectionService 相关测试仅将旧 appId 作为 mock 字符串，逻辑不依赖真实常量，未改动；vitest --project main 两个测试文件 19/19 通过
+
+## 微调-定稿：appId 定名 + 数据目录独立
+- 全局 appId com.yiyanweiben.skinbuddy → com.chirileane.skinbuddy：electron-builder.yml（appId）、src/main/utils/appEdition.ts（APPLICATION_IDS.global）、scripts/__tests__/edition-packaging.test.ts（断言同步）；nsis.guid 保持 f7b78625-6ac2-4f30-9808-8dbfb849fa65 不变
+- package.json name "CherryStudio" → "skinbuddy-studio"：开发模式 userData 独立为 %APPDATA%\skinbuddy-studio，与 Cherry Studio 数据库完全隔离（打包版由 productName 决定为 %APPDATA%\SkinBuddy Studio，同样与 Cherry Studio 分离）；edition-packaging.test.ts 的 userData 名称断言同步更新
+- 验证：pnpm typecheck 全部 14 个 workspace 项目通过（exit 0）；vitest --project scripts edition-packaging 18/18 通过
+- 事故记录：本轮曾因并行执行两个 pnpm 命令导致 node_modules 中 @ai-sdk/openai-compatible、@ai-sdk/anthropic、@ai-sdk/google、@ai-sdk/openai 四个补丁包 dist 损坏，已通过删除损坏目录 + 串行 pnpm install --frozen-lockfile 修复；教训——同一仓库不得并行运行 pnpm 命令
+
+## 任务9：打包排障与 Windows 正式版产出
+- 根因 1（electron-rebuild 崩溃）：pnpm 安装曾被文件锁中断，node_modules 下残留 2 个断裂的 `.pnpm-junction-<pid>-<n>` 临时 junction，@electron/rebuild 的 ModuleWalker 遍历时 lstat 报 ENOENT，导致 before-pack 失败。已删除残留并以 pnpm install 重建，与 package.json name 改名无关（before-pack 的 projectRoot 由 `__dirname/../..` 计算）
+- 根因 2（NSIS 阶段 EPERM）：electron-builder 的 NSIS 工具链缓存目录名 = `<文件名>-<URL 哈希>`。本机已有完整解压缓存 `nsis-3.0.4.1-w8az6`（对应 npmmirror 镜像 URL，state=complete，343 文件），但环境未设 `ELECTRON_BUILDER_BINARIES_MIRROR`，默认走 GitHub URL 算得 `nsis-3.0.4.1-1mx3n` → 缓存未命中 → 重新解压 → `EPERM: mkdir`（下载解压前创建缓存目录被拒）
+- 修复：打包前设置 `ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries`，命中已有缓存，安装包生成成功（未修改任何构建脚本/缓存文件）
+- electron-builder.yml — `releaseInfo.releaseNotes` 由 Cherry Studio 2.1.10 文案改为 SkinBuddy Studio 1.0.0 双语段落（与 release-history.json 1.0.0 条目一致），避免更新清单显示旧品牌日志
+- 产物（2026-11-02 13:30，dist/）：`SkinBuddy-Studio-1.0.0-win-x64-setup.exe` 302,129,102 B；`SkinBuddy-Studio-1.0.0-win-x64-portable.exe` 301,773,971 B；`SkinBuddy-Studio-1.0.0-win-x64-setup.exe.blockmap`；`latest.yml`（version 1.0.0，SHA512 与实际文件重新计算值一致：J+yWHZwf2w/8Ssx3TMLYnF6Rsl1RVWobyN9s1YN1cQIQpTH6RmQMudzm2jQZ1QeoRNSzGryDKutAPJSEEIrSSA==）
+- 安装包版本信息：ProductName=SkinBuddy Studio、CompanyName=以颜为本（广州）科技有限公司、FileDescription=AI 原生美业操作系统、FileVersion/ProductVersion=1.0.0
+- 签名：未签名（`WIN_SIGN` 未设置时 win-sign.js 按设计跳过签名），内部版本可接受；对外发布时需配置 CHERRY_CERT_PATH/KEY/CSP 后重打
+
+## 任务10：v1.0 实机验收残留清扫（9 处文案 + 自动更新 + 品牌蓝 + 图标）
+- 9 处可见文案清扫（i18n 15 个语言包按 key 精确替换值，不改 key/内部标识符）：
+  1. 主界面内置助手：cherryAssistantSeeder.ts 名称 `Cherry 小助手`/`Cherry Assistant` → `SkinBuddy 小助手`/`SkinBuddy Assistant`，头像 🍒 → 🤖（中性图标，用户自定义头像能力不变）
+  2. 模型服务商：`provider.cherryin` 显示名 CherryIN → SkinBuddy 本地引擎（en/其他：SkinBuddy Local Engine）；`settings.provider.oauth.cherryIn.login_button`「CherryIN 授权登录」→「SkinBuddy 本地引擎 授权登录」；open.cherryin.net 域名不动
+  3. 默认模型提供商：`provider.cherryai` CherryAI → SkinBuddy
+  4. 技能描述：cherry-tool-guide 的 description「Cherry tool routing…」→「Tool routing…」；cherry-browser/cherry-computer 描述本就不含 Cherry，未改；技能内部名（cherry-browser 等）不动
+  5. 通用-上下文管理：scope_description「仅适用于 Cherry Studio 内…」→「仅适用于 SkinBuddy Studio 内…」
+  6. 外观-右键菜单样式：`presentation_mode.cherry` 选项 Cherry → SkinBuddy
+  7. 外观-代码块默认风格：`code_theme.cherry_default` Cherry（默认）→ SkinBuddy（默认）
+  8. 设备互联：downloadMobileHint「在手机上安装 Cherry Studio，连接桌面端。」→「在手机上安装 SkinBuddy（规划中）」
+  9. 欢迎页主按钮：`onboarding.welcome.login_cherryin`「连接 CherryIN」→「连接 SkinBuddy 本地引擎」
+- 扩展可见品牌清扫（同批脚本，全语言包值内）：默认会话名 `chat.default.name` Cherry 助手 → SkinBuddy 助手；Cherry Cloud → SkinBuddy Cloud；Cherry Assistant → SkinBuddy Assistant；依赖管理「Cherry 管理/只会/无法」→ SkinBuddy；doctor「Cherry Cloud 服务/Cherry 账户」→ SkinBuddy Cloud/SkinBuddy 账户；「Cherry 内置网关」→「SkinBuddy 内置网关」；CherryIN 描述同步；示例可执行名 CherryStudio.exe → SkinBuddyStudio.exe
+- 自动更新根治：
+  - preferenceSchemas.ts `app.dist.auto_update.enabled` 默认 true → false（启动后不调度上游更新请求，scheduled check 变为 no-op）
+  - electron-builder.yml publish.url 由 https://releases.cherry-ai.com 改为占位 https://example.invalid/skinbuddy-updates/ 并加注释
+  - AboutSettings.tsx 移除「检查更新/自动更新/测试计划」整组控件与版本号上的 GitHub 链接，改为静态提示「内部版本，更新由管理员分发」（同时清理不再使用的 import/state/handler 以满足 noUnusedLocals）
+- 微调M：OnboardingPage.tsx 欢迎页主按钮加 `style={{ backgroundColor: '#1677FF' }}` + text-white + hover:brightness-110，替换原 neutral-900 纯黑
+- 图标：electron-builder.yml 显式 `win.icon: build/icon.ico`、nsis `installerIcon`/`uninstallerIcon: build/icon.ico`，确保应用/安装器/卸载器图标嵌入（开始菜单/任务栏空白排查结论：原配置依赖 auto-detect，现显式指定）
+- macOS 权限文案：electron-builder.yml `extendInfo` 中 NSSpeechRecognition/NSCalendars/NSReminders/NSAppleEvents 等 UsageDescription 由 Cherry Studio → SkinBuddy Studio（系统权限弹窗可见文案）
+- 验证：pnpm typecheck 全工作区通过（exit 0）；cherryAssistantSeeder 测试断言同步新名称/头像（测试运行因 better-sqlite3 原生模块 NODE_MODULE_VERSION 不匹配无法初始化 DB，属环境问题，与本次改动无关）

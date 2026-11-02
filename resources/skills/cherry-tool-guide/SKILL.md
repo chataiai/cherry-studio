@@ -1,6 +1,6 @@
 ---
 name: cherry-tool-guide
-description: 'Cherry tool routing: bun, uv, rg, knowledge, memory, schedules, skills, MCP, web. Read before shell workarounds.'
+description: 'Tool routing: bun, uv, rg, knowledge, memory, schedules, skills, MCP, web. Read before shell workarounds.'
 version: 1.8.0
 ---
 

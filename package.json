@@ -1,10 +1,10 @@
 {
-  "name": "CherryStudio",
+  "name": "skinbuddy-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "A powerful AI assistant for producer.",
+  "description": "AI 原生美业操作系统",
   "homepage": "https://github.com/CherryHQ/cherry-studio",
-  "author": "support@cherry-ai.com",
+  "author": "以颜为本（广州）科技有限公司",
   "main": "./out/main/main.js",
   "scripts": {
     "agent-notes:check-transition": "tsx scripts/docsGovernance/verify-agent-note-transitions.ts",

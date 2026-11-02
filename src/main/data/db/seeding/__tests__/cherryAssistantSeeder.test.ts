@@ -59,13 +59,13 @@ describe('CherryAssistantSeeder', () => {
     const [agent] = builtinAgents(dbh.db)
     expect(agent).toMatchObject({
       type: 'claude-code',
-      name: 'Cherry Assistant',
+      name: 'SkinBuddy Assistant',
       description: '',
       instructions: '',
       model: null
     })
     expect(agent.configuration).toMatchObject({
-      avatar: '🍒',
+      avatar: '🤖',
       permission_mode: 'acceptEdits',
       bootstrap_completed: true,
       env_vars: {},
@@ -87,7 +87,7 @@ describe('CherryAssistantSeeder', () => {
     new CherryAssistantSeeder().run(dbh.db)
 
     const [agent] = builtinAgents(dbh.db)
-    expect(agent.name).toBe('Cherry 小助手')
+    expect(agent.name).toBe('SkinBuddy 小助手')
   })
 
   it('falls back to the English name when preferred system languages are unavailable', () => {
@@ -98,7 +98,7 @@ describe('CherryAssistantSeeder', () => {
     expect(() => new CherryAssistantSeeder().run(dbh.db)).not.toThrow()
 
     const [agent] = builtinAgents(dbh.db)
-    expect(agent.name).toBe('Cherry Assistant')
+    expect(agent.name).toBe('SkinBuddy Assistant')
   })
 
   it('preserves an existing permission mode when the seeder reruns', () => {

@@ -452,7 +452,9 @@ export default function OnboardingPage({
                       style={{ animationDelay: '120ms' }}>
                       欢迎使用 SkinBuddy Studio
                     </h1>
-                    <p className="animation-brand-reveal m-0 text-[22px] text-foreground" style={{ animationDelay: '240ms' }}>
+                    <p
+                      className="animation-brand-reveal m-0 text-[22px] text-foreground"
+                      style={{ animationDelay: '240ms' }}>
                       美业伙伴
                     </p>
                     <p
@@ -465,7 +467,8 @@ export default function OnboardingPage({
                     <Button
                       type="button"
                       size="lg"
-                      className="h-11 w-full rounded-xl"
+                      className="h-11 w-full rounded-xl text-white hover:brightness-110 transition-[filter]"
+                      style={{ backgroundColor: '#0958D9' }}
                       loading={isPrimaryLoginPending}
                       disabled={
                         isUpdatingPrivacy || (shouldUseCherryAccountLogin && cloudStatus?.phase === 'signed-in')

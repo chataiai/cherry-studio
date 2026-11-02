@@ -661,7 +661,7 @@ export const DefaultPreferences: PreferenceSchemas = {
     'app.browser.open_links_in_browser': true,
     'app.computer_use.agent_control.enabled': false,
     'app.developer_mode.enabled': false,
-    'app.dist.auto_update.enabled': true,
+    'app.dist.auto_update.enabled': false,
     'app.dist.test_plan.channel': PreferenceTypes.UpgradeChannel.LATEST,
     'app.dist.test_plan.enabled': false,
     'app.fetch.allow_private_network': true,
