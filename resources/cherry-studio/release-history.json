@@ -1,5 +1,9 @@
 [
   {
+    "version": "1.0.1",
+    "releaseNotes": "<!--LANG:en-->\nSkinBuddy Studio 1.0.1 - 2026-11-03\n\n- Full branding sweep (all user-visible Cherry references removed)\n- Auto-update disabled for internal distribution\n- Welcome page brand blue with refined button micro-interactions\n- Tray branding\n- App icon fix\n- Dev environment data isolation\n\n<!--LANG:zh-CN-->\nSkinBuddy Studio 1.0.1 - 2026-11-03\n\n- 实机验收残留清扫（品牌全面去 Cherry 化）\n- 自动更新根治（内部版本由管理员分发）\n- 欢迎页品牌蓝与全新按钮微交互\n- 托盘品牌化\n- 应用图标修复\n- 开发环境数据隔离\n\n<!--LANG:END-->"
+  },
+  {
     "version": "1.0.0",
     "releaseNotes": "<!--LANG:en-->\nSkinBuddy Studio 1.0.0 - 2026-11-02\n\nFirst internal release of SkinBuddy Studio.\n\n<!--LANG:zh-CN-->\nSkinBuddy Studio 1.0.0 - 2026-11-02\n\nSkinBuddy Studio 首个内部正式版。\n\n<!--LANG:END-->"
   },
