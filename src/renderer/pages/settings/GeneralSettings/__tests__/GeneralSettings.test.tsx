@@ -165,11 +165,11 @@ describe('GeneralSettings', () => {
       'feature.quick_assistant.click_tray_to_show': true
     })
     ipcRequestMock.mockReset()
-    ipcRequestMock.mockResolvedValue({
-      target: 'https://www.gstatic.com/generate_204',
-      route: 'proxy',
-      success: true
-    })
+    ipcRequestMock.mockImplementation((route: string) =>
+      route === 'lock.status.get'
+        ? Promise.resolve({ enabled: false, bypassUntil: null })
+        : Promise.resolve({ target: 'https://www.gstatic.com/generate_204', route: 'proxy', success: true })
+    )
   })
 
   it('describes successful PAC fallback as automatic routing rather than certified proxy use', async () => {
@@ -525,7 +525,7 @@ describe('GeneralSettings', () => {
     await waitFor(() => {
       expect(MockUsePreferenceUtils.getPreferenceValue('app.proxy.bypass_rules')).toBe('www.gstatic.com')
     })
-    expect(ipcRequestMock).not.toHaveBeenCalled()
+    expect(ipcRequestMock).not.toHaveBeenCalledWith('proxy.test_connection', expect.anything())
   })
 
   it('ignores a deferred result after the proxy input changes and clears results when the mode changes', async () => {
@@ -533,7 +533,9 @@ describe('GeneralSettings', () => {
     const deferredRequest = new Promise<{ target: string; route: 'proxy'; success: true }>((resolve) => {
       resolveRequest = resolve
     })
-    ipcRequestMock.mockReturnValueOnce(deferredRequest)
+    ipcRequestMock.mockImplementationOnce((route: string) =>
+      route === 'lock.status.get' ? Promise.resolve({ enabled: false, bypassUntil: null }) : deferredRequest
+    )
     MockUsePreferenceUtils.setMultiplePreferenceValues({
       'app.proxy.mode': 'custom',
       'app.proxy.url': 'http://old.example:8080',
@@ -554,5 +556,27 @@ describe('GeneralSettings', () => {
 
     fireEvent.change(screen.getByLabelText('settings.proxy.mode.title'), { target: { value: 'none' } })
     expect(screen.queryByText('settings.proxy.test.success')).not.toBeInTheDocument()
+  })
+
+  it('sets a startup password through the lock block after validating the confirmation', async () => {
+    ipcRequestMock.mockImplementation((route: string) => {
+      if (route === 'lock.status.get') return Promise.resolve({ enabled: false, bypassUntil: null })
+      if (route === 'lock.password.set') return Promise.resolve(undefined)
+      return Promise.resolve({ target: 'https://www.gstatic.com/generate_204', route: 'proxy', success: true })
+    })
+    const user = userEvent.setup()
+    render(<GeneralSettings />)
+
+    await user.click(await screen.findByRole('button', { name: 'settings.general.lock.set' }))
+    await user.type(screen.getByLabelText('settings.general.lock.new_placeholder'), 'abcd')
+    await user.type(screen.getByLabelText('settings.general.lock.confirm_placeholder'), 'abce')
+    await user.click(screen.getByRole('button', { name: 'common.confirm' }))
+    expect(await screen.findByText('settings.general.lock.password_confirm_mismatch')).toBeInTheDocument()
+    expect(ipcRequestMock).not.toHaveBeenCalledWith('lock.password.set', expect.anything())
+
+    await user.clear(screen.getByLabelText('settings.general.lock.confirm_placeholder'))
+    await user.type(screen.getByLabelText('settings.general.lock.confirm_placeholder'), 'abcd')
+    await user.click(screen.getByRole('button', { name: 'common.confirm' }))
+    await waitFor(() => expect(ipcRequestMock).toHaveBeenCalledWith('lock.password.set', { password: 'abcd' }))
   })
 })

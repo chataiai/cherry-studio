@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 
 import { usePreference } from '@data/hooks/usePreference'
 import { loggerService } from '@logger'
@@ -28,15 +28,22 @@ import { useAutoReadPreferenceSync } from '@renderer/hooks/useAutoReadPreference
 import { useIsPrivacyUpdateRequired } from '@renderer/hooks/useIsPrivacyUpdateRequired'
 import { useStorageMonitorNotification } from '@renderer/hooks/useStorageMonitorNotification'
 import { useWindowRuntime } from '@renderer/hooks/useWindowRuntime'
+import { ipcApi } from '@renderer/ipc'
 import { registerImageModeChooser } from '@renderer/services/imageExportModeChooser'
 import { getSidebarDefaultLandingUrl } from '@renderer/utils/sidebar'
 import { WindowFileEditRecovery } from '@renderer/windows/WindowFileEditRecovery'
 import type { Tab } from '@shared/data/cache/cacheValueTypes'
+import type { OutputFor } from '@shared/ipc/types'
 
 import { useAppUpdateHandler } from './hooks/useAppUpdateHandler'
 import { useAutoBackupEvents } from './hooks/useAutoBackupEvents'
 import { useTopicNamingErrorNotification } from './hooks/useTopicNamingErrorNotification'
+import { LockScreen } from './lock/LockScreen'
 import { PrivacyPolicyUpdateGate } from './privacy/PrivacyPolicyUpdateGate'
+
+type LockStatus = OutputFor<'lock.status.get'>
+
+const isBypassActive = (status: LockStatus): boolean => status.bypassUntil !== null && status.bypassUntil > Date.now()
 
 const logger = loggerService.withContext('MainApp')
 const OnboardingPage = lazy(() => import('./onboarding/OnboardingPage'))
@@ -99,12 +106,39 @@ function MainWindowRuntime(): null {
 
 export function MainWindowContent(): React.ReactElement {
   const [providerSetupStatus] = usePreference('app.onboarding.provider_setup.status')
+  const [lockStatus, setLockStatus] = useState<LockStatus | null>(null)
+  // Session-only flag: a correct password must let the user in even when the
+  // "7 days" box is unchecked (bypassUntil stays null in that case).
+  const [unlockedThisSession, setUnlockedThisSession] = useState(false)
   const [sidebarShortcuts] = usePreference('ui.sidebar_shortcut')
   const [defaultPaintingProvider] = usePreference('feature.paintings.default_provider')
   const sidebarShortcutRegistry = useMemo(() => new SidebarShortcutRegistry(CORE_SIDEBAR_SHORTCUT_PROVIDERS), [])
   const privacyUpdateRequired = useIsPrivacyUpdateRequired()
   // Onboarding collects privacy consent itself, so the gate only owns the window afterwards.
   const privacyGateOpen = providerSetupStatus !== 'pending' && privacyUpdateRequired
+
+  // Startup lock is purely local (main-process lock-config). It only runs once
+  // onboarding is finished, so a first run still opens the welcome flow first.
+  useEffect(() => {
+    let cancelled = false
+    ipcApi
+      .request('lock.status.get')
+      .then((status) => {
+        if (!cancelled) setLockStatus(status)
+      })
+      .catch(() => {
+        if (!cancelled) setLockStatus({ enabled: false, bypassUntil: null })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const onboardingPending = providerSetupStatus === 'pending'
+  // Avoid flashing the app shell while the lock status is still in flight.
+  const lockPending = !onboardingPending && lockStatus === null
+  const lockRequired =
+    !onboardingPending && !unlockedThisSession && lockStatus?.enabled === true && !isBypassActive(lockStatus)
 
   const initialDefaultTab = useMemo<Tab>(
     () => ({
@@ -122,10 +156,19 @@ export function MainWindowContent(): React.ReactElement {
     <TabsProvider initialDefaultTab={initialDefaultTab}>
       <SidebarShortcutRegistryProvider registry={sidebarShortcutRegistry}>
         <MandatoryGateProvider open={privacyGateOpen}>
-          {providerSetupStatus === 'pending' ? (
+          {onboardingPending ? (
             <Suspense fallback={<BootFallback />}>
               <OnboardingPage />
             </Suspense>
+          ) : lockPending ? (
+            <BootFallback />
+          ) : lockRequired ? (
+            <LockScreen
+              onUnlocked={(bypassUntil) => {
+                setUnlockedThisSession(true)
+                setLockStatus({ enabled: true, bypassUntil })
+              }}
+            />
           ) : (
             <AppShell />
           )}

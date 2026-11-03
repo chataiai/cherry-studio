@@ -878,6 +878,16 @@ describe('OnboardingPage', () => {
     expect(screen.getByRole('button', { name: 'onboarding.skip' })).toBeEnabled()
   })
 
+  it('centers the welcome block with a scroll fallback and extra spacing above the actions', () => {
+    const { container } = render(<OnboardingPage />)
+
+    const scrollArea = container.querySelector('.overflow-y-auto')
+    expect(scrollArea).toBeInTheDocument()
+    expect(scrollArea?.querySelector('.min-h-full')).toBeInTheDocument()
+    expect(scrollArea?.querySelector('.mt-10')).toBeInTheDocument()
+    expect(container.querySelector('.pb-20')).not.toBeInTheDocument()
+  })
+
   it('renders window controls beside the skip action for frameless Windows', () => {
     const { container } = render(<OnboardingPage />)
 

@@ -439,77 +439,87 @@ export default function OnboardingPage({
         <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[12px] border-[0.5px] border-border bg-background">
           <div className="relative min-h-0 flex-1 overflow-hidden">
             {step === 'welcome' && (
-              <div className="flex h-full w-full items-center justify-center px-6 pb-20">
-                <div className="flex w-full max-w-[420px] flex-col items-center">
-                  <img src={AppLogo} alt="SkinBuddy Studio" className="animation-brand-reveal size-16 rounded-xl" />
-                  <div className="mt-5 flex flex-col items-center gap-1 text-center">
-                    <h1
-                      className="animation-brand-reveal m-0 font-semibold text-[30px] text-[#1F2329]"
-                      style={{ animationDelay: '60ms' }}>
-                      欢迎使用 SkinBuddy Studio
-                    </h1>
-                    <p
-                      className="animation-brand-reveal m-0"
-                      style={{ fontSize: '17px', color: '#4a4c52', fontWeight: 500, animationDelay: '120ms' }}>
-                      AI 原生美业操作系统
-                    </p>
+              // Centered in the viewport at every window size: `min-h-full` keeps the block
+              // vertically centered while it fits, and the outer scroll container takes over
+              // (instead of clipping the logo) once a short window makes it taller.
+              <div className="h-full w-full overflow-y-auto px-6 py-8">
+                <div className="flex min-h-full flex-col items-center justify-center">
+                  <div className="flex w-full max-w-[420px] flex-col items-center">
+                    <img src={AppLogo} alt="SkinBuddy Studio" className="animation-brand-reveal size-16 rounded-xl" />
+                    <div className="mt-5 flex flex-col items-center gap-1 text-center">
+                      <h1
+                        className="animation-brand-reveal m-0 font-semibold text-[30px] text-[#1F2329]"
+                        style={{ animationDelay: '60ms' }}>
+                        欢迎使用 SkinBuddy Studio
+                      </h1>
+                      <p
+                        className="animation-brand-reveal m-0"
+                        style={{ fontSize: '17px', color: '#4a4c52', fontWeight: 500, animationDelay: '120ms' }}>
+                        AI 原生美业操作系统
+                      </p>
+                      <div
+                        className="animation-brand-reveal mt-2 h-px w-[60px]"
+                        style={{
+                          background: 'linear-gradient(90deg, transparent, #c9ccd3, transparent)',
+                          animationDelay: '180ms'
+                        }}
+                      />
+                      <p
+                        className="animation-brand-reveal m-0 mt-2"
+                        style={{
+                          fontSize: '11px',
+                          color: '#9a9da5',
+                          letterSpacing: '0.22em',
+                          animationDelay: '240ms'
+                        }}>
+                        AI-NATIVE BEAUTY OS
+                      </p>
+                    </div>
                     <div
-                      className="animation-brand-reveal mt-2 h-px w-[60px]"
-                      style={{
-                        background: 'linear-gradient(90deg, transparent, #c9ccd3, transparent)',
-                        animationDelay: '180ms'
-                      }}
-                    />
-                    <p
-                      className="animation-brand-reveal m-0 mt-2"
-                      style={{ fontSize: '11px', color: '#9a9da5', letterSpacing: '0.22em', animationDelay: '240ms' }}>
-                      AI-NATIVE BEAUTY OS
-                    </p>
-                  </div>
-                  <div
-                    className="animation-brand-reveal mt-8 flex w-full flex-col gap-3"
-                    style={{ animationDelay: '300ms' }}>
-                    <Button
-                      type="button"
-                      size="lg"
-                      className="button-primary h-11 w-full rounded-xl text-white"
-                      loading={isPrimaryLoginPending}
-                      disabled={
-                        isUpdatingPrivacy || (shouldUseCherryAccountLogin && cloudStatus?.phase === 'signed-in')
-                      }
-                      onClick={() =>
-                        void runAfterPrivacyChoice(
-                          shouldUseCherryAccountLogin ? handleCherryCloudLogin : handleCherryInLogin
-                        )
-                      }>
-                      {!isPrimaryLoginPending && <LogIn size={16} />}
-                      {primaryLoginLabel}
-                    </Button>
-                    {shouldUseCherryAccountLogin && cloudStatus?.phase === 'authorizing' ? (
+                      className="animation-brand-reveal mt-10 flex w-full flex-col gap-3"
+                      style={{ animationDelay: '300ms' }}>
+                      <Button
+                        type="button"
+                        size="lg"
+                        className="button-primary h-11 w-full rounded-xl text-white"
+                        loading={isPrimaryLoginPending}
+                        disabled={
+                          isUpdatingPrivacy || (shouldUseCherryAccountLogin && cloudStatus?.phase === 'signed-in')
+                        }
+                        onClick={() =>
+                          void runAfterPrivacyChoice(
+                            shouldUseCherryAccountLogin ? handleCherryCloudLogin : handleCherryInLogin
+                          )
+                        }>
+                        {!isPrimaryLoginPending && <LogIn size={16} />}
+                        {primaryLoginLabel}
+                      </Button>
+                      {shouldUseCherryAccountLogin && cloudStatus?.phase === 'authorizing' ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="lg"
+                          className="h-11 w-full rounded-xl"
+                          loading={isCancellingCloudLogin}
+                          onClick={() => void handleCherryCloudLoginCancel()}>
+                          {t('common.cancel')}
+                        </Button>
+                      ) : null}
                       <Button
                         type="button"
                         variant="outline"
                         size="lg"
                         className="h-11 w-full rounded-xl"
-                        loading={isCancellingCloudLogin}
-                        onClick={() => void handleCherryCloudLoginCancel()}>
-                        {t('common.cancel')}
+                        disabled={isUpdatingPrivacy}
+                        onClick={() => void runAfterPrivacyChoice(() => setStep('provider'))}>
+                        <KeyRound size={16} />
+                        {t('onboarding.welcome.other_provider')}
                       </Button>
-                    ) : null}
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="lg"
-                      className="h-11 w-full rounded-xl"
-                      disabled={isUpdatingPrivacy}
-                      onClick={() => void runAfterPrivacyChoice(() => setStep('provider'))}>
-                      <KeyRound size={16} />
-                      {t('onboarding.welcome.other_provider')}
-                    </Button>
+                    </div>
+                    <p className="mt-4 mb-0 text-center text-muted-foreground text-xs">
+                      {t('onboarding.welcome.setup_hint')}
+                    </p>
                   </div>
-                  <p className="mt-4 mb-0 text-center text-muted-foreground text-xs">
-                    {t('onboarding.welcome.setup_hint')}
-                  </p>
                 </div>
               </div>
             )}

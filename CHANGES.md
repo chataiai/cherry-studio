@@ -217,3 +217,29 @@
 - 死代码清理：删除不再使用的 imports（BadgeQuestionMark, Building2, Github, Globe, MessageSquareText, Rss, Star, FeedbackDialog, useOpenReleaseNotes, openExternalWebsite, i18n resolver）、state（`feedbackOpen`）、handlers（`onOpenWebsite`, `showEnterprise`, `onOpenDocs`）、JSX（`FeedbackDialog` 组件、所有被删入口的 Divider）
 - 保留的 DoctorPanel 消费 useEffect（`useLocation`/`useNavigate`/`useSearch`）不受影响
 
+## 微调T 修正：订阅提示改为无条件（覆盖上条 微调T）
+- src/renderer/pages/settings/SubscriptionSettings.tsx — 删除 `getAppEdition()` 判定、`useCherryAccountSession`、`useSWR('cherry_cloud.account_plans.get')`、套餐卡片/用量进度条/登录按钮与全部相关辅助函数；所有版本一律只渲染静态提示（`settings.subscription.title` + `settings.subscription.internal_edition_hint`）
+- src/renderer/pages/settings/__tests__/SubscriptionSettings.test.tsx — 重写为单用例：断言标题与静态提示存在、无按钮/进度条
+- 验证：`pnpm typecheck` 全绿；SubscriptionSettings(1) / ProfileSettings 测试通过
+
+## 启动锁（设置 → 通用 → 启动密码）
+- src/shared/ipc/schemas/lock.ts（新建）— 5 条本地 IPC：`lock.status.get` / `lock.password.set` / `lock.password.update` / `lock.password.disable` / `lock.unlock`；已注册到 `ipcSchemas.ts`
+- src/main/services/LockConfigService.ts（新建）— 密码使用 Node `crypto.scryptSync` 加盐哈希，落盘仅 `{ version, salt, hash, bypassUntil }`（文件 `lock-config.json`，数据目录下，权限 0600，原子写入）；校验用 `timingSafeEqual`；免密到期自动清理；改密/关闭需要当前密码；已注册到 `serviceRegistry.ts`
+- src/main/ipc/handlers/lock.ts（新建）— 5 条路由处理器；已注册到 `ipcHandlers.ts`
+- src/renderer/windows/main/lock/LockScreen.tsx（新建）— 深色品牌图标徽章 + 「SkinBuddy Studio」+ 圆角密码框 + 品牌蓝 `#0958D9`「进入」按钮；验证失败抖动（新增 `.animation-lock-shake`，含 `prefers-reduced-motion` 降级）+ `role="alert"` 错误文案；「7 天内免密登录本机」勾选；「忘记密码？」展开静态说明「请联系管理员重置（删除数据目录下 lock-config 键）」
+- src/renderer/windows/main/MainApp.tsx — 启动顺序：欢迎页（`providerSetupStatus === 'pending'`）→ 锁屏（`lock.status.get` 返回 enabled、免密未生效且本会话尚未解锁）→ 主界面；锁状态加载中先显示 `BootFallback`，避免闪烁主界面；`unlockedThisSession` 保证未勾选 7 天免密时验证成功也能进入
+- src/renderer/pages/settings/GeneralSettings/StartupPasswordSettings.tsx（新建）— 「启动密码」区块：设置/修改/关闭，当前密码 + 新密码 + 确认校验，免密到期时间展示；挂载到 GeneralSettings 常规设置页（开机启动之后、网络设置之前）
+- src/renderer/i18n/locales/zh-cn.json / en-us.json — 新增 `lock.*` 与 `settings.general.lock.*` 文案
+- 纯本地、不联网；与欢迎页互不冲突（首次运行仍先走引导）
+- 验证：`pnpm typecheck` 全绿；LockScreen(3) / LockConfigService(4) / GeneralSettings(25) 测试通过
+
+## 微调R3：欢迎页响应式垂直居中
+- src/renderer/windows/main/onboarding/OnboardingPage.tsx — 欢迎步容器由 `flex h-full items-center justify-center px-6 pb-20`（固定底部 80px 内边距，内容视觉上偏）改为外层 `h-full w-full overflow-y-auto px-6 py-8` + 内层 `flex min-h-full flex-col items-center justify-center`：任意窗口尺寸下内容块位于视口正中，窄窗口内容超高时改为滚动而非裁切；落款行（AI-NATIVE BEAUTY OS）与按钮区间距 `mt-8` → `mt-10`（+8px）
+- src/renderer/windows/main/onboarding/__tests__/OnboardingPage.test.tsx — 新增断言：存在滚动容器与 `min-h-full` 居中层、按钮区为 `mt-10`、不再使用 `pb-20`
+- 验证：`pnpm typecheck` 全绿；OnboardingPage(38) 测试通过
+
+## 品牌资产导出：复制到 D:\SkinBuddy\brand-assets（未完成，权限阻断）
+- 目标目录 `D:\SkinBuddy` ACL 对当前用户仅 `ReadAndExecute`（`BUILTIN\Administrators` 为 `FullControl`，但当前进程未提权），写入被拒；源文件未做任何修改
+- 已核实的实际像素尺寸：`build/icon.png` 1024×1024、`build/icon-source.png` 1024×1024、`build/logo.png` 512×512、`build/icons/16x16…1024x1024` 共 9 档（16/24/32/48/64/128/256/512/1024）；`build/icon.ico` 含 4 帧（48/32/16/256）；`build/icon.icns` 为 macOS 容器（System.Drawing 无法解码，未计入 PNG 清单）；`build/` 下无 SVG 文件
+
+

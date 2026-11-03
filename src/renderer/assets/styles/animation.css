@@ -359,6 +359,36 @@
   }
 }
 
+/* 启动锁验证失败：输入框一次性横向抖动（配合 role=alert 的错误文案） */
+@keyframes animation-lock-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-8px, 0, 0);
+  }
+  40% {
+    transform: translate3d(8px, 0, 0);
+  }
+  60% {
+    transform: translate3d(-5px, 0, 0);
+  }
+  80% {
+    transform: translate3d(5px, 0, 0);
+  }
+}
+
+.animation-lock-shake {
+  animation: animation-lock-shake 400ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animation-lock-shake {
+    animation: none;
+  }
+}
+
 /* Primary 按钮 hover 微交互：底色微提亮 + 上浮 1px + 柔和蓝投影 */
 .button-primary {
   background-color: #0958d9;

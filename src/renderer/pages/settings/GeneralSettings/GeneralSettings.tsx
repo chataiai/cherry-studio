@@ -29,6 +29,7 @@ import type { OutputFor } from '@shared/ipc/types'
 import { isNonChatModel } from '@shared/utils/model'
 
 import { ContextManagementSettings } from './ContextManagementSettings'
+import { StartupPasswordSettings } from './StartupPasswordSettings'
 
 const defaultByPassRules = 'localhost,127.0.0.1,::1'
 
@@ -299,6 +300,8 @@ const GeneralSettings: FC = () => {
           <Switch checked={trayOnClose} onCheckedChange={(checked) => updateTrayOnClose(checked)} />
         </SettingRow>
       </SettingGroup>
+
+      <StartupPasswordSettings theme={theme} />
 
       <SettingGroup theme={theme}>
         <SettingTitle>{t('settings.general.sections.network')}</SettingTitle>
