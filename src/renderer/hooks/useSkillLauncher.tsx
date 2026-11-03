@@ -7,6 +7,7 @@ import { useMutation } from '@renderer/data/hooks/useDataApi'
 import { ipcApi } from '@renderer/ipc'
 import { openRoute } from '@renderer/services/mainWindowNavigation'
 import { toast } from '@renderer/services/toast'
+import { getSkillDisplayName } from '@renderer/utils/skillDisplay'
 import type { InstalledSkill } from '@shared/data/types/agent'
 
 const logger = loggerService.withContext('SkillLauncher')
@@ -43,7 +44,7 @@ export function SkillLauncherProvider({ children }: PropsWithChildren) {
         await createSessionAndOpen(skill)
       } catch (error) {
         logger.error('Failed to launch Skill in Cherry Assistant', error as Error, { skillId: skill.id })
-        toast.error(t('settings.skills.launchFailed', { name: skill.name }))
+        toast.error(t('settings.skills.launchFailed', { name: getSkillDisplayName(skill, t) }))
       }
     },
     [createSessionAndOpen, t]
@@ -60,7 +61,7 @@ export function SkillLauncherProvider({ children }: PropsWithChildren) {
       await createSessionAndOpen(enabledSkill)
     } catch (error) {
       logger.error('Failed to enable and launch Skill', error as Error, { skillId: skill.id })
-      toast.error(t('settings.skills.launchFailed', { name: skill.name }))
+      toast.error(t('settings.skills.launchFailed', { name: getSkillDisplayName(skill, t) }))
     } finally {
       setIsLaunching(false)
     }
@@ -77,7 +78,9 @@ export function SkillLauncherProvider({ children }: PropsWithChildren) {
           if (!open && !isLaunching) setPendingSkill(null)
         }}
         title={t('settings.skills.enableToTry.title')}
-        description={t('settings.skills.enableToTry.description', { name: pendingSkill?.name ?? '' })}
+        description={t('settings.skills.enableToTry.description', {
+          name: pendingSkill ? getSkillDisplayName(pendingSkill, t) : ''
+        })}
         confirmText={t('settings.skills.enableToTry.confirm')}
         cancelText={t('common.cancel')}
         confirmLoading={isLaunching}

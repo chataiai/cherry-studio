@@ -24,6 +24,7 @@ import { useSkillMutationsById } from '@renderer/hooks/resourceCatalog'
 import { useSkillLauncher } from '@renderer/hooks/useSkillLauncher'
 import { ipcApi } from '@renderer/ipc'
 import { toast } from '@renderer/services/toast'
+import { getSkillDisplayDescription, getSkillDisplayName } from '@renderer/utils/skillDisplay'
 import { IpcError } from '@shared/ipc/errors/IpcError'
 import { skillErrorCodes } from '@shared/ipc/errors/skill'
 import type { SkillRemoteUpdateCheck } from '@shared/types/skill'
@@ -68,7 +69,7 @@ export function SkillDetails({ skillId }: { skillId: string }) {
       await updateGlobalEnabled(checked)
     } catch (error) {
       logger.error('Failed to update Skill global state', error as Error, { skillId })
-      toast.error(t('settings.skills.toggleFailed', { name: skill.name }))
+      toast.error(t('settings.skills.toggleFailed', { name: getSkillDisplayName(skill, t) }))
     }
   }
 
@@ -186,7 +187,7 @@ export function SkillDetails({ skillId }: { skillId: string }) {
         </Button>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className="truncate font-semibold text-foreground text-lg">{skill.name}</h1>
+            <h1 className="truncate font-semibold text-foreground text-lg">{getSkillDisplayName(skill, t)}</h1>
             {skill.version ? <span className="text-foreground-tertiary text-xs">{skill.version}</span> : null}
             <SkillSourceBadge source={skill.source} sourceUrl={skill.sourceUrl} />
             {folder.data?.access === 'read_only' ? (
@@ -198,12 +199,12 @@ export function SkillDetails({ skillId }: { skillId: string }) {
               size="sm"
               checked={skill.isGlobalEnabled}
               disabled={isUpdating}
-              aria-label={t('settings.skills.globalToggle', { name: skill.name })}
+              aria-label={t('settings.skills.globalToggle', { name: getSkillDisplayName(skill, t) })}
               onCheckedChange={(checked) => void handleToggle(checked)}
             />
           </div>
           <SettingDescription className="mt-1 line-clamp-2 text-sm leading-5">
-            {skill.description || t('library.skill_detail.no_description')}
+            {getSkillDisplayDescription(skill, t) || t('library.skill_detail.no_description')}
           </SettingDescription>
         </div>
         <div
