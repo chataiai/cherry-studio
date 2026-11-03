@@ -29,15 +29,17 @@ function quotaWindowLabel(
 
 export function SubscriptionSettings() {
   const { t, i18n } = useTranslation()
-  const { status, login } = useCherryAccountSession(getAppEdition() === 'global')
+  const isGlobalEdition = getAppEdition() === 'global'
+  const { status, login } = useCherryAccountSession(isGlobalEdition)
+
+  // 所有 hooks 保持稳定调用顺序 —— 条件分支通过 JSX 短路实现
   const accountId = status?.phase === 'signed-in' ? status.accountId : null
-  // Keyed by account: a response for a previous account only ever lands in that account's cache entry.
   const {
     data: plans,
     error,
     isLoading: loading,
     mutate
-  } = useSWR(accountId ? ['cherry-cloud/account-plans', accountId] : null, () =>
+  } = useSWR(isGlobalEdition && accountId ? ['cherry-cloud/account-plans', accountId] : null, () =>
     ipcApi.request('cherry_cloud.account_plans.get')
   )
   const failed = Boolean(error)
@@ -49,6 +51,19 @@ export function SubscriptionSettings() {
   const availablePlan = useMemo(() => plans?.available_plans.find((item) => !item.is_free), [plans])
   const openPortal = () => void openCherryCloudAccountPortal()
 
+  // 非 global 版本（内部版）：不触发 Cherry 登录或用量查询，只显示静态提示
+  if (!isGlobalEdition) {
+    return (
+      <div className="space-y-4">
+        <h3 className="text-[15px] font-semibold">{t('settings.subscription.title')}</h3>
+        <div className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
+          {t('settings.subscription.internal_edition_hint')}
+        </div>
+      </div>
+    )
+  }
+
+  // global 版本：按登录态分支渲染
   if (status?.phase !== 'signed-in') {
     return (
       <div className="space-y-4">

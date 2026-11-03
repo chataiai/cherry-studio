@@ -188,3 +188,32 @@
 - alt 文案：logo `<img alt="美业伙伴 SkinBuddy Studio">` → `alt="SkinBuddy Studio"`（a11y）
 - 未改动：i18n `onboarding.welcome.title`（当前未被组件消费，仅 `index.html` / 可能的其他入口引用）；`index.html` 两个页面的 `<title>` 与 `userDataRelocation/index.html` 标题保留「美业伙伴」未动（窗口标题属另一层级品牌决策）
 - 验证：`pnpm typecheck` 全绿；OnboardingPage(37) / AboutSettings(6) 测试通过
+
+## 微调R2：欢迎页排版终稿 + 入场动效时序
+- src/renderer/windows/main/onboarding/OnboardingPage.tsx — 欢迎区排版终稿：
+  - 中文标语「AI 原生美业操作系统」：`fontSize: 17px`、`color: #4a4c52`、`fontWeight: 500`（去掉 `text-muted-foreground`）
+  - 其下新增 hairline 渐变线：`<div className="h-px w-[60px]" style={{ background: 'linear-gradient(90deg, transparent, #c9ccd3, transparent)' }} />`
+  - 英文「AI-NATIVE BEAUTY OS」（全大写）：`fontSize: 11px`、`color: #9a9da5`、`letterSpacing: 0.22em`
+  - 入场动效：icon→title→CN 标语→线→EN→按钮组，依次淡入上移，间隔 **60ms**（原 120ms），delay 0/60/120/180/240/300ms；CSS 类 `animation-brand-reveal` 本身是 one-shot（400ms ease-out + fill-mode both），不再额外干预
+  - 主标题（30px）与按钮区组件结构不变
+
+## 微调S：CherryIN provider 图标中性化
+- packages/ui/src/components/icons/providers/cherryin/light.tsx — 背景色 `#FF5F5F`（红）→ `#2C2F36`（中性深色）；白色 "IN" 字母保持
+- packages/ui/src/components/icons/providers/cherryin/index.tsx — `colorPrimary` 属性同步更新为 `#2C2F36`
+- 影响范围：provider 列表卡片、编辑抽屉、模型同步面板、OAuth 面板等处的 CherryIN 图标全部自动更新（全局 provider 图标 registry 统一出口）
+- **未改动**：`provider.cherryin` 内部 ID、API 地址 `open.cherryin.ai`、密钥功能、余额/充值/退出登录
+
+## 微调T：订阅与用量中性化（内部版本文案）
+- src/renderer/pages/settings/SubscriptionSettings.tsx — 顶部新增 `getAppEdition() === 'global'` 判定；非 global 版本（内部版）**永远**显示静态提示，不触发 Cherry Account 登录或用量查询 SWR
+- src/renderer/pages/settings/ProfileSettings.tsx — 去掉 `{getAppEdition() === 'global' && <SubscriptionSettings />}` edition gate；订阅区块对所有版本可见（内部版渲染静态文案）
+- src/renderer/i18n/locales/zh-cn.json — 新增 `settings.subscription.internal_edition_hint`：`内部版本：模型用量请前往你的 API 服务商控制台查看（如 DeepSeek）`
+- src/renderer/i18n/locales/en-us.json — 新增 `settings.subscription.internal_edition_hint`：`Internal build: check your API provider console for model usage (e.g., DeepSeek).`
+
+## 微调U：关于页去上游链接
+- src/renderer/pages/settings/AboutSettings/AboutSettings.tsx — 三处改动：
+  1. 顶部应用图标 `<button>` → 普通 `<div>`（去掉 `onClick` 跳转 GitHub、去掉 `aria-label`、去掉 `cursor-pointer`）
+  2. 删除 6 行入口：帮助文档（BadgeQuestionMark）、更新日志（Rss）、官方网站（Globe）、开源项目（Github+Star）、意见反馈（MessageSquareText）、企业版（Building2）
+  3. 保留：SkinBuddy Studio 标题、副标「全能 AI 工作站」、版本号 Badge、内部版本文案、调试面板（Bug）— 最后一项 AboutActionRow 带 `id="setting-about-debug-tools"` 保持锚点
+- 死代码清理：删除不再使用的 imports（BadgeQuestionMark, Building2, Github, Globe, MessageSquareText, Rss, Star, FeedbackDialog, useOpenReleaseNotes, openExternalWebsite, i18n resolver）、state（`feedbackOpen`）、handlers（`onOpenWebsite`, `showEnterprise`, `onOpenDocs`）、JSX（`FeedbackDialog` 组件、所有被删入口的 Divider）
+- 保留的 DoctorPanel 消费 useEffect（`useLocation`/`useNavigate`/`useSearch`）不受影响
+

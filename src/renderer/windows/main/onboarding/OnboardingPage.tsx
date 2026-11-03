@@ -445,21 +445,30 @@ export default function OnboardingPage({
                   <div className="mt-5 flex flex-col items-center gap-1 text-center">
                     <h1
                       className="animation-brand-reveal m-0 font-semibold text-[30px] text-[#1F2329]"
-                      style={{ animationDelay: '120ms' }}>
+                      style={{ animationDelay: '60ms' }}>
                       欢迎使用 SkinBuddy Studio
                     </h1>
                     <p
-                      className="animation-brand-reveal m-0 text-muted-foreground text-[17px]"
-                      style={{ animationDelay: '240ms' }}>
+                      className="animation-brand-reveal m-0"
+                      style={{ fontSize: '17px', color: '#4a4c52', fontWeight: 500, animationDelay: '120ms' }}>
                       AI 原生美业操作系统
                     </p>
+                    <div
+                      className="animation-brand-reveal mt-2 h-px w-[60px]"
+                      style={{
+                        background: 'linear-gradient(90deg, transparent, #c9ccd3, transparent)',
+                        animationDelay: '180ms'
+                      }}
+                    />
                     <p
-                      className="animation-brand-reveal m-0 text-muted-foreground/70 text-[12px]"
-                      style={{ animationDelay: '360ms', letterSpacing: '0.14em' }}>
-                      AI-Native Beauty OS
+                      className="animation-brand-reveal m-0 mt-2"
+                      style={{ fontSize: '11px', color: '#9a9da5', letterSpacing: '0.22em', animationDelay: '240ms' }}>
+                      AI-NATIVE BEAUTY OS
                     </p>
                   </div>
-                  <div className="mt-8 flex w-full flex-col gap-3">
+                  <div
+                    className="animation-brand-reveal mt-8 flex w-full flex-col gap-3"
+                    style={{ animationDelay: '300ms' }}>
                     <Button
                       type="button"
                       size="lg"

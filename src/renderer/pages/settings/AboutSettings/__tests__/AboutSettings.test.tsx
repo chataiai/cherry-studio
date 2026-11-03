@@ -4,8 +4,6 @@ import userEvent from '@testing-library/user-event'
 import type * as StreamdownModule from 'streamdown'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import enUS from '@renderer/i18n/locales/en-us.json'
-
 vi.unmock('@cherrystudio/ui')
 
 const mocks = vi.hoisted(() => ({
@@ -47,10 +45,6 @@ vi.mock('@renderer/hooks/useMiniAppPopup', () => ({
   useMiniAppPopup: () => ({ openSmartMiniApp: vi.fn() })
 }))
 
-vi.mock('@renderer/hooks/useOpenReleaseNotes', () => ({
-  useOpenReleaseNotes: () => vi.fn()
-}))
-
 vi.mock('@renderer/hooks/useTheme', () => ({
   useTheme: () => ({ theme: 'light' })
 }))
@@ -61,14 +55,7 @@ vi.mock('@renderer/components/UpdateDialogPopup', () => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) =>
-      key === 'settings.about.repository.button' ||
-      key === 'settings.about.repository.title' ||
-      key === 'settings.about.contact.title'
-        ? enUS[key as keyof typeof enUS]
-        : key === 'settings.doctor.entry.title'
-          ? 'System diagnostics'
-          : key
+    t: (key: string) => (key === 'settings.doctor.entry.title' ? 'System diagnostics' : key)
   })
 }))
 
@@ -83,8 +70,6 @@ vi.mock('@renderer/components/icons/LogoAvatar', () => ({
 }))
 
 import { AboutSettings } from '..'
-
-const REPOSITORY_URL = 'https://github.com/CherryHQ/cherry-studio'
 
 async function renderAboutSettings() {
   render(<AboutSettings />)
@@ -101,11 +86,9 @@ describe('AboutSettings diagnostics entry', () => {
     })
   })
 
-  it('does not index the removed system diagnostics row', async () => {
+  it('keeps the debug-tools anchor in the search index', async () => {
     const { entries } = await import('../about.search')
 
-    const diagnosticsEntry = entries.find((entry) => entry.anchorId === 'diagnostics')
-    expect(diagnosticsEntry).toBeUndefined()
     expect(entries).toContainEqual({
       anchorId: 'debug-tools',
       titleKey: 'settings.about.debug.title',
@@ -113,7 +96,7 @@ describe('AboutSettings diagnostics entry', () => {
     })
   })
 
-  it('keeps system diagnostics out of About and opens the existing debug panel action', async () => {
+  it('opens the existing debug panel action', async () => {
     const user = userEvent.setup()
     await renderAboutSettings()
 
@@ -139,21 +122,9 @@ describe('AboutSettings diagnostics entry', () => {
     ) => Record<string, unknown>
     expect(updateSearch({ doctor: 'report', focusId: 'support' })).toEqual({ focusId: 'support' })
   })
-
-  it('opens the feedback channel chooser without bypassing it', async () => {
-    const user = userEvent.setup()
-    await renderAboutSettings()
-
-    expect(screen.queryByText('Contact')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'settings.about.feedback.button' }))
-
-    expect(screen.getByRole('heading', { name: 'settings.about.feedback.dialog.title' })).toBeVisible()
-    expect(screen.getByRole('button', { name: /Contact/ })).toBeVisible()
-    expect(mocks.showDoctor).not.toHaveBeenCalled()
-  })
 })
 
-describe('AboutSettings repository controls accessibility', () => {
+describe('AboutSettings app icon (non-navigable)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.search = {}
@@ -163,36 +134,12 @@ describe('AboutSettings repository controls accessibility', () => {
     })
   })
 
-  it('names the app logo by its repository destination and hides decorative media', async () => {
-    const user = userEvent.setup()
+  it('app icon is a plain div — not a button or link', async () => {
     await renderAboutSettings()
 
-    const repositoryButton = screen.getByRole('button', { name: 'settings.about.repository' })
-    expect(screen.queryByRole('button', { name: 'Cherry Studio' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('img')).not.toBeInTheDocument()
-
-    await user.click(repositoryButton)
-    expect(mocks.request).toHaveBeenCalledWith('system.shell.open_external_website', REPOSITORY_URL)
-  })
-})
-
-describe('AboutSettings repository entry', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    mocks.search = {}
-    mocks.request.mockImplementation(async (route: string) => {
-      if (route === 'app.get_info') return { isPortable: false, version: '2.0.0' }
-      return undefined
-    })
-  })
-
-  it('opens the project repository from the list entry', async () => {
-    const user = userEvent.setup()
-    await renderAboutSettings()
-
-    expect(screen.getByText('Open-source project')).toBeVisible()
-    await user.click(screen.getByRole('button', { name: 'Support' }))
-
-    expect(mocks.request).toHaveBeenCalledWith('system.shell.open_external_website', REPOSITORY_URL)
+    // No button wraps the logo (previously was aria-labeled repository link)
+    expect(screen.queryByRole('button', { name: 'settings.about.repository' })).not.toBeInTheDocument()
+    // Button count should be 1 — only the debug tools action
+    expect(screen.getAllByRole('button')).toHaveLength(1)
   })
 })

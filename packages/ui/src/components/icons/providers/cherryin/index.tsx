@@ -9,7 +9,7 @@ const Cherryin = ({ variant, className, ...props }: CompoundIconProps) => {
 
 export const CherryinIcon: CompoundIcon = /*#__PURE__*/ Object.assign(Cherryin, {
   Avatar: CherryinAvatar,
-  colorPrimary: '#FF5F5F'
+  colorPrimary: '#2C2F36'
 })
 
 export default CherryinIcon

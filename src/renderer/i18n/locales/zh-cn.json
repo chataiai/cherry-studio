@@ -5730,6 +5730,7 @@
   "settings.subscription.subscribe_hint": "订阅付费套餐后可查看额度用量。",
   "settings.subscription.title": "订阅与用量",
   "settings.subscription.usage": "用量",
+  "settings.subscription.internal_edition_hint": "内部版本：模型用量请前往你的 API 服务商控制台查看（如 DeepSeek）",
   "settings.system.title": "系统",
   "settings.theme.color_primary": "主题颜色",
   "settings.theme.dark": "深色",

@@ -26,11 +26,12 @@ describe('ProfileSettings', () => {
     expect(screen.getByText('Subscription and quota')).toBeInTheDocument()
   })
 
-  it('preserves profile editing without cloud subscription in the CN edition', () => {
+  it('renders subscription block in CN edition too (inner component shows static hint)', () => {
     edition.current = 'cn'
     render(<ProfileSettings />)
 
     expect(screen.getByRole('button', { name: 'Avatar editor' })).toBeInTheDocument()
-    expect(screen.queryByText('Subscription and quota')).not.toBeInTheDocument()
+    // SubscriptionSettings is now always rendered — internal edition branch handled by component
+    expect(screen.getByText('Subscription and quota')).toBeInTheDocument()
   })
 })
