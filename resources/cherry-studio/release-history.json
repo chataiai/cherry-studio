@@ -1,5 +1,9 @@
 [
   {
+    "version": "1.0.2",
+    "releaseNotes": "<!--LANG:en-->\nSkinBuddy Studio 1.0.2 - 2026-11-03\n\n- Seed residual sweep (built-in assistant, default assistant, i18n descriptions fully Cherry-free)\n- Removed upstream OAuth login entry on the CherryIN provider card; API-key input stays\n- Built-in skills localized at the display layer: Browser Control, Computer Control, Tool Guide\n- Welcome page finalized with a three-tier heading ladder and About page title simplified\n\n<!--LANG:zh-CN-->\nSkinBuddy Studio 1.0.2 - 2026-11-03\n\n- 种子残留彻底清扫（内置小助手 / 默认助手 / i18n 描述全量去 Cherry 化）\n- 移除 CherryIN 供应商卡的 OAuth 授权登录入口（API 密钥输入与余额功能保留）\n- 三个内置技能显示层中文化：浏览器控制 / 电脑操作 / 工具指引（内部 ID 不动）\n- 欢迎页定稿三层字号阶梯；关于页标题简化\n\n<!--LANG:END-->"
+  },
+  {
     "version": "1.0.1",
     "releaseNotes": "<!--LANG:en-->\nSkinBuddy Studio 1.0.1 - 2026-11-03\n\n- Full branding sweep (all user-visible Cherry references removed)\n- Auto-update disabled for internal distribution\n- Welcome page brand blue with refined button micro-interactions\n- Tray branding\n- App icon fix\n- Dev environment data isolation\n\n<!--LANG:zh-CN-->\nSkinBuddy Studio 1.0.1 - 2026-11-03\n\n- 实机验收残留清扫（品牌全面去 Cherry 化）\n- 自动更新根治（内部版本由管理员分发）\n- 欢迎页品牌蓝与全新按钮微交互\n- 托盘品牌化\n- 应用图标修复\n- 开发环境数据隔离\n\n<!--LANG:END-->"
   },
