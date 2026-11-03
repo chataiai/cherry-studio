@@ -150,3 +150,10 @@ export class LockConfigService {
     return { ok: true, bypassUntil }
   }
 }
+
+/**
+ * Direct-import singleton (no long-lived resources, no lifecycle side effects).
+ * Deliberately NOT registered in serviceRegistry: the lifecycle system would
+ * call `_doAllReady()` on it, which only BaseService subclasses implement.
+ */
+export const lockConfigService = new LockConfigService()

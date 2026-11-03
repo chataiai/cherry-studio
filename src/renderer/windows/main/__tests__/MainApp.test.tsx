@@ -71,14 +71,16 @@ describe('MainWindowContent', () => {
     vi.clearAllMocks()
   })
 
-  it('does not load onboarding after first-run setup is completed or skipped', () => {
+  it('does not load onboarding after first-run setup is completed or skipped', async () => {
     for (const status of ['completed', 'skipped'] as const) {
       MockUsePreferenceUtils.setPreferenceValue('app.onboarding.provider_setup.status', status)
 
       const view = render(<MainWindowContent />)
 
       expect(screen.getByTestId('tabs-provider')).toBeInTheDocument()
-      expect(screen.getByTestId('app-shell')).toBeInTheDocument()
+      // The startup-lock probe resolves asynchronously; the shell mounts only after
+      // it reports "no lock configured" (this harness' bridge resolves to undefined).
+      expect(await screen.findByTestId('app-shell')).toBeInTheDocument()
       expect(screen.queryByTestId('onboarding-page')).not.toBeInTheDocument()
       expect(screen.getByTestId('privacy-policy-gate')).toBeInTheDocument()
       expect(onboardingModule.evaluations).toBe(0)

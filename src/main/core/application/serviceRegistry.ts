@@ -55,7 +55,6 @@ import { DeepSeekHarnessService } from '@main/services/deepSeekHarness'
 import { DoctorAgentService, DoctorService } from '@main/services/diagnostics'
 import { DirectoryTreeManager, FileManager, FileIntakeService, FileEditService } from '@main/services/file'
 import { HermesDashboardService } from '@main/services/HermesDashboardService'
-import { LockConfigService } from '@main/services/LockConfigService'
 import { LogRetentionService } from '@main/services/LogRetentionService'
 import { MainNetworkDevtoolsService } from '@main/services/mainNetworkDevtools'
 import { MainWindowService } from '@main/services/MainWindowService'
@@ -159,7 +158,6 @@ export const services = {
   StorageMonitorService,
   DoctorService,
   DoctorAgentService,
-  LockConfigService,
   LogRetentionService,
   PythonService,
   TrayService,

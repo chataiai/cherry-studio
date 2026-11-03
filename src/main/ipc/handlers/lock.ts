@@ -1,13 +1,12 @@
-import { application } from '@application'
+import { lockConfigService } from '@main/services/LockConfigService'
 import type { lockRequestSchemas } from '@shared/ipc/schemas/lock'
 import type { IpcHandlersFor } from '@shared/ipc/types'
 
 export const lockHandlers: IpcHandlersFor<typeof lockRequestSchemas> = {
-  'lock.status.get': async () => application.get('LockConfigService').getStatus(),
-  'lock.password.set': async ({ password }) => application.get('LockConfigService').setPassword(password),
+  'lock.status.get': async () => lockConfigService.getStatus(),
+  'lock.password.set': async ({ password }) => lockConfigService.setPassword(password),
   'lock.password.update': async ({ currentPassword, newPassword }) =>
-    application.get('LockConfigService').updatePassword(currentPassword, newPassword),
-  'lock.password.disable': async ({ currentPassword }) => application.get('LockConfigService').disable(currentPassword),
-  'lock.unlock': async ({ password, bypassForSevenDays }) =>
-    application.get('LockConfigService').verify(password, bypassForSevenDays)
+    lockConfigService.updatePassword(currentPassword, newPassword),
+  'lock.password.disable': async ({ currentPassword }) => lockConfigService.disable(currentPassword),
+  'lock.unlock': async ({ password, bypassForSevenDays }) => lockConfigService.verify(password, bypassForSevenDays)
 }

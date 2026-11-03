@@ -22,6 +22,14 @@ beforeEach(() => {
 })
 
 describe('LockConfigService', () => {
+  it('stays completely silent when no lock config exists', () => {
+    const service = new LockConfigService()
+
+    expect(service.getStatus()).toEqual({ enabled: false, bypassUntil: null })
+    expect(service.verify('anything', false)).toEqual({ ok: true, bypassUntil: null })
+    expect(fs.existsSync(LOCK_CONFIG_PATH)).toBe(false)
+  })
+
   it('persists only a salted hash, never the plaintext password', () => {
     const service = new LockConfigService()
     service.setPassword('my-secret')
