@@ -441,26 +441,22 @@ export default function OnboardingPage({
             {step === 'welcome' && (
               <div className="flex h-full w-full items-center justify-center px-6 pb-20">
                 <div className="flex w-full max-w-[420px] flex-col items-center">
-                  <img
-                    src={AppLogo}
-                    alt="美业伙伴 SkinBuddy Studio"
-                    className="animation-brand-reveal size-16 rounded-xl"
-                  />
-                  <div className="mt-5 flex flex-col gap-2 text-center">
+                  <img src={AppLogo} alt="SkinBuddy Studio" className="animation-brand-reveal size-16 rounded-xl" />
+                  <div className="mt-5 flex flex-col items-center gap-1 text-center">
                     <h1
                       className="animation-brand-reveal m-0 font-semibold text-[30px] text-[#1F2329]"
                       style={{ animationDelay: '120ms' }}>
                       欢迎使用 SkinBuddy Studio
                     </h1>
                     <p
-                      className="animation-brand-reveal m-0 text-[22px] text-foreground"
+                      className="animation-brand-reveal m-0 text-muted-foreground text-[17px]"
                       style={{ animationDelay: '240ms' }}>
-                      美业伙伴
+                      AI 原生美业操作系统
                     </p>
                     <p
-                      className="animation-brand-reveal m-0 text-muted-foreground text-[15px]"
-                      style={{ animationDelay: '360ms' }}>
-                      AI 原生美业操作系统
+                      className="animation-brand-reveal m-0 text-muted-foreground/70 text-[12px]"
+                      style={{ animationDelay: '360ms', letterSpacing: '0.14em' }}>
+                      AI-Native Beauty OS
                     </p>
                   </div>
                   <div className="mt-8 flex w-full flex-col gap-3">

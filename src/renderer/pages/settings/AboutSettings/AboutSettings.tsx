@@ -110,7 +110,7 @@ const AboutSettings: FC = () => {
             </button>
 
             <div className="flex min-h-18 flex-col items-start justify-center">
-              <div className="mb-1 text-lg font-bold text-foreground">美业伙伴 SkinBuddy Studio</div>
+              <div className="mb-1 text-lg font-bold text-foreground">SkinBuddy Studio</div>
               <div className="text-muted-foreground text-sm">{t('settings.about.description')}</div>
               <div className="mt-1.5">
                 <Badge className="rounded-md border-primary/20 bg-primary/10 px-1.5 py-0 text-[11px] leading-4 text-primary">

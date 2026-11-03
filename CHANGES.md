@@ -156,3 +156,35 @@
 - 默认值固化后 `CS_DEV_USER_DATA_SUFFIX` 不再是必需项（仍可覆盖，空白值回落 `DevIsolated`；非法后缀仍直接抛错）
 - src/main/core/paths/__tests__/constants.test.ts、src/main/core/preboot/__tests__/userDataLocation.test.ts — 同步期望为 `DevIsolated`，新增 `isDev=true + isPackaged=true` 用例
 - docs/contrib/development.md — 默认后缀说明改为 `DevIsolated`，补充 `NODE_ENV=development` 或未打包时生效
+
+## 微调Q：清理三处 Cherry 种子残留（内置 Agent / 默认助手 / i18n 描述）
+- resources/builtin-agents/cherry-assistant/agent.json — `name` 改为 `SkinBuddy Assistant` / `SkinBuddy 小助手`；`configuration.avatar` 由 🍒 改为 🤖（与 cherryAssistantSeeder 一致）；`instructions` 中英双语中的 `Cherry Studio` → `SkinBuddy Studio`、`Cherry Assistant` → `SkinBuddy Assistant`；`skills` 内部 ID（cherry-assistant-guide、cherry-studio-feedback 等）保持不变
+- src/shared/data/presets/defaultAssistant.ts — `DEFAULT_ASSISTANT_NAME` 改为 `'SkinBuddy Assistant'`；`getDefaultAssistantNameForLocale` 中文分支返回 `'SkinBuddy 助手'`
+- src/main/data/db/seeding/seeders/defaultAssistantSeeder.ts — version hash 中的 `localizedName` 描述串同步为 `SkinBuddy 助手` / `SkinBuddy Assistant`
+- src/main/i18n/locales/*.json（15 个语言）— `agent.builtin.cherry_assistant.description` 的【描述值】中 `Cherry Studio` → `SkinBuddy Studio`（含 de-de 的连字符 `Cherry-Studio`）；key 保持不变；`cherry_support` / `cherry_doctor` 描述未动
+- 未改动（有意保留）：`agent.builtin.cherry_assistant.*` i18n key、`cherryAssistant*` 类名/Seeder 名/内部 skill ID、`cherry_support` / `cherry_doctor` 描述
+- 单测同步：defaultAssistantSeeder.test.ts 断言 `Cherry Assistant`/`Cherry 助手` → `SkinBuddy Assistant`/`SkinBuddy 助手`；AgentService.test.ts 全局搜索 subtitle 期望 `Cherry Studio` → `SkinBuddy Studio`
+- 验证：`pnpm typecheck` 全绿；defaultAssistantSeeder / cherryAssistantSeeder / AgentService / BuiltinAgentProvisioner / createBuiltin*Session / renderer utils+资源目录+EntityResourceListActions+Sessions 测试均通过
+
+## 微调O：移除“SkinBuddy 本地引擎”的 OAuth 授权登录入口
+- src/renderer/pages/settings/ProviderSettings/ProviderSpecific/CherryInOauth.tsx — 未登录态不再渲染“授权登录”按钮（原先会打开 `open.cherryin.ai` 的 OAuth 页面），改为静态提示文案；移除 `handleOAuthLogin` / `handleCancelLogin` 与相关 import、状态（`isLoggingIn`、`isCancellingLogin`、`signInRequestIdRef`）
+- 未改动：API 地址、密钥输入、余额/充值、退出登录、同步模型等逻辑保持原样（已登录态的充值/退出仍走原有 IPC）
+- src/renderer/i18n/locales/*.json（15 个语言）— 新增 `settings.provider.oauth.cherryIn.api_key_hint`（zh：`使用下方 API 密钥接入你的模型服务（如 DeepSeek）`）
+- src/renderer/pages/settings/ProviderSettings/__tests__/CherryInOauth.test.tsx — 未登录态断言改为“显示静态 API 密钥提示、无授权登录按钮”；删除两个已下线的 OAuth 登录/取消用例
+- 保留（不再使用但未删除）：`cherryIn.login_button` / `not_logged_in` / `tagline` / `use_api_key` i18n key
+
+## 技能中文化：内置技能显示层中文化（内部 ID 不动）
+- 新增 src/renderer/utils/skillDisplay.ts — 按 `folderName` 对内置技能做**仅显示层**的名称/描述覆盖（`cherry-browser` / `cherry-computer` / `cherry-tool-guide`），其余技能回落原始字段
+- src/renderer/hooks/resourceCatalog/useResourceLibrary.ts — 技能卡片名/描述改用 `getSkillDisplayName` / `getSkillDisplayDescription`
+- src/renderer/pages/settings/SkillDetails/SkillDetails.tsx — 详情页标题、描述、开关 aria-label 与失败提示改用显示层名称
+- src/renderer/hooks/useSkillLauncher.tsx — “立即试用”确认弹窗与失败提示改用显示层名称
+- src/renderer/i18n/locales/*.json（15 个语言）— 新增 `settings.skills.builtin.cherry-browser.*`、`cherry-computer.*`、`cherry-tool-guide.*`（name/description）；zh-CN 显示名：浏览器控制 / 电脑操作 / 工具指引
+- 未改动：技能目录名、SKILL.md frontmatter `name` 与描述、`mcp__cherry_tools__*` 调用名、SKILLS.md 工具标识；LLM 读取的技能正文保持原样；开关（按 `skill.id`）与立即试用（按 `skill.id`）逻辑未动
+- 验证：`pnpm i18n:check` 通过；`pnpm typecheck` 全绿；CherryInOauth(6) / SkillDetails(6) / SkillsSettings(5) / useSkillLauncher(4) / useResourceLibrary(12) 测试通过
+
+## 微调R：欢迎页三层字号阶梯定稿 + About 标题简化
+- src/renderer/windows/main/onboarding/OnboardingPage.tsx — 欢迎区三层阶梯：① 主标题「欢迎使用 SkinBuddy Studio」不动；② 删除「美业伙伴」整行；③ 新中号行「AI 原生美业操作系统」（`text-muted-foreground text-[17px]`，替代原第二行 `美业伙伴` 的 `text-[22px]`）；④ 新小号英文行「AI-Native Beauty OS」（`text-muted-foreground/70 text-[12px]` + `letter-spacing: 0.14em`）；按钮区 / 隐私勾选 / 底部 setup_hint 不动
+- src/renderer/pages/settings/AboutSettings/AboutSettings.tsx — 标题锁从「美业伙伴 SkinBuddy Studio」简化为「SkinBuddy Studio」；副标 `settings.about.description`（「全能 AI 工作站」）与版本号 Badge 不动
+- alt 文案：logo `<img alt="美业伙伴 SkinBuddy Studio">` → `alt="SkinBuddy Studio"`（a11y）
+- 未改动：i18n `onboarding.welcome.title`（当前未被组件消费，仅 `index.html` / 可能的其他入口引用）；`index.html` 两个页面的 `<title>` 与 `userDataRelocation/index.html` 标题保留「美业伙伴」未动（窗口标题属另一层级品牌决策）
+- 验证：`pnpm typecheck` 全绿；OnboardingPage(37) / AboutSettings(6) 测试通过
