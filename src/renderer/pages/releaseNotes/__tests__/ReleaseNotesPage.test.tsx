@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -64,7 +64,7 @@ describe('ReleaseNotesPage', () => {
     expect(screen.queryByText('Stale current')).not.toBeInTheDocument()
   })
 
-  it('shows bundled history in version order while the release service has nothing newer', async () => {
+  it('shows bundled history in version order', async () => {
     const user = userEvent.setup()
 
     render(<ReleaseNotesPage />)
@@ -80,43 +80,21 @@ describe('ReleaseNotesPage', () => {
     expect(versionTriggers[1]).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('历史功能')).toBeInTheDocument()
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
-    expect(mocks.ipcRequest).toHaveBeenCalledWith('app.updater.release_notes.get')
   })
 
-  it('merges and expands release history from the managed update service', async () => {
-    const user = userEvent.setup()
+  it('only renders bundled release history and never requests the upstream update service', () => {
     mocks.ipcRequest.mockResolvedValue([
       {
         releaseNotes: '<!--LANG:en-->Remote feature<!--LANG:zh-CN-->远端新功能<!--LANG:END-->',
         version: '2.0.3'
-      },
-      {
-        releaseNotes: '<!--LANG:en-->Remote current<!--LANG:zh-CN-->远端当前版本<!--LANG:END-->',
-        version: '2.0.2'
       }
     ])
 
     render(<ReleaseNotesPage />)
 
-    expect(await screen.findByText('远端新功能')).toBeInTheDocument()
     const versionTriggers = screen.getAllByRole('button')
-    expect(versionTriggers.map((trigger) => trigger.textContent)).toEqual(['v2.0.3', 'v2.0.2', 'v2.0.1', 'v2.0.0'])
-    expect(versionTriggers[0]).toHaveAttribute('aria-expanded', 'true')
-    expect(versionTriggers[1]).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByText('中文功能')).not.toBeInTheDocument()
-
-    await user.click(versionTriggers[1])
-    expect(screen.getByText('远端当前版本')).toBeInTheDocument()
-  })
-
-  it('keeps bundled release history when the managed update service is unavailable', async () => {
-    mocks.ipcRequest.mockRejectedValue(new Error('offline'))
-
-    render(<ReleaseNotesPage />)
-
-    await waitFor(() => expect(mocks.ipcRequest).toHaveBeenCalledOnce())
-    expect(screen.getAllByText('v2.0.2')).toHaveLength(2)
-    expect(screen.getByText('中文功能')).toBeInTheDocument()
+    expect(versionTriggers.map((trigger) => trigger.textContent)).toEqual(['v2.0.2', 'v2.0.1', 'v2.0.0'])
     expect(screen.queryByText('远端新功能')).not.toBeInTheDocument()
+    expect(mocks.ipcRequest).not.toHaveBeenCalled()
   })
 })

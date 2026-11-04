@@ -1,9 +1,8 @@
 import type { TFunction } from 'i18next'
 import { Bot } from 'lucide-react'
 
-import { EmojiIcon } from '@cherrystudio/ui'
+import { renderAgentEntityIcon } from '@renderer/components/chat/resourceList/base'
 import type { AgentSessionStreamState } from '@renderer/hooks/agent/useAgentSessionStreamStatuses'
-import { getAgentAvatarFromConfiguration } from '@renderer/utils/agent'
 import type { AgentSessionEntity } from '@shared/data/api/schemas/agentSessions'
 import type { AgentEntity } from '@shared/data/types/agent'
 import type { Assistant } from '@shared/data/types/assistant'
@@ -146,13 +145,7 @@ export function buildAgentSources(
         return {
           id: agent.id,
           label: agent.name,
-          icon: (
-            <EmojiIcon
-              emoji={getAgentAvatarFromConfiguration(agent.configuration)}
-              size={18}
-              className="text-foreground"
-            />
-          )
+          icon: renderAgentEntityIcon('emoji', agent, undefined, 18)
         }
       }),
     ...(hasUnknownAgent

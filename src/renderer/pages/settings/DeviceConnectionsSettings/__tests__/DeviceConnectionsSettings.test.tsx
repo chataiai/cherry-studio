@@ -11,16 +11,13 @@ import enUS from '@renderer/i18n/locales/en-us.json'
 import { toast } from '@renderer/services/toast'
 import type { OutputFor } from '@shared/ipc/types'
 
-const { androidDownloadMock, invitationMock, requestMock, navigateMock, useApiGatewayMock, useIpcOnMock } = vi.hoisted(
-  () => ({
-    androidDownloadMock: vi.fn(),
-    invitationMock: vi.fn(),
-    requestMock: vi.fn(),
-    navigateMock: vi.fn(),
-    useApiGatewayMock: vi.fn(),
-    useIpcOnMock: vi.fn()
-  })
-)
+const { invitationMock, requestMock, navigateMock, useApiGatewayMock, useIpcOnMock } = vi.hoisted(() => ({
+  invitationMock: vi.fn(),
+  requestMock: vi.fn(),
+  navigateMock: vi.fn(),
+  useApiGatewayMock: vi.fn(),
+  useIpcOnMock: vi.fn()
+}))
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigateMock }))
 
@@ -52,8 +49,7 @@ vi.mock('react-i18next', () => {
 
 import DeviceConnectionsSettings from '../DeviceConnectionsSettings'
 
-const androidDownloadUrl =
-  'https://github.com/CherryHQ/cherry-studio-app/releases/download/v0.1.2/cherry-studio-0.1.2-android.apk'
+const PLACEHOLDER_QR = 'SkinBuddy 移动端规划中，敬请期待——以颜为本科技'
 
 function render(ui: ReactElement) {
   const provider = () => new Map()
@@ -150,18 +146,10 @@ describe('DeviceConnectionsSettings', () => {
         })
       )
       rerender(<DeviceConnectionsSettings />)
-      await vi.waitFor(() => {
-        const qr = JSON.parse(
-          screen.getByRole('img', { name: enUS['deviceConnections.pairing.title'] }).getAttribute('data-value')!
-        )
-        expect(qr).toMatchObject({
-          v: 3,
-          endpoints: [endpoint],
-          invitationId: 'custom',
-          desktopIdentity: '12D3KooWDesktop'
-        })
-        expect(qr).not.toHaveProperty('ips')
-      })
+      expect(screen.getByRole('img', { name: enUS['deviceConnections.pairing.title'] })).toHaveAttribute(
+        'data-value',
+        PLACEHOLDER_QR
+      )
       expect(screen.getByRole('combobox', { name: enUS['deviceConnections.pairing.address'] })).toHaveTextContent(
         inputUrl
       )
@@ -186,12 +174,9 @@ describe('DeviceConnectionsSettings', () => {
         expect(MockUsePreferenceUtils.getPreferenceValue('feature.remote_access.advertised_endpoint')).toBeNull()
       )
       rerender(<DeviceConnectionsSettings />)
-      await vi.waitFor(() =>
-        expect(
-          JSON.parse(
-            screen.getByRole('img', { name: enUS['deviceConnections.pairing.title'] }).getAttribute('data-value')!
-          )
-        ).toMatchObject({ v: 2, ips: automatic.addresses, port: 24444 })
+      expect(screen.getByRole('img', { name: enUS['deviceConnections.pairing.title'] })).toHaveAttribute(
+        'data-value',
+        PLACEHOLDER_QR
       )
       expect(screen.getByRole('combobox', { name: enUS['deviceConnections.pairing.address'] })).toHaveTextContent(
         enUS['deviceConnections.pairing.automatic']
@@ -236,9 +221,7 @@ describe('DeviceConnectionsSettings', () => {
     MockUseDataApiUtils.resetMocks()
     MockUseDataApiUtils.mockQueryData('/api-gateway/paired-devices', [])
     invitationMock.mockReset().mockResolvedValue(createInvitation('default'))
-    androidDownloadMock.mockReset().mockResolvedValue(androidDownloadUrl)
     requestMock.mockReset().mockImplementation(async (name: string) => {
-      if (name === 'app.mobile.get_android_download_url') return androidDownloadMock()
       if (name === 'api_gateway.remote.list_claims') return []
       if (name === 'api_gateway.remote.create_invitation') return invitationMock()
       return undefined
@@ -255,176 +238,13 @@ describe('DeviceConnectionsSettings', () => {
     })
   })
 
-  it.each(
-    ['cn', 'global'].flatMap((edition) =>
-      ['gitcode.com', 'github.com'].map((host) => ({
-        edition,
-        host,
-        androidDownloadUrl: `https://${host}/CherryHQ/cherry-studio-app/releases/download/v0.1.2/cherry-studio-0.1.2-android.apk`
-      }))
-    )
-  )(
-    'uses the resolved $host APK in $edition edition and preserves onboarding progress',
-    async ({ edition, androidDownloadUrl }) => {
-      androidDownloadMock.mockResolvedValue(androidDownloadUrl)
-      vi.stubGlobal('__APP_EDITION__', edition)
-      MockUseCacheUtils.resetMocks()
-      MockUseCacheUtils.setSharedCacheValue('feature.api_gateway.lan_running', true)
-      const user = userEvent.setup()
-      const first = render(<DeviceConnectionsSettings />)
-      expect(screen.getByRole('button', { name: enUS['deviceConnections.download.ios'] })).toBeVisible()
-      expect(screen.queryByText(enUS['deviceConnections.pairing.title'])).not.toBeInTheDocument()
-
-      await user.click(screen.getByRole('button', { name: enUS['deviceConnections.download.ios'] }))
-      expect(requestMock).toHaveBeenCalledWith(
-        'system.shell.open_external_website',
-        'https://apps.apple.com/app/id6809783714'
-      )
-      expect(screen.getByRole('img', { name: enUS['deviceConnections.download.ios'] })).toHaveAttribute(
-        'data-value',
-        'https://apps.apple.com/app/id6809783714'
-      )
-      await user.click(screen.getByRole('button', { name: enUS['deviceConnections.download.testFlight'] }))
-      expect(requestMock).toHaveBeenLastCalledWith(
-        'system.shell.open_external_website',
-        'https://testflight.apple.com/join/2ryzjB66'
-      )
-      expect(screen.queryByRole('img', { name: enUS['deviceConnections.download.android'] })).not.toBeInTheDocument()
-      expect(requestMock).not.toHaveBeenCalledWith('app.mobile.get_android_download_url')
-      await user.click(screen.getByRole('tab', { name: 'Android' }))
-      expect(screen.getByRole('tab', { name: 'Android' })).toHaveAttribute('aria-selected', 'true')
-      expect(
-        screen.queryByRole('button', { name: enUS['deviceConnections.download.testFlight'] })
-      ).not.toBeInTheDocument()
-      expect(screen.queryByRole('img', { name: enUS['deviceConnections.download.ios'] })).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: enUS['deviceConnections.download.android'] })).not.toBeInTheDocument()
-      if (edition === 'global') {
-        const googlePlay = screen.getByRole('button', { name: enUS['deviceConnections.download.googlePlay'] })
-        expect(googlePlay).toBeVisible()
-        await user.click(googlePlay)
-        expect(requestMock).toHaveBeenLastCalledWith(
-          'system.shell.open_external_website',
-          'https://play.google.com/store/apps/details?id=com.cherryai.cherrystudio_app'
-        )
-      } else {
-        expect(
-          screen.queryByRole('button', { name: enUS['deviceConnections.download.googlePlay'] })
-        ).not.toBeInTheDocument()
-      }
-      expect(await screen.findByRole('img', { name: enUS['deviceConnections.download.android'] })).toHaveAttribute(
-        'data-value',
-        androidDownloadUrl
-      )
-      await user.click(screen.getByRole('tab', { name: 'iOS' }))
-      expect(screen.queryByRole('img', { name: enUS['deviceConnections.download.android'] })).not.toBeInTheDocument()
-      expect(
-        screen.queryByRole('button', { name: enUS['deviceConnections.download.googlePlay'] })
-      ).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: enUS['deviceConnections.download.ios'] })).toBeVisible()
-      expect(requestMock).not.toHaveBeenCalledWith('api_gateway.remote.create_invitation')
-      await user.click(screen.getByRole('button', { name: enUS['deviceConnections.guide.continue'] }))
-      first.rerender(<DeviceConnectionsSettings />)
-      expect(await screen.findByRole('img', { name: enUS['deviceConnections.pairing.title'] })).toHaveAttribute(
-        'data-value',
-        expect.stringContaining('"invitationId":"default"')
-      )
-      first.unmount()
-
-      const second = render(<DeviceConnectionsSettings />)
-      expect(screen.queryByRole('button', { name: enUS['deviceConnections.guide.continue'] })).not.toBeInTheDocument()
-      expect(screen.getByText(enUS['deviceConnections.pairing.title'])).toBeVisible()
-      await user.click(screen.getByRole('button', { name: enUS['deviceConnections.downloadMobile'] }))
-      second.unmount()
-
-      render(<DeviceConnectionsSettings />)
-      expect(screen.getByRole('button', { name: enUS['deviceConnections.download.ios'] })).toBeVisible()
-      expect(screen.queryByText(enUS['deviceConnections.pairing.title'])).not.toBeInTheDocument()
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    }
-  )
-
-  it('shows loading until the latest Android QR code is available', async () => {
+  it('shows the planning hint in the download step instead of an app feed', () => {
     MockUseCacheUtils.setPersistCacheValue('settings.device_connections.step', 'download')
-    let resolveDownload!: (url: string) => void
-    androidDownloadMock.mockReturnValue(
-      new Promise<string>((resolve) => {
-        resolveDownload = resolve
-      })
-    )
-    const user = userEvent.setup()
     render(<DeviceConnectionsSettings />)
 
-    await user.click(screen.getByRole('tab', { name: 'Android' }))
-    expect(screen.getByRole('status')).toHaveTextContent(enUS['common.loading'])
-    expect(screen.queryByRole('img', { name: enUS['deviceConnections.download.android'] })).not.toBeInTheDocument()
-
-    await act(async () => resolveDownload(androidDownloadUrl))
-    expect(await screen.findByRole('img', { name: enUS['deviceConnections.download.android'] })).toHaveAttribute(
-      'data-value',
-      androidDownloadUrl
-    )
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
-  })
-
-  it('recovers a failed Android lookup through retry without displaying a bogus QR code', async () => {
-    MockUseCacheUtils.setPersistCacheValue('settings.device_connections.step', 'download')
-    androidDownloadMock
-      .mockRejectedValueOnce(new Error('Network unavailable'))
-      .mockResolvedValueOnce(androidDownloadUrl)
-    const user = userEvent.setup()
-    render(<DeviceConnectionsSettings />)
-
-    await user.click(screen.getByRole('tab', { name: 'Android' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(enUS['deviceConnections.download.loadFailed'])
-    expect(screen.queryByRole('img', { name: enUS['deviceConnections.download.android'] })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: enUS['common.retry'] }))
-    expect(await screen.findByRole('img', { name: enUS['deviceConnections.download.android'] })).toHaveAttribute(
-      'data-value',
-      androidDownloadUrl
-    )
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  })
-
-  it('keeps the active pairing invitation while downloading the mobile app in a dialog', async () => {
-    MockUseCacheUtils.setPersistCacheValue('settings.device_connections.step', 'complete')
-    invitationMock.mockResolvedValue(createInvitation('active-invitation'))
-    const user = userEvent.setup()
-    render(<DeviceConnectionsSettings />)
-    const pairingQr = await screen.findByRole('img', { name: enUS['deviceConnections.pairing.title'] })
-    const payload = pairingQr.getAttribute('data-value')
-
-    const download = screen.getByRole('button', { name: enUS['deviceConnections.downloadMobile'] })
-    await user.click(download)
-    const dialog = within(screen.getByRole('dialog', { name: enUS['deviceConnections.downloadMobile'] }))
-    expect(dialog.getByRole('img', { name: enUS['deviceConnections.download.ios'] })).toHaveAttribute(
-      'data-value',
-      'https://apps.apple.com/app/id6809783714'
-    )
-    await user.click(dialog.getByRole('button', { name: enUS['deviceConnections.download.testFlight'] }))
-    expect(requestMock).toHaveBeenLastCalledWith(
-      'system.shell.open_external_website',
-      'https://testflight.apple.com/join/2ryzjB66'
-    )
-    await user.click(dialog.getByRole('tab', { name: 'Android' }))
-    expect(await dialog.findByRole('img', { name: enUS['deviceConnections.download.android'] })).toHaveAttribute(
-      'data-value',
-      androidDownloadUrl
-    )
-    expect(dialog.queryByRole('button', { name: enUS['deviceConnections.download.android'] })).not.toBeInTheDocument()
-    await user.click(dialog.getByRole('button', { name: enUS['deviceConnections.download.googlePlay'] }))
-    expect(requestMock).toHaveBeenLastCalledWith(
-      'system.shell.open_external_website',
-      'https://play.google.com/store/apps/details?id=com.cherryai.cherrystudio_app'
-    )
-    await user.click(dialog.getByRole('button', { name: enUS['common.close'] }))
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('img', { name: enUS['deviceConnections.pairing.title'] })).toHaveAttribute(
-      'data-value',
-      payload
-    )
-    expect(download).toHaveFocus()
-    expect(screen.queryByRole('button', { name: enUS['deviceConnections.guide.continue'] })).not.toBeInTheDocument()
+    expect(screen.getByText(enUS['deviceConnections.downloadMobileHint'])).toBeVisible()
+    expect(screen.queryByRole('img', { name: enUS['deviceConnections.download.ios'] })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
   })
 
   it('skips onboarding for existing devices and stays completed after all devices are removed', async () => {
@@ -490,57 +310,55 @@ describe('DeviceConnectionsSettings', () => {
     expect(screen.queryByRole('button', { name: enUS['deviceConnections.guide.continue'] })).not.toBeInTheDocument()
   })
 
-  it('uses all ordered addresses in automatic mode and only the selected address without replacing the invitation', async () => {
+  it('selects an address without replacing the invitation and keeps the placeholder QR', async () => {
     const user = userEvent.setup()
     const invitation = createInvitation('address-selection')
     invitation.addresses.push('100.94.33.58')
     invitation.addressOptions.push({ address: '100.94.33.58', interfaceName: 'utun6' })
     invitationMock.mockResolvedValue(invitation)
     render(<DeviceConnectionsSettings />)
-    await screen.findByRole('img', { name: 'Pair a device' })
-    const qr = () =>
-      JSON.parse(screen.getByRole('img', { name: enUS['deviceConnections.pairing.title'] }).getAttribute('data-value')!)
-    expect(qr().ips).toEqual(invitation.addresses)
+    const qr = () => screen.getByRole('img', { name: enUS['deviceConnections.pairing.title'] })
+    expect(qr()).toHaveAttribute('data-value', PLACEHOLDER_QR)
     await user.click(await screen.findByRole('combobox', { name: enUS['deviceConnections.pairing.address'] }))
     await user.click(screen.getByRole('option', { name: '100.94.33.58 (utun6)' }))
-    expect(qr()).toMatchObject({
-      ips: ['100.94.33.58'],
-      invitationId: invitation.invitationId,
-      invitationSecret: invitation.invitationSecret
-    })
+    expect(qr()).toHaveAttribute('data-value', PLACEHOLDER_QR)
+    expect(invitationMock).toHaveBeenCalledTimes(1)
     await user.click(await screen.findByRole('combobox', { name: enUS['deviceConnections.pairing.address'] }))
     await user.click(screen.getByRole('option', { name: enUS['deviceConnections.pairing.automatic'] }))
-    expect(qr().ips).toEqual(invitation.addresses)
+    expect(screen.getByRole('combobox', { name: enUS['deviceConnections.pairing.address'] })).toHaveTextContent(
+      enUS['deviceConnections.pairing.automatic']
+    )
   })
 
   it('lets the user retry a failed automatic invitation without retrying on its own', async () => {
     invitationMock.mockRejectedValueOnce(new Error('Unavailable'))
     render(<DeviceConnectionsSettings />)
     const refresh = await screen.findByRole('button', { name: 'Refresh' })
-    expect(screen.queryByRole('img', { name: 'Pair a device' })).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Pair a device' })).toHaveAttribute('data-value', PLACEHOLDER_QR)
     expect(invitationMock).toHaveBeenCalledTimes(1)
     invitationMock.mockResolvedValueOnce(createInvitation('retried'))
     await userEvent.setup().click(refresh)
-    expect(await screen.findByRole('img', { name: 'Pair a device' })).toBeVisible()
+    expect(invitationMock).toHaveBeenCalledTimes(2)
+    expect(await screen.findByRole('combobox', { name: enUS['deviceConnections.pairing.address'] })).toBeInTheDocument()
   })
 
-  it('does not restore a stale QR when refreshing addresses fails', async () => {
+  it('does not restore a stale invitation when refreshing addresses fails', async () => {
     const user = userEvent.setup()
     invitationMock.mockResolvedValueOnce(createInvitation('original'))
     render(<DeviceConnectionsSettings />)
-    await screen.findByRole('img', { name: 'Pair a device' })
+    await screen.findByRole('combobox', { name: enUS['deviceConnections.pairing.address'] })
     invitationMock.mockRejectedValueOnce(new Error('No connection address is available'))
     await user.click(screen.getByRole('button', { name: enUS['deviceConnections.pairing.refreshAddresses'] }))
-    expect(screen.queryByRole('img', { name: enUS['deviceConnections.pairing.title'] })).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: enUS['deviceConnections.pairing.address'] })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: enUS['common.refresh'] })).toBeEnabled()
   })
 
-  it('hides the QR when refresh removes the selected address until the user selects again', async () => {
+  it('keeps the address selector when refresh removes the selected address and lets the user choose again', async () => {
     const user = userEvent.setup()
     invitationMock.mockResolvedValueOnce(createInvitation('original'))
     render(<DeviceConnectionsSettings />)
-    await screen.findByRole('img', { name: 'Pair a device' })
-    await user.click(await screen.findByRole('combobox', { name: enUS['deviceConnections.pairing.address'] }))
+    await screen.findByRole('combobox', { name: enUS['deviceConnections.pairing.address'] })
+    await user.click(screen.getByRole('combobox', { name: enUS['deviceConnections.pairing.address'] }))
     await user.click(screen.getByRole('option', { name: '192.168.1.8 (en0)' }))
     const refreshed = {
       ...createInvitation('refreshed'),
@@ -553,13 +371,13 @@ describe('DeviceConnectionsSettings', () => {
       'role',
       'alert'
     )
-    expect(screen.queryByRole('img', { name: enUS['deviceConnections.pairing.title'] })).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: enUS['deviceConnections.pairing.title'] })).toHaveAttribute(
+      'data-value',
+      PLACEHOLDER_QR
+    )
     await user.click(await screen.findByRole('combobox', { name: enUS['deviceConnections.pairing.address'] }))
     await user.click(screen.getByRole('option', { name: enUS['deviceConnections.pairing.automatic'] }))
-    expect(
-      JSON.parse(screen.getByRole('img', { name: enUS['deviceConnections.pairing.title'] }).getAttribute('data-value')!)
-        .ips
-    ).toEqual(refreshed.addresses)
+    expect(screen.queryByText(enUS['deviceConnections.pairing.addressUnavailable'])).not.toBeInTheDocument()
   })
 
   it('explains network exposure before enabling device connections', () => {
@@ -617,25 +435,16 @@ describe('DeviceConnectionsSettings', () => {
     ])
   })
 
-  it('automatically renders the QR from the Main-owned invitation', async () => {
+  it('renders a placeholder QR that does not encode the pairing invitation', async () => {
     invitationMock.mockResolvedValue(createInvitation('live-invitation'))
     render(<DeviceConnectionsSettings />)
 
     const qr = await screen.findByRole('img', { name: 'Pair a device' })
-    expect(JSON.parse(qr.getAttribute('data-value') ?? '')).toEqual({
-      v: 2,
-      t: 'cherry-studio-pair',
-      name: 'desktop',
-      port: 24444,
-      ips: ['192.168.1.8'],
-      invitationId: 'live-invitation',
-      invitationSecret: 'secret',
-      desktopIdentity: '12D3KooWDesktop',
-      protocolVersions: [1]
-    })
+    expect(qr).toHaveAttribute('data-value', PLACEHOLDER_QR)
+    expect(() => JSON.parse(qr.getAttribute('data-value') ?? '')).toThrow()
   })
 
-  it('discards a pre-stop QR response without interrupting the new request after restart', async () => {
+  it('discards a pre-stop invitation response without interrupting the new request after restart', async () => {
     let resolveOld!: (invitation: OutputFor<'api_gateway.remote.create_invitation'>) => void
     let resolveNew!: (invitation: OutputFor<'api_gateway.remote.create_invitation'>) => void
     invitationMock
@@ -658,13 +467,12 @@ describe('DeviceConnectionsSettings', () => {
 
     await act(async () => resolveOld(createInvitation('old-invitation')))
 
-    expect(screen.queryByRole('img', { name: 'Pair a device' })).not.toBeInTheDocument()
-    expect(screen.getByText('Loading...')).toBeVisible()
+    expect(screen.queryByRole('combobox', { name: enUS['deviceConnections.pairing.address'] })).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Pair a device' })).toHaveAttribute('data-value', PLACEHOLDER_QR)
 
     await act(async () => resolveNew(createInvitation('new-invitation')))
 
-    const qr = screen.getByRole('img', { name: 'Pair a device' })
-    expect(JSON.parse(qr.getAttribute('data-value') ?? '').invitationId).toBe('new-invitation')
+    expect(await screen.findByRole('combobox', { name: enUS['deviceConnections.pairing.address'] })).toBeInTheDocument()
   })
 
   it('approves selected capabilities and remembers onboarding completion after the first pairing', async () => {
@@ -683,7 +491,6 @@ describe('DeviceConnectionsSettings', () => {
       useIpcOnMock.mock.calls.find(([event]) => event === 'api_gateway.remote.pairing_changed')![1]()
     })
 
-    expect(screen.queryByRole('img', { name: 'Pair a device' })).not.toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Pairing request' })).toHaveTextContent('123456')
     await user.click(screen.getByRole('checkbox', { name: 'Import providers and models' }))
     await user.click(screen.getByRole('button', { name: 'Approve' }))
@@ -803,7 +610,7 @@ describe('DeviceConnectionsSettings', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled()
   })
 
-  it('removes an expired QR and lets the user request a fresh one', async () => {
+  it('keeps the placeholder QR after the invitation expires and lets the user request a fresh one', async () => {
     let resolveInvitation!: (invitation: OutputFor<'api_gateway.remote.create_invitation'>) => void
     invitationMock.mockReturnValueOnce(
       new Promise((resolve) => {
@@ -815,18 +622,19 @@ describe('DeviceConnectionsSettings', () => {
     // Simulate expiry without waiting for the invitation's lifetime.
     vi.useFakeTimers()
     await act(async () => resolveInvitation(createInvitation('expiring-invitation')))
-    expect(screen.getByRole('img', { name: 'Pair a device' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Pair a device' })).toHaveAttribute('data-value', PLACEHOLDER_QR)
     expect(screen.getByRole('alert')).toHaveTextContent(enUS['deviceConnections.toggle.risk'])
 
     await act(async () => vi.advanceTimersByTime(60_000))
 
-    expect(screen.queryByRole('img', { name: 'Pair a device' })).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Pair a device' })).toHaveAttribute('data-value', PLACEHOLDER_QR)
     expect(screen.getByText('QR code expired')).toBeVisible()
     expect(invitationMock).toHaveBeenCalledTimes(1)
     vi.useRealTimers()
     invitationMock.mockResolvedValueOnce(createInvitation('fresh'))
     await userEvent.setup().click(screen.getByRole('button', { name: 'Refresh' }))
-    expect(await screen.findByRole('img', { name: 'Pair a device' })).toBeVisible()
+    expect(await screen.findByRole('combobox', { name: enUS['deviceConnections.pairing.address'] })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Pair a device' })).toHaveAttribute('data-value', PLACEHOLDER_QR)
   })
 
   it.each([true, false])('revokes the selected device and reports success=%s', async (success) => {

@@ -36,7 +36,7 @@ import {
   scanChatRecordStats,
   stageChatRecords
 } from './chatRecordCollector'
-import { cherryDiagnosticUploadClient } from './CherryDiagnosticUploadClient'
+import { diagnosticUploadClient } from './DiagnosticUploadClient'
 import {
   buildScanReport,
   collectErrorLogRecords,
@@ -290,7 +290,7 @@ async function writeBundleZip(
 
   const { ZipArchive } = await import('archiver')
   const stagingPath = AbsoluteFilePathSchema.parse(
-    path.join(path.dirname(destination), `.cherry-studio-diagnostics-${randomUUID()}.tmp`)
+    path.join(path.dirname(destination), `.skinbuddy-diagnostics-${randomUUID()}.tmp`)
   )
   const output = createAtomicWriteStream(stagingPath)
   const archive = new ZipArchive({ zlib: { level: 1 } })
@@ -485,7 +485,7 @@ export class DiagnosticBundleService {
   }
 
   async refreshReport(reportId: string): Promise<OutputFor<'diagnostics.report.refresh'>> {
-    const processingStatus = await cherryDiagnosticUploadClient.fetchStatus(reportId)
+    const processingStatus = await diagnosticUploadClient.fetchStatus(reportId)
     diagnosticReportService.updateStatus(reportId, processingStatus)
     return { processingStatus }
   }
@@ -516,7 +516,7 @@ export class DiagnosticBundleService {
     if (!parent) throw new Error('Diagnostic bundle export window is no longer available')
 
     const dialogOpenedAt = new Date()
-    const suggestedFileName = `cherry-studio-diagnostics-${formatTimestamp(dialogOpenedAt)}.zip`
+    const suggestedFileName = `skinbuddy-diagnostics-${formatTimestamp(dialogOpenedAt)}.zip`
     const { canceled, filePath } = await dialog.showSaveDialog(parent, {
       defaultPath: suggestedFileName,
       filters: [{ name: t('dialog.diagnostic_bundle.zip_filter'), extensions: ['zip'] }],
@@ -575,7 +575,7 @@ export class DiagnosticBundleService {
     const description = normalizeDiagnosticDescription(input.description.trim())
     const createdAt = new Date()
     const bundleId = randomUUID()
-    const fileName = `cherry-studio-diagnostics-${formatTimestamp(createdAt)}-${bundleId}.zip`
+    const fileName = `skinbuddy-diagnostics-${formatTimestamp(createdAt)}-${bundleId}.zip`
     let tempRoot: AbsoluteFilePath
     try {
       tempRoot = AbsoluteFilePathSchema.parse(await mkdtemp(application.getPath('app.temp', 'diagnostic-upload-')))
@@ -615,7 +615,7 @@ export class DiagnosticBundleService {
         throw new IpcError(diagnosticsErrorCodes.BUNDLE_BUILD_FAILED, 'Failed to build diagnostic bundle')
       }
 
-      const uploadResult = await cherryDiagnosticUploadClient.upload({
+      const uploadResult = await diagnosticUploadClient.upload({
         description,
         fileName: bundle.fileName,
         filePath: bundle.filePath
@@ -677,7 +677,7 @@ export class DiagnosticBundleService {
       )
     }
 
-    const uploadResult = await cherryDiagnosticUploadClient.upload({
+    const uploadResult = await diagnosticUploadClient.upload({
       description: retained.description,
       ...(retained.fileSha256 ? { expectedFileSha256: retained.fileSha256 } : {}),
       fileName: retained.uploadFileName,

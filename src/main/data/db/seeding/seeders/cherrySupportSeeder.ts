@@ -15,7 +15,7 @@ const CHERRY_SUPPORT_SEED = {
     zh: 'SkinBuddy 反馈'
   },
   configuration: {
-    avatar: '🤖',
+    avatar: '',
     permission_mode: 'acceptEdits',
     bootstrap_completed: true,
     builtin_role: BUILTIN_AGENT_ROLE.SUPPORT,
@@ -27,7 +27,9 @@ export class CherrySupportSeeder implements ISeeder {
   readonly name = 'cherrySupport'
   readonly description = 'Insert the builtin Cherry Support agent in every agent library'
   readonly executionPolicy = 'run-on-change' as const
-  readonly version = '4'
+  // Version 5 clears the stock emoji avatar so the builtin support agent renders
+  // the SkinBuddy brand tile by default.
+  readonly version = '5'
 
   run(db: DbType): void {
     db.transaction((tx) => {
@@ -40,7 +42,9 @@ export class CherrySupportSeeder implements ISeeder {
         // Migrate legacy Cherry branding and refresh avatar for existing builtin SUPPORT agents.
         const needsNameMigrate =
           existing.name === 'Cherry 支持' || existing.name === 'Cherry Support' || existing.name === '产品反馈'
-        const needsAvatarMigrate = existing.configuration?.avatar === '🧰' || existing.configuration?.avatar === '🤖'
+        const STOCK_AVATARS = new Set(['🧰', '🤖', '💬', '😀'])
+        const existingAvatar = existing.configuration?.avatar
+        const needsAvatarMigrate = typeof existingAvatar === 'string' && STOCK_AVATARS.has(existingAvatar.trim())
         if (needsNameMigrate || needsAvatarMigrate) {
           const updates: { name?: string; configuration?: Partial<AgentConfiguration> } = {}
           if (needsNameMigrate) {

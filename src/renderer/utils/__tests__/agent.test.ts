@@ -1,13 +1,29 @@
 import { describe, expect, it } from 'vitest'
 
-import { DEFAULT_AGENT_AVATAR, getAgentAvatar, getAgentDescriptionForDisplay, getPermissionModeCards } from '../agent'
+import brandAvatar from '@renderer/assets/images/logo.png'
+
+import {
+  DEFAULT_AGENT_AVATAR,
+  getAgentAvatar,
+  getAgentDescriptionForDisplay,
+  getPermissionModeCards,
+  resolveAvatarForRender
+} from '../agent'
 
 describe('agent utilities', () => {
   it('normalizes blank stored avatars to the default agent avatar', () => {
+    expect(DEFAULT_AGENT_AVATAR).toBe('')
     expect(getAgentAvatar()).toBe(DEFAULT_AGENT_AVATAR)
     expect(getAgentAvatar(null)).toBe(DEFAULT_AGENT_AVATAR)
     expect(getAgentAvatar('')).toBe(DEFAULT_AGENT_AVATAR)
     expect(getAgentAvatar('   ')).toBe(DEFAULT_AGENT_AVATAR)
+  })
+
+  it('resolves empty avatars to the SkinBuddy brand tile and leaves user avatars untouched', () => {
+    expect(resolveAvatarForRender(undefined)).toBe(brandAvatar)
+    expect(resolveAvatarForRender('')).toBe(brandAvatar)
+    expect(resolveAvatarForRender('🤖')).toBe('🤖')
+    expect(resolveAvatarForRender('  🦞  ')).toBe('🦞')
   })
 
   it('preserves non-blank stored avatars after trimming', () => {

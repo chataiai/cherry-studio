@@ -12,6 +12,18 @@ import { AbsoluteFilePathSchema } from '@shared/types/file'
 const signerMocks = vi.hoisted(() => ({ generateDiagnosticUploadHeaders: vi.fn() }))
 const snapshotHooks = vi.hoisted(() => ({ onFirstRead: undefined as undefined | (() => Promise<void>) }))
 
+// The shipped build disables the upload endpoint; restore a neutral non-empty
+// base URL so URL-building and redirect assertions exercise the real code paths.
+vi.mock('@shared/utils/diagnostics', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@shared/utils/diagnostics')>()
+  const baseUrl = 'https://diagnostics.skinbuddy.test/diagnostics'
+  return {
+    ...actual,
+    DIAGNOSTIC_REPORT_BASE_URL: baseUrl,
+    diagnosticReportUrl: (reportId: string) => `${baseUrl}/${encodeURIComponent(reportId)}`
+  }
+})
+
 vi.mock('@main/ai/provider/cherryai', () => signerMocks)
 
 vi.mock('@main/utils/file', async (importOriginal) => {
@@ -47,14 +59,11 @@ vi.mock('@main/utils/file', async (importOriginal) => {
   }
 })
 
-import {
-  CherryDiagnosticUploadClient,
-  cherryDiagnosticUploadClient,
-  type CherryDiagnosticUploadFailureReason,
-  type CherryDiagnosticUploadResult
-} from '../CherryDiagnosticUploadClient'
+import type { DiagnosticUploadFailureReason } from '@shared/ipc/schemas/diagnostics'
 
-const ENDPOINT = 'https://api.cherry-ai.com/diagnostics'
+import { DiagnosticUploadClient, diagnosticUploadClient, type DiagnosticUploadResult } from '../DiagnosticUploadClient'
+
+const ENDPOINT = 'https://diagnostics.skinbuddy.test/diagnostics'
 const MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
 const MAX_RESPONSE_BYTES = 64 * 1024
 const REPORT_ID = '123e4567-e89b-42d3-a456-426614174000'
@@ -91,11 +100,11 @@ function reportResponse(
   })
 }
 
-function rejectedResult(reason: CherryDiagnosticUploadFailureReason): CherryDiagnosticUploadResult {
+function rejectedResult(reason: DiagnosticUploadFailureReason): DiagnosticUploadResult {
   return { fileSha256: SIGNATURE_HEADERS['X-File-SHA256'], reason, status: 'rejected' }
 }
 
-function submissionUnknownResult(): CherryDiagnosticUploadResult {
+function submissionUnknownResult(): DiagnosticUploadResult {
   return { fileSha256: SIGNATURE_HEADERS['X-File-SHA256'], status: 'submission_unknown' }
 }
 
@@ -103,7 +112,7 @@ function uploadedResult(
   reportId = REPORT_ID,
   processingStatus: 'pending' | null = 'pending',
   submittedAt: number | null = Date.parse(CREATED_AT)
-): CherryDiagnosticUploadResult {
+): DiagnosticUploadResult {
   return {
     reportId,
     processingStatus,
@@ -112,10 +121,10 @@ function uploadedResult(
   }
 }
 
-describe('CherryDiagnosticUploadClient', () => {
+describe('DiagnosticUploadClient', () => {
   let workDir: string
   let filePath: string
-  let client: CherryDiagnosticUploadClient
+  let client: DiagnosticUploadClient
   const fetchMock = vi.mocked(net.fetch)
 
   beforeEach(async () => {
@@ -126,7 +135,7 @@ describe('CherryDiagnosticUploadClient', () => {
     await writeFile(filePath, ZIP_BYTES)
     signerMocks.generateDiagnosticUploadHeaders.mockReturnValue(SIGNATURE_HEADERS)
     fetchMock.mockResolvedValue(reportResponse())
-    client = new CherryDiagnosticUploadClient()
+    client = new DiagnosticUploadClient()
   })
 
   afterEach(async () => {
@@ -135,7 +144,7 @@ describe('CherryDiagnosticUploadClient', () => {
   })
 
   it('exports a named direct-import singleton', () => {
-    expect(cherryDiagnosticUploadClient).toBeInstanceOf(CherryDiagnosticUploadClient)
+    expect(diagnosticUploadClient).toBeInstanceOf(DiagnosticUploadClient)
   })
 
   it('posts one signed ZIP multipart body with one normalized description', async () => {
@@ -416,7 +425,7 @@ describe('CherryDiagnosticUploadClient', () => {
 
     await expect(
       client.upload({ description: '', fileName: 'diagnostics.zip', filePath: AbsoluteFilePathSchema.parse(filePath) })
-    ).resolves.toEqual(rejectedResult(reason as CherryDiagnosticUploadFailureReason))
+    ).resolves.toEqual(rejectedResult(reason as DiagnosticUploadFailureReason))
   })
 
   it('maps a non-400 rejection without reading its body and releases the response', async () => {

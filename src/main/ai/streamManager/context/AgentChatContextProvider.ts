@@ -161,7 +161,7 @@ export class AgentChatContextProvider implements ChatContextProvider {
         id: agent.id,
         name: agent.name,
         // Normalized effective avatar (mirrors renderer `getAgentAvatar`).
-        emoji: agent.configuration?.avatar?.trim() || '🤖',
+        emoji: agent.configuration?.avatar?.trim() || '',
         model: { id: rawModelId, name: agent.modelName ?? rawModelId, provider: providerId }
       },
       userMessageId: deliveryMessage?.id ?? uuidv7(),

@@ -1,14 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, PageHeader, Scrollbar } from '@cherrystudio/ui'
-import { loggerService } from '@logger'
 import { ReleaseNotes } from '@renderer/components/ReleaseNotes'
-import { ipcApi } from '@renderer/ipc'
-import type { ReleaseNotesEntry } from '@shared/utils/releaseNotes'
-import { localizeReleaseNotes, mergeReleaseHistory, mergeReleaseNotes } from '@shared/utils/releaseNotes'
-
-const logger = loggerService.withContext('ReleaseNotesPage')
+import { localizeReleaseNotes, mergeReleaseNotes } from '@shared/utils/releaseNotes'
 
 export default function ReleaseNotesPage() {
   const { t, i18n } = useTranslation()
@@ -19,27 +14,8 @@ export default function ReleaseNotesPage() {
       __APP_RELEASE_HISTORY__
     )
   )
-  const [remoteReleases, setRemoteReleases] = useState<ReleaseNotesEntry[] | null>(null)
-  const [expandedVersions, setExpandedVersions] = useState<string[]>([__APP_RELEASE_VERSION__])
-  const releases = remoteReleases ? mergeReleaseHistory(remoteReleases, bundledReleases) : bundledReleases
-
-  useEffect(() => {
-    let active = true
-
-    void ipcApi
-      .request('app.updater.release_notes.get')
-      .then((releaseHistory) => {
-        if (!active || !releaseHistory) return
-
-        setRemoteReleases(releaseHistory)
-        setExpandedVersions([mergeReleaseHistory(releaseHistory, bundledReleases)[0].version])
-      })
-      .catch((error) => logger.warn('Failed to fetch release history', error as Error))
-
-    return () => {
-      active = false
-    }
-  }, [bundledReleases])
+  const [expandedVersions, setExpandedVersions] = useState<string[]>([bundledReleases[0].version])
+  const releases = bundledReleases
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">

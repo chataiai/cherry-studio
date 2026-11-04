@@ -17,7 +17,7 @@ const CHERRY_ASSISTANT_SEED = {
     zh: 'SkinBuddy 小助手'
   },
   configuration: {
-    avatar: '🤖',
+    avatar: '',
     permission_mode: 'acceptEdits',
     bootstrap_completed: true,
     builtin_role: 'assistant',
@@ -32,7 +32,9 @@ export class CherryAssistantSeeder implements ISeeder {
   // Version 1 journaled the old "empty library only" eligibility decision. Version 2
   // rolls the assistant out to existing libraries; the persisted builtin identity still
   // prevents recreating a user-deleted assistant or overwriting user choices.
-  readonly version = '2'
+  // Version 3 clears the stock robot avatar so the builtin assistant renders the
+  // SkinBuddy brand tile by default.
+  readonly version = '3'
 
   run(db: DbType): void {
     db.transaction((tx) => {

@@ -12,7 +12,6 @@ const mocks = vi.hoisted(() => ({
   language: 'en-US',
   openFeedback: vi.fn(),
   openReleaseNotes: vi.fn(),
-  openSmartMiniApp: vi.fn(),
   showDoctor: vi.fn()
 }))
 
@@ -24,10 +23,6 @@ vi.mock('@logger', () => ({
 
 vi.mock('@renderer/hooks/useOpenReleaseNotes', () => ({
   useOpenReleaseNotes: () => mocks.openReleaseNotes
-}))
-
-vi.mock('@renderer/hooks/useMiniAppPopup', () => ({
-  useMiniAppPopup: () => ({ openSmartMiniApp: mocks.openSmartMiniApp })
 }))
 
 vi.mock('@renderer/components/doctor', () => ({
@@ -151,7 +146,7 @@ describe('HelpMenu', () => {
     await waitFor(() => expect(mocks.openFeedback).toHaveBeenCalledOnce())
   })
 
-  it('places report a problem immediately after the guide and opens release notes', async () => {
+  it('lists the release notes action first and opens it', async () => {
     render(<HelpMenu onFeedbackClick={mocks.openFeedback} />)
     const user = await openMenu()
 
@@ -160,7 +155,7 @@ describe('HelpMenu', () => {
         .getAllByRole('button')
         .slice(1)
         .map((action) => action.textContent)
-    ).toEqual(['help.whats_new', 'help.guide', 'Report a problem', 'help.feedback', 'System diagnostics'])
+    ).toEqual(['help.whats_new', 'Report a problem', 'help.feedback', 'System diagnostics'])
 
     await user.click(screen.getByRole('button', { name: 'help.whats_new' }))
     await waitFor(() => expect(mocks.openReleaseNotes).toHaveBeenCalledOnce())
@@ -180,28 +175,6 @@ describe('HelpMenu', () => {
     await waitFor(() => expect(mocks.showDoctor).toHaveBeenCalledWith({ initialPanel: 'report' }))
     expect(reportEntryWasVisible).toBe(false)
     expect(mocks.openFeedback).not.toHaveBeenCalled()
-  })
-
-  it.each([
-    ['zh-CN', 'https://docs.cherryai.com.cn/'],
-    ['zh-TW', 'https://docs.cherryai.com.cn/'],
-    ['en-US', 'https://docs.cherryai.com.cn/docs/en-us']
-  ])('opens the language-specific guide in app content for %s', async (language, expectedUrl) => {
-    mocks.language = language
-    render(<HelpMenu onFeedbackClick={mocks.openFeedback} />)
-    const user = await openMenu()
-
-    await user.click(screen.getByRole('button', { name: 'help.guide' }))
-
-    await waitFor(() =>
-      expect(mocks.openSmartMiniApp).toHaveBeenCalledWith(
-        expect.objectContaining({
-          appId: 'cherrystudio-guide',
-          name: 'help.guide',
-          url: expectedUrl
-        })
-      )
-    )
   })
 
   it('requests the feedback dialog from the secondary menu action', async () => {

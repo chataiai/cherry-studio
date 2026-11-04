@@ -22,26 +22,24 @@ const MAX_RESPONSE_BYTES = 64 * 1024
 const REQUEST_TIMEOUT_MS = 15 * 60 * 1000
 const STATUS_TIMEOUT_MS = 10 * 1000
 
-export type CherryDiagnosticUploadFailureReason = DiagnosticUploadFailureReason
-
-export type CherryDiagnosticUploadResult =
+export type DiagnosticUploadResult =
   | {
       status: 'uploaded'
       reportId: string
       processingStatus: DiagnosticProcessingStatus | null
       submittedAt?: number
     }
-  | { status: 'rejected'; reason: CherryDiagnosticUploadFailureReason; fileSha256?: string }
+  | { status: 'rejected'; reason: DiagnosticUploadFailureReason; fileSha256?: string }
   | { status: 'submission_unknown'; fileSha256: string }
 
-export interface CherryDiagnosticUploadInput {
+export interface DiagnosticUploadInput {
   description: string
   expectedFileSha256?: string
   fileName: string
   filePath: AbsoluteFilePath
 }
 
-function rejected(reason: CherryDiagnosticUploadFailureReason, fileSha256?: string): CherryDiagnosticUploadResult {
+function rejected(reason: DiagnosticUploadFailureReason, fileSha256?: string): DiagnosticUploadResult {
   return fileSha256 ? { fileSha256, reason, status: 'rejected' } : { reason, status: 'rejected' }
 }
 
@@ -127,7 +125,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
-function uploadedResult(body: Buffer, fileSha256: string): CherryDiagnosticUploadResult {
+function uploadedResult(body: Buffer, fileSha256: string): DiagnosticUploadResult {
   try {
     const value = parseResponseJson(body)
     if (!isRecord(value) || typeof value.id !== 'string' || value.id.trim().length === 0) {
@@ -146,7 +144,7 @@ function uploadedResult(body: Buffer, fileSha256: string): CherryDiagnosticUploa
   }
 }
 
-function rejectedResult(response: Response, fileSha256: string, body?: Buffer): CherryDiagnosticUploadResult {
+function rejectedResult(response: Response, fileSha256: string, body?: Buffer): DiagnosticUploadResult {
   if (response.status === 400 && body) {
     try {
       const value = parseResponseJson(body)
@@ -164,7 +162,7 @@ function rejectedResult(response: Response, fileSha256: string, body?: Buffer): 
   return rejected('submission_rejected', fileSha256)
 }
 
-export class CherryDiagnosticUploadClient {
+export class DiagnosticUploadClient {
   async fetchStatus(reportId: string): Promise<DiagnosticProcessingStatus> {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), STATUS_TIMEOUT_MS)
@@ -194,7 +192,7 @@ export class CherryDiagnosticUploadClient {
     }
   }
 
-  async upload(input: CherryDiagnosticUploadInput): Promise<CherryDiagnosticUploadResult> {
+  async upload(input: DiagnosticUploadInput): Promise<DiagnosticUploadResult> {
     if (!isZipPath(input.fileName)) return rejected('invalid_archive')
 
     let snapshot: ReadableFileSnapshot | undefined
@@ -275,4 +273,4 @@ export class CherryDiagnosticUploadClient {
   }
 }
 
-export const cherryDiagnosticUploadClient = new CherryDiagnosticUploadClient()
+export const diagnosticUploadClient = new DiagnosticUploadClient()

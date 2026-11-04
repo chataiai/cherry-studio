@@ -5,12 +5,10 @@ import type { ReactNode } from 'react'
 import { Avatar, AvatarImage, EmojiIcon } from '@cherrystudio/ui'
 import ModelAvatar from '@renderer/components/Avatar/ModelAvatar'
 import type { ActionDescriptor, ResolvedAction } from '@renderer/components/chat/actions/actionTypes'
-import BrandAtomIcon from '@renderer/components/icons/BrandAtomIcon'
-import { isBrandAvatar, resolveAvatarForRender } from '@renderer/utils/agent'
+import { resolveAvatarForRender } from '@renderer/utils/agent'
 import { isEmoji } from '@renderer/utils/naming'
 import type { AgentConfiguration } from '@shared/data/api/schemas/agents'
 import type { AssistantIconType } from '@shared/data/preference/preferenceTypes'
-import { DEFAULT_ASSISTANT_EMOJI } from '@shared/data/presets/defaultAssistant'
 import { isUniqueModelId, parseUniqueModelId } from '@shared/data/types/model'
 
 import { buildResolvedResourceEntityMenuAction } from './resourceEntityActions'
@@ -41,9 +39,6 @@ function renderFallbackAssistantIcon(emoji: string | null | undefined, size: num
   const resolved = resolveAvatarForRender(emoji)
   if (isEmoji(resolved)) {
     return <EmojiIcon emoji={resolved} size={size} />
-  }
-  if (isBrandAvatar(resolved)) {
-    return <BrandAtomIcon size={size} />
   }
   if (resolved) {
     return (
@@ -95,13 +90,9 @@ export function renderAgentEntityIcon(
   const modelAvatarModel = buildModelAvatarModel(agent?.model ?? fallbackModelId, agent?.modelName)
   if (iconType === 'model' && modelAvatarModel) return <ModelAvatar model={modelAvatarModel} size={size} />
 
-  const agentEmoji = agent?.configuration?.avatar?.trim() || DEFAULT_ASSISTANT_EMOJI
-  const resolved = resolveAvatarForRender(agentEmoji)
+  const resolved = resolveAvatarForRender(agent?.configuration?.avatar)
   if (isEmoji(resolved)) {
     return <EmojiIcon emoji={resolved} size={size} />
-  }
-  if (isBrandAvatar(resolved)) {
-    return <BrandAtomIcon size={size} />
   }
   return (
     <Avatar style={{ width: size, height: size }}>

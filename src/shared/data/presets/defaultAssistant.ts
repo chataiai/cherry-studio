@@ -3,7 +3,7 @@ import { DEFAULT_ASSISTANT_SETTINGS } from '@shared/data/types/assistant'
 import { DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID } from './deepseek'
 
 export const DEFAULT_ASSISTANT_NAME = 'SkinBuddy Assistant' as const
-export const DEFAULT_ASSISTANT_EMOJI = '😀' as const
+export const DEFAULT_ASSISTANT_EMOJI = '' as const
 export const DEFAULT_ASSISTANT_PROMPT = '' as const
 
 export function getDefaultAssistantNameForLocale(locale?: string | null): string {

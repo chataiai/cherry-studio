@@ -1,21 +1,11 @@
-import {
-  BookOpen,
-  ChevronRight,
-  CircleQuestionMark,
-  FileArchive,
-  MessageSquareText,
-  Sparkles,
-  Stethoscope
-} from 'lucide-react'
+import { ChevronRight, CircleQuestionMark, FileArchive, MessageSquareText, Sparkles, Stethoscope } from 'lucide-react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button, MenuItem, MenuList, Popover, PopoverContent, PopoverTrigger } from '@cherrystudio/ui'
 import { loggerService } from '@logger'
-import AppLogo from '@renderer/assets/images/logo.png'
 import { DoctorPopup } from '@renderer/components/doctor'
 import { useAccountSubmenu } from '@renderer/hooks/useAccountSubmenu'
-import { useMiniAppPopup } from '@renderer/hooks/useMiniAppPopup'
 import { useOpenReleaseNotes } from '@renderer/hooks/useOpenReleaseNotes'
 
 const logger = loggerService.withContext('HelpMenu')
@@ -27,8 +17,7 @@ export function HelpMenu({
   onFeedbackClick: () => void
   onRequestClose?: () => void
 }) {
-  const { t, i18n } = useTranslation()
-  const { openSmartMiniApp } = useMiniAppPopup()
+  const { t } = useTranslation()
   const openReleaseNotes = useOpenReleaseNotes()
   const {
     open: menuOpen,
@@ -42,20 +31,6 @@ export function HelpMenu({
   const runAfterClose = (action: () => void | Promise<void>) => {
     pendingActionRef.current = action
     setMenuOpen(false)
-  }
-
-  const openDocs = () => {
-    const language = i18n.resolvedLanguage ?? i18n.language
-    const url =
-      language === 'zh-CN' || language === 'zh-TW'
-        ? 'https://docs.cherryai.com.cn/'
-        : 'https://docs.cherryai.com.cn/docs/en-us'
-    openSmartMiniApp({
-      appId: 'cherrystudio-guide',
-      name: t('help.guide'),
-      url,
-      logo: AppLogo
-    })
   }
 
   const trigger = (
@@ -103,13 +78,6 @@ export function HelpMenu({
               icon={<Sparkles size={16} />}
               label={t('help.whats_new')}
               onClick={() => runAfterClose(openReleaseNotes)}
-            />
-            <MenuItem
-              size="sm"
-              className="h-8 gap-2 rounded-md border-0 bg-transparent px-2 py-0 text-[13px] leading-5 [&_svg]:text-muted-foreground"
-              icon={<BookOpen size={16} />}
-              label={t('help.guide')}
-              onClick={() => runAfterClose(openDocs)}
             />
             <MenuItem
               size="sm"

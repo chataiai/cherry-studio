@@ -43,13 +43,13 @@ describe('CherrySupportSeeder', () => {
     const [support] = builtinAgents(dbh.db, BUILTIN_AGENT_ROLE.SUPPORT)
     expect(support).toMatchObject({
       id: CHERRY_SUPPORT_AGENT_ID,
-      name: 'Cherry Support',
+      name: 'SkinBuddy Support',
       description: '',
       instructions: '',
       model: CHERRYAI_DEFAULT_UNIQUE_MODEL_ID
     })
     expect(support.configuration).toMatchObject({
-      avatar: '🧰',
+      avatar: '',
       permission_mode: 'acceptEdits',
       bootstrap_completed: true,
       builtin_role: BUILTIN_AGENT_ROLE.SUPPORT
@@ -72,7 +72,7 @@ describe('CherrySupportSeeder', () => {
     new CherrySupportSeeder().run(dbh.db)
 
     expect(builtinAgents(dbh.db, BUILTIN_AGENT_ROLE.SUPPORT)).toHaveLength(1)
-    expect(builtinAgents(dbh.db, BUILTIN_AGENT_ROLE.SUPPORT)[0].name).toBe('产品反馈')
+    expect(builtinAgents(dbh.db, BUILTIN_AGENT_ROLE.SUPPORT)[0].name).toBe('SkinBuddy 反馈')
     expect(dbh.db.select().from(agentSessionTable).all()).toHaveLength(1)
   })
 
@@ -81,7 +81,7 @@ describe('CherrySupportSeeder', () => {
     dbh.db.update(agentTable).set({ name: 'Cherry 支持' }).where(eq(agentTable.id, CHERRY_SUPPORT_AGENT_ID)).run()
 
     new CherrySupportSeeder().run(dbh.db)
-    expect(builtinAgents(dbh.db, BUILTIN_AGENT_ROLE.SUPPORT)[0].name).toBe('产品反馈')
+    expect(builtinAgents(dbh.db, BUILTIN_AGENT_ROLE.SUPPORT)[0].name).toBe('SkinBuddy 反馈')
 
     dbh.db.update(agentTable).set({ name: '我的反馈助手' }).where(eq(agentTable.id, CHERRY_SUPPORT_AGENT_ID)).run()
     new CherrySupportSeeder().run(dbh.db)

@@ -1,5 +1,18 @@
 import { createHash } from 'node:crypto'
-import { access, link, mkdir, mkdtemp, readdir, readFile, rm, symlink, utimes, writeFile } from 'node:fs/promises'
+import {
+  access,
+  link,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  rmdir,
+  symlink,
+  utimes,
+  writeFile
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -46,9 +59,20 @@ vi.mock('electron', () => ({
   dialog: { showSaveDialog: electronMocks.showSaveDialog }
 }))
 
-vi.mock('../CherryDiagnosticUploadClient', () => ({
-  cherryDiagnosticUploadClient: uploadMocks
+vi.mock('../DiagnosticUploadClient', () => ({
+  diagnosticUploadClient: uploadMocks
 }))
+// The shipped build disables the upload endpoint; restore a neutral non-empty
+// base URL so report URLs keep their expected absolute shape.
+vi.mock('@shared/utils/diagnostics', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@shared/utils/diagnostics')>()
+  const baseUrl = 'https://diagnostics.skinbuddy.test/diagnostics'
+  return {
+    ...actual,
+    DIAGNOSTIC_REPORT_BASE_URL: baseUrl,
+    diagnosticReportUrl: (reportId: string) => `${baseUrl}/${encodeURIComponent(reportId)}`
+  }
+})
 vi.mock('@data/services/AgentSessionMessageService', () => ({
   agentSessionMessageService: { getSessionMessage: vi.fn() }
 }))
@@ -111,7 +135,7 @@ const REPORT_ID = 'opaque-report-id'
 const RETRY_REPORT_ID = 'opaque-retry-report-id'
 const uploadedResult = (reportId: string) => ({
   reportId,
-  reportUrl: `https://api.cherry-ai.com/diagnostics/${reportId}`,
+  reportUrl: `https://diagnostics.skinbuddy.test/diagnostics/${reportId}`,
   processingStatus: null,
   historySaved: true,
   status: 'uploaded'
@@ -803,7 +827,7 @@ describe('DiagnosticBundleService', () => {
       status: 'submission_failed'
     })
     expect(result.fileName).toMatch(
-      /^cherry-studio-diagnostics-\d{8}-\d{6}-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.zip$/
+      /^skinbuddy-diagnostics-\d{8}-\d{6}-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.zip$/
     )
     const retainedPath = await getRetainedUploadPath()
     expect(path.basename(retainedPath)).toBe(result.fileName)
@@ -1121,9 +1145,19 @@ describe('DiagnosticBundleService', () => {
     ).rejects.toMatchObject({ code: diagnosticsErrorCodes.DESTINATION_INSIDE_SOURCE })
   })
 
-  it('refuses to save through a directory symlink into a diagnostic source directory', async () => {
+  it('refuses to save through a directory symlink into a diagnostic source directory', async (ctx) => {
     const linkedCrashDumps = path.join(workDir, 'linked-crashes')
     await symlink(crashDumpsDir, linkedCrashDumps, process.platform === 'win32' ? 'junction' : 'dir')
+    // Some Windows hosts produce junctions that cannot be traversed at all; the
+    // destination guard cannot be exercised when the link itself is broken.
+    const linkUsable = await lstat(linkedCrashDumps).then(
+      () => true,
+      () => false
+    )
+    if (!linkUsable) {
+      await rmdir(linkedCrashDumps).catch(() => undefined)
+      ctx.skip()
+    }
     electronMocks.showSaveDialog.mockResolvedValueOnce({
       canceled: false,
       filePath: path.join(linkedCrashDumps, 'diagnostics.zip')
@@ -1193,7 +1227,7 @@ describe('DiagnosticBundleService', () => {
     }
 
     expect(await readFile(destination, 'utf8')).toBe('external file')
-    expect((await readdir(workDir)).filter((name) => name.startsWith('.cherry-studio-diagnostics-'))).toEqual([])
+    expect((await readdir(workDir)).filter((name) => name.startsWith('.skinbuddy-diagnostics-'))).toEqual([])
     expect(await readdir(appTempDir)).toEqual([])
   })
 })

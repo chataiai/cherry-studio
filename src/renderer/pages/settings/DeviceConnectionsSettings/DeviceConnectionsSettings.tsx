@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { directEndpointUrl } from '@cherrystudio/remote-protocol'
-import type { PairingQr, RemoteCapability } from '@cherrystudio/remote-protocol'
+import type { RemoteCapability } from '@cherrystudio/remote-protocol'
 import {
   Alert,
   Badge,
@@ -50,6 +50,8 @@ import { RemoteEndpointSettings } from './RemoteEndpointSettings'
 
 const ENDPOINT_PREFERENCE_OPTIONS = { optimistic: false }
 const LAN_HOST = '0.0.0.0'
+/** Placeholder payload for the mobile-app QR area (no pairing/upstream link). */
+const MOBILE_PLACEHOLDER_QR = 'SkinBuddy 移动端规划中，敬请期待——以颜为本科技'
 const CAPABILITY_LABEL = {
   configuration: 'deviceConnections.capabilities.configuration',
   agent: 'deviceConnections.capabilities.agent'
@@ -221,27 +223,6 @@ const DeviceConnectionsSettings: FC = () => {
     !!invitation?.advertisedEndpoint ||
     selectedAddress === 'auto' ||
     invitation?.addressOptions.some(({ address }) => address === selectedAddress)
-  const qrPayload =
-    invitation &&
-    JSON.stringify(invitation.advertisedEndpoint ?? null) === endpointKey &&
-    selectedAddressAvailable &&
-    !isCreatingInvitation
-      ? JSON.stringify({
-          ...(invitation.advertisedEndpoint
-            ? { v: 3, endpoints: invitation.endpoints }
-            : {
-                v: 2,
-                port: invitation.port,
-                ips: selectedAddress === 'auto' ? invitation.addresses : [selectedAddress]
-              }),
-          t: 'cherry-studio-pair',
-          name: invitation.hostname,
-          invitationId: invitation.invitationId,
-          invitationSecret: invitation.invitationSecret,
-          desktopIdentity: invitation.desktopIdentity,
-          protocolVersions: invitation.protocolVersions
-        } satisfies PairingQr)
-      : null
   const statusKey = connectionReady
     ? 'deviceConnections.status.ready'
     : lanEnabled
@@ -382,6 +363,20 @@ const DeviceConnectionsSettings: FC = () => {
                     </div>
                   )}
 
+                  <div className="flex flex-col items-start gap-2">
+                    <div className="rounded-lg border border-border bg-white p-3">
+                      <QRCodeSVG
+                        value={MOBILE_PLACEHOLDER_QR}
+                        size={180}
+                        level="M"
+                        title={t('deviceConnections.pairing.title')}
+                      />
+                    </div>
+                    <p className="text-foreground-tertiary text-xs leading-5">
+                      {t('deviceConnections.pairing.placeholder')}
+                    </p>
+                  </div>
+
                   {!connectionReady ? (
                     <div className="text-foreground-tertiary text-xs">
                       {t(
@@ -507,16 +502,6 @@ const DeviceConnectionsSettings: FC = () => {
                         <p role="alert" className="text-destructive text-sm">
                           {t('deviceConnections.pairing.addressUnavailable')}
                         </p>
-                      )}
-                      {qrPayload && (
-                        <div className="rounded-lg border border-border bg-white p-3">
-                          <QRCodeSVG
-                            value={qrPayload}
-                            size={180}
-                            level="M"
-                            title={t('deviceConnections.pairing.title')}
-                          />
-                        </div>
                       )}
                     </div>
                   ) : (

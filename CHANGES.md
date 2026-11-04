@@ -1,5 +1,42 @@
 # CHANGES
 
+## v1.2 微调AB/AC + 补扫三件套（AB / AC / C1 / C2 / C3）
+
+### 微调AB 默认头像回归品牌 tile
+- `renderer/utils/agent.ts` — `DEFAULT_AGENT_AVATAR` 改为 `''`；`getAgentAvatar` / `getAgentAvatarFromConfiguration` 仅返回原始值；`resolveAvatarForRender()` 在值为空时回落 `@renderer/assets/images/logo.png`，用户 emoji / 图片 URL 原样通过；移除 Y2 引入的 `BRAND_AVATAR_EMOJI_SET` / `BRAND_AVATAR_SENTINEL` / `isBrandAvatar`
+- `MessageAvatar.tsx` / `resourceEntityIcon.tsx` / `AgentLabel.tsx` — 删除 `BrandAtomIcon` 与品牌 sentinel 分支，品牌 logo 按普通 `AvatarImage` 渲染；直接调用 `EmojiIcon` 的助手/智能体图标统一改走 `renderAssistantEntityIcon` / `renderAgentEntityIcon`（避免空值被 EmojiIcon 回落成 ⭐️）
+- `LockScreen.tsx` — 锁屏头像容器去掉额外底色，直接渲染 `logo.png` 方块 tile（与欢迎页一致）
+- `PromptSettings.tsx` / `AgentHistoryRecords.tsx` / `historyRecordsHelpers.tsx` / `AssistantHistoryRecords.tsx` — 同步改用品牌感知渲染
+- `AgentChatContextProvider.ts` — 会话 emoji 缺省 `'🤖'` → `''`
+- 删除 `components/icons/BrandAtomIcon.tsx`、`assets/images/brand-atom-dark.png`、`brand-atom-light.png`
+- `shared/data/presets/defaultAssistant.ts` — `DEFAULT_ASSISTANT_EMOJI` 置空
+- 新增 `seeding/seeders/builtinAvatarBrandUpgradeSeeder.ts`（run-on-change）— 内置助手/智能体（`builtin_role` 受保护角色 + 内置助手名称）的存量 emoji 头像（😀/💼/🤖/🧰/💬）迁移清空，回落品牌 tile；用户后加的自定义头像不动；`cherryAssistantSeeder` avatar `''`、version `'3'`；`cherrySupportSeeder` 兼容迁移旧 emoji、version `'5'`
+
+### 微调AC 设备互联占位二维码
+- `DeviceConnectionsSettings.tsx` — 二维码区改为无条件固定渲染（`QRCodeSVG`），内容固定为占位文案 `SkinBuddy 移动端规划中，敬请期待——以颜为本科技`，不再编码 pairing invitation / 上游地址；移除 `qrPayload` 与 `PairingQr` 类型引用
+- i18n（zh-cn / zh-tw / en-us）— `deviceConnections.guide.continue` 改为“继续（移动端规划中）”；新增 `deviceConnections.pairing.placeholder`；`pairing.hint` 改为中性“移动端仍在规划中”文案
+- "已安装，去连接"按钮确认仅 `setStep('connect')`，不发上游跳转，保留可用并附规划中提示
+
+### C1 更新日志只显示自有版本
+- `ReleaseNotesPage.tsx` — 移除 `app.updater.release_notes.get` 远程拉取与 `mergeReleaseHistory` 合并，仅渲染构建期注入的 `__APP_RELEASE_HISTORY__`；保留当前版本条目，`validateCurrentReleaseHistory` 打包校验不受影响
+
+### C2 帮助菜单核查
+- `HelpMenu.tsx` — 移除“使用指南”入口（原内嵌浏览器打开 `docs.cherryai.com.cn`）及相关 `AppLogo` / `useMiniAppPopup` / `openDocs` 代码；保留 新功能 / 报告问题 / 意见反馈 / 系统诊断，报告与反馈均走本地 Doctor / FeedbackDialog，无上游链路
+
+### C3 系统诊断面板上游残留清单（仅记录，暂不中性化）
+- `src/main/ai/agents/doctor/doctorTools.ts:123` — 诊断工具描述 `Query Cherry Studio business data via the Data API…`（进入模型上下文）
+- `src/main/services/diagnostics/CherryDiagnosticUploadClient.ts` — 文件/类/导出命名 `Cherry*`（`CherryDiagnosticUploadClient`、`cherryDiagnosticUploadClient`）
+- `src/main/services/diagnostics/DiagnosticBundleService.ts` — 诊断包文件名前缀 `cherry-studio-diagnostics-<ts>.zip`（用户可见导出文件名）
+- `src/main/services/diagnostics/doctor/registry.ts:46` — 检查项 id `provider-cherry-account`（内部标识，界面显示名已为 SkinBuddy）
+- i18n `ovms.description` — 值含 `%USERPROFILE%\.cherrystudio\ovms` 路径（用户可见）
+- i18n key 名残留：`settings.about.diagnostics.report.*`、`agent.tools.builtin.Cherry*`（仅 key 名，值文案已中性）
+- 测试夹具残留：`Cherry Studio`、`https://api.cherry-ai.com/diagnostics`、`support@cherry-ai.com`
+
+### 验证
+- `pnpm typecheck` ✅
+- 相关测试：`agent.test.ts`、`builtinAvatarBrandUpgradeSeeder` / `cherryAssistantSeeder` / `cherrySupportSeeder`、`ReleaseNotesPage` / `releaseNotes`、`HelpMenu`、`DeviceConnectionsSettings`、`LockScreen` ✅
+- 本批不打包、不提交
+
 ## v1.2 默认头像品牌化 + 助手页上游残留清扫（Y2/Y3）
 
 ### Y2 系统默认头像品牌化

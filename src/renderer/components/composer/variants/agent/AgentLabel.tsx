@@ -1,5 +1,6 @@
-import { EmojiIcon } from '@cherrystudio/ui'
-import { getAgentAvatarFromConfiguration } from '@renderer/utils/agent'
+import { Avatar, AvatarImage, EmojiIcon } from '@cherrystudio/ui'
+import { getAgentAvatarFromConfiguration, resolveAvatarForRender } from '@renderer/utils/agent'
+import { isEmoji } from '@renderer/utils/naming'
 import { cn } from '@renderer/utils/style'
 import type { AgentConfiguration } from '@shared/data/api/schemas/agents'
 
@@ -15,11 +16,18 @@ export type AgentLabelProps = {
 }
 
 export const AgentLabel = ({ agent, avatarSize = 24, classNames, hideIcon }: AgentLabelProps) => {
-  const emoji = getAgentAvatarFromConfiguration(agent?.configuration)
+  const emoji = resolveAvatarForRender(getAgentAvatarFromConfiguration(agent?.configuration))
 
   return (
     <div className={cn('flex w-full items-center gap-2 truncate', classNames?.container)}>
-      {!hideIcon && <EmojiIcon emoji={emoji} className={classNames?.avatar} size={avatarSize} />}
+      {!hideIcon &&
+        (isEmoji(emoji) ? (
+          <EmojiIcon emoji={emoji} className={classNames?.avatar} size={avatarSize} />
+        ) : (
+          <Avatar className={classNames?.avatar} style={{ width: avatarSize, height: avatarSize }}>
+            <AvatarImage src={emoji} className="size-full object-cover" />
+          </Avatar>
+        ))}
       <span className={cn('truncate', 'text-foreground', classNames?.name)}>{agent?.name ?? ''}</span>
     </div>
   )

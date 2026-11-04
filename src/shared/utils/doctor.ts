@@ -200,10 +200,18 @@ export function doctorSettingsPath(panel: DoctorPanel = 'checks'): SettingsPath 
   return `/settings/about?${DOCTOR_OPEN_QUERY_PARAM}=${panel}`
 }
 
+const DOCTOR_CHECK_ID_ALIASES: Readonly<Record<string, DoctorCheckId>> = {
+  'provider-cherry-account': 'provider-account'
+}
+
+export function normalizeDoctorCheckId<Id extends DoctorCheckId>(id: Id): DoctorCheckId {
+  return DOCTOR_CHECK_ID_ALIASES[id] ?? id
+}
+
 export function doctorCheckTitleKey<Id extends DoctorCheckId>(id: Id) {
-  return `settings.doctor.checks.${id}.title` as const
+  return `settings.doctor.checks.${normalizeDoctorCheckId(id)}.title` as const
 }
 
 export function doctorCheckDetailKey<Id extends DoctorCheckId>(id: Id, variant: DoctorDetailVariant<Id>) {
-  return `settings.doctor.checks.${id}.detail.${variant}` as const
+  return `settings.doctor.checks.${normalizeDoctorCheckId(id)}.detail.${variant}` as const
 }

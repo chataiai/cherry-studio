@@ -22,7 +22,7 @@ vi.mock('@main/data/services/ProviderService', () => ({
 vi.mock('@main/data/services/ModelService', () => ({ modelService: { getByKey: services.getByKey } }))
 vi.mock('@main/utils/appEdition', () => ({ getAppEdition: () => services.edition }))
 
-const { cherryAccount, providerApiKey, providerModel } = await import('../provider')
+const { providerAccount, providerApiKey, providerModel } = await import('../provider')
 const signal = new AbortController().signal
 const ctx = { signal, share: <T>(_key: string, factory: (signal: AbortSignal) => Promise<T>) => factory(signal) }
 /** A global run: the parameterised checks fall back to the chat default. */
@@ -186,10 +186,10 @@ describe('provider checks given a subject', () => {
   })
 })
 
-describe('provider-cherry-account', () => {
+describe('provider-account', () => {
   it('does not require an account where Cherry Cloud login is unavailable', async () => {
     services.edition = 'global'
-    await expect(cherryAccount.run(ctx)).resolves.toEqual({ status: 'pass' })
+    await expect(providerAccount.run(ctx)).resolves.toEqual({ status: 'pass' })
     expect(services.getCherryCloudStatus).not.toHaveBeenCalled()
   })
 
@@ -198,13 +198,13 @@ describe('provider-cherry-account', () => {
       phase,
       displayName: phase === 'signed-in' ? 'Cherry User' : null
     })
-    await expect(cherryAccount.run(ctx)).resolves.toEqual({ status: 'pass' })
+    await expect(providerAccount.run(ctx)).resolves.toEqual({ status: 'pass' })
   })
 
   it('warns and links to sign-in when there is no valid Cherry account session', async () => {
     services.getCherryCloudStatus.mockResolvedValue({ phase: 'signed-out', accountId: null, displayName: null })
 
-    await expect(cherryAccount.run(ctx)).resolves.toMatchObject({
+    await expect(providerAccount.run(ctx)).resolves.toMatchObject({
       status: 'warn',
       attribution: 'user-fixable',
       detail: { variant: 'signed_out' },

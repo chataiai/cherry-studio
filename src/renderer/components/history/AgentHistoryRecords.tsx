@@ -1,9 +1,9 @@
 import { type ReactElement, type ReactNode, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { EmojiIcon } from '@cherrystudio/ui'
 import type { ResolvedAction } from '@renderer/components/chat/actions/actionTypes'
 import type { SessionActionContext } from '@renderer/components/chat/actions/sessionItemActions'
+import { renderAgentEntityIcon } from '@renderer/components/chat/resourceList/base'
 import { AgentSelector } from '@renderer/components/resourceCatalog/selectors'
 import { dataApiService } from '@renderer/data/DataApiService'
 import { useAgents } from '@renderer/hooks/agent/useAgent'
@@ -21,7 +21,6 @@ import {
   showRecycleBinUndo
 } from '@renderer/services/recycleBinFeedback'
 import { toast } from '@renderer/services/toast'
-import { getAgentAvatarFromConfiguration } from '@renderer/utils/agent'
 import { type SessionListItem, sortSessionsForDisplayGroups } from '@renderer/utils/chat/sessionListHelpers'
 import { getErrorMessage } from '@renderer/utils/error'
 import { matchesSearchText } from '@renderer/utils/pinyin'
@@ -284,13 +283,7 @@ const AgentHistoryRecords = ({
         (session.agentId ? agentById.get(session.agentId)?.name : undefined) ?? unknownAgentLabel,
       renderAvatar: (session: SessionListItem) => {
         const agent = session.agentId ? agentById.get(session.agentId) : undefined
-        return (
-          <EmojiIcon
-            emoji={getAgentAvatarFromConfiguration(agent?.configuration)}
-            size={20}
-            className="text-foreground"
-          />
-        )
+        return renderAgentEntityIcon('emoji', agent, undefined, 20)
       },
       rowHeight: 32,
       getSelectLabel: (session: SessionListItem) => `${t('common.select')} ${session.name || t('common.unnamed')}`,
@@ -339,17 +332,7 @@ const AgentHistoryRecords = ({
           clearLabel={t('common.clear')}
           onClear={() => onSelect(null)}
           icon={
-            selectedId ? (
-              source?.icon ? (
-                source.icon
-              ) : (
-                <EmojiIcon
-                  emoji={getAgentAvatarFromConfiguration(agent?.configuration)}
-                  size={16}
-                  className="text-foreground"
-                />
-              )
-            ) : undefined
+            selectedId ? (source?.icon ? source.icon : renderAgentEntityIcon('emoji', agent, undefined, 16)) : undefined
           }
           selector={(trigger) => (
             <AgentSelector

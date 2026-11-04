@@ -40,7 +40,6 @@ import { fetchMessagesSummary } from '@renderer/utils/aiGeneration'
 import { sortTopicsForDisplayGroups } from '@renderer/utils/chat/topicsHelpers'
 import { getErrorMessage } from '@renderer/utils/error'
 import { matchesSearchText } from '@renderer/utils/pinyin'
-import { DEFAULT_ASSISTANT_EMOJI } from '@shared/data/presets/defaultAssistant'
 import type { Topic as ApiTopic } from '@shared/data/types/topic'
 import { isTrashTargetNotFoundError, isTrashTopicBusyError } from '@shared/ipc/errors/trash'
 
@@ -437,7 +436,7 @@ const AssistantHistoryRecords = ({
           renderAssistantEntityIcon(
             assistantIconType,
             {
-              emoji: assistant?.emoji ?? DEFAULT_ASSISTANT_EMOJI,
+              emoji: assistant?.emoji ?? '',
               modelId: assistant?.modelId ?? defaultModelId,
               modelName: assistant?.modelName
             },

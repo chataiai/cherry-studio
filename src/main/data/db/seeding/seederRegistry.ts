@@ -1,5 +1,6 @@
 import type { ISeeder } from '../types'
 import { BrowserCapabilityUpgradeSeeder } from './seeders/browserCapabilityUpgradeSeeder'
+import { BuiltinAvatarBrandUpgradeSeeder } from './seeders/builtinAvatarBrandUpgradeSeeder'
 import { BuiltinMcpServerSeeder } from './seeders/builtinMcpServerSeeder'
 import { CherryAiDefaultModelSeeder } from './seeders/cherryaiDefaultModelSeeder'
 import { CherryAssistantInstructionsUpgradeSeeder } from './seeders/CherryAssistantInstructionsUpgradeSeeder'
@@ -42,6 +43,7 @@ export const seeders: ISeeder[] = [
   new CherryAssistantInstructionsUpgradeSeeder(),
   new CherrySupportSeeder(),
   new DefaultAssistantSeeder(),
+  new BuiltinAvatarBrandUpgradeSeeder(),
   new LongTextPastePreferenceUpgradeSeeder(),
   new WebSearchPreferenceUpgradeSeeder(),
   new SidebarShortcutMigrationSeeder(),
