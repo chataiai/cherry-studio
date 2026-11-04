@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
 
 import { Avatar, AvatarFallback, AvatarImage, EmojiIcon } from '@cherrystudio/ui'
 import { cn } from '@cherrystudio/ui/lib/utils'
+import { resolveAvatarForRender } from '@renderer/utils/agent'
 import { isEmoji } from '@renderer/utils/naming'
 
 export const MESSAGE_AVATAR_SIZE = 30
@@ -31,14 +32,15 @@ const MessageAvatar = ({
   ...props
 }: MessageAvatarProps) => {
   const clickable = !!onClick
+  const resolvedAvatar = resolveAvatarForRender(avatar)
 
   return (
     <MessageAvatarFrame className={cn(clickable && 'cursor-pointer', className)} onClick={onClick} {...props}>
-      {isEmoji(avatar) ? (
-        <EmojiIcon emoji={avatar} size={MESSAGE_AVATAR_SIZE} />
+      {isEmoji(resolvedAvatar) ? (
+        <EmojiIcon emoji={resolvedAvatar} size={MESSAGE_AVATAR_SIZE} />
       ) : (
         <Avatar className={MESSAGE_AVATAR_INNER_CLASS} style={!avatar ? fallbackAvatarStyle : undefined}>
-          {avatar && <AvatarImage className={MESSAGE_AVATAR_IMAGE_CLASS} src={avatar} />}
+          {resolvedAvatar && <AvatarImage className={MESSAGE_AVATAR_IMAGE_CLASS} src={resolvedAvatar} />}
           {fallback !== undefined && (
             <AvatarFallback className={MESSAGE_AVATAR_FALLBACK_CLASS}>{fallback}</AvatarFallback>
           )}

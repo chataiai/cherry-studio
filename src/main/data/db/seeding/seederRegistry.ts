@@ -5,6 +5,7 @@ import { CherryAiDefaultModelSeeder } from './seeders/cherryaiDefaultModelSeeder
 import { CherryAssistantInstructionsUpgradeSeeder } from './seeders/CherryAssistantInstructionsUpgradeSeeder'
 import { CherryAssistantSeeder } from './seeders/cherryAssistantSeeder'
 import { CherrySupportSeeder } from './seeders/cherrySupportSeeder'
+import { DeepseekProviderSeeder } from './seeders/deepseekProviderSeeder'
 import { DefaultAssistantSeeder } from './seeders/defaultAssistantSeeder'
 import { KnowledgeBaseOrderSeeder } from './seeders/knowledgeBaseOrderSeeder'
 import { LegacyFileCleanupPolicySeeder } from './seeders/legacyFileCleanupPolicySeeder'
@@ -36,6 +37,7 @@ export const seeders: ISeeder[] = [
   new PresetProviderSeeder(),
   new PoeChatEndpointUpgradeSeeder(),
   new CherryAiDefaultModelSeeder(),
+  new DeepseekProviderSeeder(),
   new CherryAssistantSeeder(),
   new CherryAssistantInstructionsUpgradeSeeder(),
   new CherrySupportSeeder(),

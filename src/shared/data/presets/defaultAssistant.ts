@@ -1,6 +1,6 @@
 import { DEFAULT_ASSISTANT_SETTINGS } from '@shared/data/types/assistant'
 
-import { CHERRYAI_DEFAULT_UNIQUE_MODEL_ID } from './cherryai'
+import { DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID } from './deepseek'
 
 export const DEFAULT_ASSISTANT_NAME = 'SkinBuddy Assistant' as const
 export const DEFAULT_ASSISTANT_EMOJI = '😀' as const
@@ -15,6 +15,6 @@ export const DEFAULT_ASSISTANT_SEED = {
   emoji: DEFAULT_ASSISTANT_EMOJI,
   prompt: DEFAULT_ASSISTANT_PROMPT,
   description: '',
-  modelId: CHERRYAI_DEFAULT_UNIQUE_MODEL_ID,
+  modelId: DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID,
   settings: DEFAULT_ASSISTANT_SETTINGS
 } as const

@@ -5,6 +5,7 @@ import { preferenceTable } from '@data/db/schemas/preference'
 import type { InsertUserModelRow } from '@data/db/schemas/userModel'
 import { userModelTable } from '@data/db/schemas/userModel'
 import type { InsertUserProviderRow } from '@data/db/schemas/userProvider'
+import { userProviderTable } from '@data/db/schemas/userProvider'
 import { providerService } from '@data/services/ProviderService'
 import { insertManyWithOrderKey } from '@data/services/utils/orderKey'
 import { loggerService } from '@logger'
@@ -18,6 +19,7 @@ import {
   CHERRYAI_PROVIDER_ID,
   CHERRYAI_PROVIDER_NAME
 } from '@shared/data/presets/cherryai'
+import { DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID } from '@shared/data/presets/deepseek'
 import type { ModelCapability } from '@shared/data/types/model'
 
 import type { DbType, ISeeder } from '../../types'
@@ -38,7 +40,7 @@ type CherryAiDefaultModelRow = Omit<InsertUserModelRow, 'orderKey'>
 type DefaultModelPreferenceRow = {
   scope: typeof DEFAULT_MODEL_PREFERENCE_SCOPE
   key: (typeof DEFAULT_MODEL_PREFERENCE_KEYS)[number]
-  value: typeof CHERRYAI_DEFAULT_UNIQUE_MODEL_ID
+  value: typeof DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID
 }
 
 function createCherryAiProviderRow(): ManagedCherryProviderRow {
@@ -103,11 +105,22 @@ export function ensureCherryAiDefaultProviderAndModelTx(tx: TxLike): void {
   const insertedProviderCount = providerService.batchUpsertTx(tx, [createCherryAiProviderRow()])
   if (insertedProviderCount > 0) {
     logger.warn('Self-healed missing CherryAI default provider', { providerId: CHERRYAI_PROVIDER_ID })
+  } else {
+    // Provider row already exists — ensure its name reflects the current brand.
+    tx.update(userProviderTable)
+      .set({ name: CHERRYAI_PROVIDER_NAME })
+      .where(eq(userProviderTable.providerId, CHERRYAI_PROVIDER_ID))
+      .run()
   }
 
   const insertedCloudProviderCount = providerService.batchUpsertTx(tx, [createCherryCloudProviderRow()])
   if (insertedCloudProviderCount > 0) {
     logger.warn('Self-healed missing Cherry Cloud provider', { providerId: CHERRY_CLOUD_PROVIDER_ID })
+  } else {
+    tx.update(userProviderTable)
+      .set({ name: CHERRYAI_PROVIDER_NAME })
+      .where(eq(userProviderTable.providerId, CHERRY_CLOUD_PROVIDER_ID))
+      .run()
   }
 
   const [existing] = tx
@@ -130,7 +143,7 @@ function createDefaultModelPreferenceRows(): DefaultModelPreferenceRow[] {
   return DEFAULT_MODEL_PREFERENCE_KEYS.map((key) => ({
     scope: DEFAULT_MODEL_PREFERENCE_SCOPE,
     key,
-    value: CHERRYAI_DEFAULT_UNIQUE_MODEL_ID
+    value: DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID
   }))
 }
 

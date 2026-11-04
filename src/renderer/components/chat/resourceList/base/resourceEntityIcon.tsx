@@ -2,10 +2,11 @@ import type { TFunction } from 'i18next'
 import { Bot, Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { EmojiIcon } from '@cherrystudio/ui'
+import { Avatar, AvatarImage, EmojiIcon } from '@cherrystudio/ui'
 import ModelAvatar from '@renderer/components/Avatar/ModelAvatar'
 import type { ActionDescriptor, ResolvedAction } from '@renderer/components/chat/actions/actionTypes'
-import { getAgentAvatarFromConfiguration } from '@renderer/utils/agent'
+import { resolveAvatarForRender } from '@renderer/utils/agent'
+import { isEmoji } from '@renderer/utils/naming'
 import type { AgentConfiguration } from '@shared/data/api/schemas/agents'
 import type { AssistantIconType } from '@shared/data/preference/preferenceTypes'
 import { DEFAULT_ASSISTANT_EMOJI } from '@shared/data/presets/defaultAssistant'
@@ -36,9 +37,18 @@ const RESOURCE_ICON_SIZE = 24
 const RESOURCE_GLYPH_SIZE = 14
 
 function renderFallbackAssistantIcon(emoji: string | null | undefined, size: number, glyphSize: number) {
-  return emoji ? (
-    <EmojiIcon emoji={emoji} size={size} />
-  ) : (
+  const resolved = resolveAvatarForRender(emoji)
+  if (isEmoji(resolved)) {
+    return <EmojiIcon emoji={resolved} size={size} />
+  }
+  if (resolved) {
+    return (
+      <Avatar style={{ width: size, height: size }}>
+        <AvatarImage src={resolved} />
+      </Avatar>
+    )
+  }
+  return (
     <span
       className="flex items-center justify-center rounded-full bg-background-subtle"
       style={{ width: size, height: size }}>
@@ -81,8 +91,15 @@ export function renderAgentEntityIcon(
   const modelAvatarModel = buildModelAvatarModel(agent?.model ?? fallbackModelId, agent?.modelName)
   if (iconType === 'model' && modelAvatarModel) return <ModelAvatar model={modelAvatarModel} size={size} />
 
+  const agentEmoji = agent?.configuration?.avatar?.trim() || DEFAULT_ASSISTANT_EMOJI
+  const resolved = resolveAvatarForRender(agentEmoji)
+  if (isEmoji(resolved)) {
+    return <EmojiIcon emoji={resolved} size={size} />
+  }
   return (
-    <EmojiIcon emoji={getAgentAvatarFromConfiguration(agent?.configuration) || DEFAULT_ASSISTANT_EMOJI} size={size} />
+    <Avatar style={{ width: size, height: size }}>
+      <AvatarImage src={resolved} />
+    </Avatar>
   )
 }
 

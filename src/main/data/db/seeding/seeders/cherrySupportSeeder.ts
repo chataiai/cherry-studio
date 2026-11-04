@@ -11,11 +11,11 @@ import type { DbType, ISeeder } from '../../types'
 
 const CHERRY_SUPPORT_SEED = {
   name: {
-    default: 'Cherry Support',
-    zh: '产品反馈'
+    default: 'SkinBuddy Support',
+    zh: 'SkinBuddy 反馈'
   },
   configuration: {
-    avatar: '🧰',
+    avatar: '🤖',
     permission_mode: 'acceptEdits',
     bootstrap_completed: true,
     builtin_role: BUILTIN_AGENT_ROLE.SUPPORT,
@@ -27,7 +27,7 @@ export class CherrySupportSeeder implements ISeeder {
   readonly name = 'cherrySupport'
   readonly description = 'Insert the builtin Cherry Support agent in every agent library'
   readonly executionPolicy = 'run-on-change' as const
-  readonly version = '3'
+  readonly version = '4'
 
   run(db: DbType): void {
     db.transaction((tx) => {
@@ -37,8 +37,19 @@ export class CherrySupportSeeder implements ISeeder {
         includeDeleted: true
       })
       if (existing) {
-        if (existing.name === 'Cherry 支持') {
-          agentService.updateAgentTx(tx, existing.id, { name: CHERRY_SUPPORT_SEED.name.zh })
+        // Migrate legacy Cherry branding and refresh avatar for existing builtin SUPPORT agents.
+        const needsNameMigrate =
+          existing.name === 'Cherry 支持' || existing.name === 'Cherry Support' || existing.name === '产品反馈'
+        const needsAvatarMigrate = existing.configuration?.avatar === '🧰' || existing.configuration?.avatar === '🤖'
+        if (needsNameMigrate || needsAvatarMigrate) {
+          const updates: { name?: string; configuration?: Partial<AgentConfiguration> } = {}
+          if (needsNameMigrate) {
+            updates.name = CHERRY_SUPPORT_SEED.name.zh
+          }
+          if (needsAvatarMigrate && existing.configuration) {
+            updates.configuration = { ...existing.configuration, avatar: CHERRY_SUPPORT_SEED.configuration.avatar }
+          }
+          agentService.updateAgentTx(tx, existing.id, updates)
         }
         return
       }

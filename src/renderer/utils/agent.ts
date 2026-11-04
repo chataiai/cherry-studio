@@ -1,21 +1,36 @@
 import type { TFunction } from 'i18next'
 
+import brandAvatar from '@renderer/assets/images/logo.png'
 import type { PermissionModeCard } from '@renderer/types/agent'
 import { AGENT_RUNTIME_CAPABILITIES } from '@shared/ai/agentRuntimeCapabilities'
 import { BUILTIN_AGENT_ROLE } from '@shared/ai/builtinAgent'
 import type { AgentPermissionMode } from '@shared/data/api/schemas/agents'
+import { DEFAULT_ASSISTANT_EMOJI } from '@shared/data/presets/defaultAssistant'
 import type { AgentConfiguration, AgentType } from '@shared/data/types/agent'
 import type { ModelSnapshot } from '@shared/data/types/message'
 import { isUniqueModelId, parseUniqueModelId } from '@shared/data/types/model'
 
+/** Default emoji set that maps to the SkinBuddy brand logo at render time. */
+const BRAND_AVATAR_EMOJI_SET = new Set<string>([DEFAULT_ASSISTANT_EMOJI, '🤖', '💬', '🧰'])
+
 export const DEFAULT_AGENT_AVATAR = '🤖'
 
+/** Return the raw avatar value (emoji or user-set image URL) without brand resolution. */
 export function getAgentAvatar(avatar?: unknown) {
   return typeof avatar === 'string' ? avatar.trim() || DEFAULT_AGENT_AVATAR : DEFAULT_AGENT_AVATAR
 }
 
 export function getAgentAvatarFromConfiguration(configuration?: Pick<AgentConfiguration, 'avatar'> | null) {
   return getAgentAvatar(configuration?.avatar)
+}
+
+/** Resolve an avatar value for rendering: default builtin emojis → brand image URL;
+ *  everything else (user emojis, user-set image URLs) → pass through unchanged. */
+export function resolveAvatarForRender(rawAvatar: string | null | undefined): string {
+  const val = typeof rawAvatar === 'string' ? rawAvatar.trim() : ''
+  if (!val) return brandAvatar
+  if (BRAND_AVATAR_EMOJI_SET.has(val)) return brandAvatar
+  return val
 }
 
 export function getAgentDescriptionForDisplay(

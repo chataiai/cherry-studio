@@ -1,5 +1,71 @@
 # CHANGES
 
+## v1.2 默认头像品牌化 + 助手页上游残留清扫（Y2/Y3）
+
+### Y2 系统默认头像品牌化
+- `renderer/utils/agent.ts` — 新增 `resolveAvatarForRender()` 函数：将内置默认 emoji 集合（😀/🤖/💬/🧰）统一 resolve 为 SkinBuddy 品牌图标（`@renderer/assets/images/logo.png`）；用户自定义 emoji / 图片 URL 原样通过；保留 `DEFAULT_AGENT_AVATAR = '🤖'` 作为 raw fallback
+- `renderer/utils/tabIcons.ts` — `emojiTabIcon()` 加 `isEmoji()` 判断：品牌图等非 emoji 值直接返回（不加 `emoji:` 前缀），防止 TabIcon 错误地把图片 URL 传给 EmojiIcon
+- `renderer/components/chat/messages/frame/MessageAvatar.tsx` — `avatar` 入口先调 `resolveAvatarForRender()`，确保聊天区助手/智能体默认头像显示品牌图
+- `renderer/components/chat/resourceList/base/resourceEntityIcon.tsx` — `renderFallbackAssistantIcon` / `renderAgentEntityIcon` 加 `resolveAvatarForRender()` + `isEmoji()` 分流；EmojiIcon 渲染 emoji，AvatarImage 渲染品牌图
+- **边界**：服务商/模型图标完全不动；大模型自带图标不动；用户自定义 emoji 能力保留（renderer 侧仅对内置默认 emoji 做品牌 resolve）
+
+### Y3-1 CherryAI 显示名 → SkinBuddy AI
+- `shared/data/presets/cherryai.ts` — `CHERRYAI_PROVIDER_NAME` `'CherryAI'` → `'SkinBuddy AI'`；`CHERRY_CLOUD_MODEL_GROUP` `'Cherry Cloud'` → `'SkinBuddy AI'`；**内部 providerId / API base URL / model presets 完全不动**（功能性必须项）
+- `main/data/db/seeding/seeders/cherryaiDefaultModelSeeder.ts` — 扩展 `TxLike` 类型加 `update`；`ensureCherryAiDefaultProviderAndModelTx()` 在 provider row 已存在时**主动 update name**（双管齐下：新库 batchUpsertTx 插入新行；已装用户通过 `tx.update(userProviderTable).set({ name })` 刷新显示名）；cherryai 与 cherryai-subscription 两个 managed provider 同步生效
+
+### Y3-2 产品反馈助手（BUILTIN_SUPPORT）品牌化
+- `main/data/db/seeding/seeders/cherrySupportSeeder.ts` — seed 名字 `'产品反馈'` / `'Cherry Support'` → `'SkinBuddy 反馈'` / `'SkinBuddy Support'`；avatar `'🧰'` → `'🤖'`（renderer 侧会 resolve 为品牌图）；version `'3'` → `'4'` 触发 run-on-change
+- 已装用户迁移逻辑：扩展到覆盖三种遗留名（`'Cherry 支持'`/`'Cherry Support'`/`'产品反馈'`）和两种遗留 avatar（`'🧰'`/`'🤖'`），分别触发 name/avatar 更新
+
+### Y3-3 新种子默认指向深度求索（DeepSeek）
+- `shared/data/presets/deepseek.ts`（新建）— `DEEPSEEK_PROVIDER_ID = 'deepseek'`，`DEEPSEEK_PROVIDER_NAME = '深度求索'`，`DEEPSEEK_API_BASE_URL = 'https://api.deepseek.com'`，`DEEPSEEK_DEFAULT_MODEL_ID = 'deepseek-chat'`，`DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID = 'deepseek::deepseek-chat'`
+- `main/data/db/seeding/seeders/deepseekProviderSeeder.ts`（新建）— 预置 managed deepseek provider row（API key 留空，由用户在设置里填写）；已装用户也会 update name 为"深度求索"；注册到 seederRegistry（紧跟 CherryAiDefaultModelSeeder 之后）
+- `shared/data/presets/defaultAssistant.ts` — `DEFAULT_ASSISTANT_SEED.modelId` `CHERRYAI_DEFAULT_UNIQUE_MODEL_ID` → `DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID`
+- `cherryaiDefaultModelSeeder.ts` — 三个全局默认模型 preference（chat.default_model_id / feature.quick_assistant.model_id / feature.translate.model_id）的值从 `CHERRYAI_DEFAULT_UNIQUE_MODEL_ID` → `DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID`
+
+### 验证
+- `pnpm typecheck:node` ✅ exit 0
+- `pnpm typecheck:web` ✅ exit 0
+- 单元测试受本机 better-sqlite3 ABI 版本不匹配阻塞（NODE_MODULE_VERSION 149 vs 147），属独立环境问题，与代码改动无关
+
+## v1.1 启用前上游残留大扫除（P0/P1 落地）
+
+### P0 整块移除的上游显示层
+- `resources/cherry-studio/privacy-zh.html` + `privacy-en.html` — 重写为 SkinBuddy 内部版：数据本地存储承诺、AI 对话通过用户自配服务商、无账号/无遥测/无远程崩溃上报、AGPL-3.0 开源声明、以颜为本（广州）科技有限公司运营主体；保留 iframe 加载机制与 `?theme=dark` 主题切换脚本；**cherry-ai.com 域名与 `privacy@cherry-ai.com` 邮箱全部消除**，仅在开源归属声明处保留一次 "Cherry Studio"（AGPL 合规必须的归因）
+- `ProviderSettings/ProviderSpecific/providerSpecificSettingsRegistry.tsx` — 移除 cherryin-oauth 注册；CherryInOauth.tsx 组件返回 null（上游充值 / OAuth 授权链接不再渲染）；CherryInOauth.test.tsx（6 个失效用例）已删除
+- `ProviderSettings/ProviderSpecific/CherryInSettings.tsx` — 退化为只读 hostname 展示，不再呈现 open.cherryin.net / open.cherryin.ai 线路切换
+- `onboarding/OnboardingPage.tsx` — 欢迎页主按钮不再触发 CherryIn OAuth；改为直接进入 provider setup 步骤；删除 handleCherryInLogin 及相关常量/依赖（oauthWithCherryIn、CHERRYIN_OAUTH_SERVER、loginAttemptRef 等）
+- `components/feedback/FeedbackDialog.tsx` — GitHub Issue / 邮件联系入口改为 toast 提示「请联系系统管理员」；FEEDBACK_GITHUB_URL 置空
+- `components/feedback/DiagnosticBundlePanel.tsx` + `windows/migrationV2/components/MigrationDiagnosticPanel.tsx` — SUPPORT_EMAIL = '请联系系统管理员'；handleContactSupport 不再调 mailto
+- `shared/utils/diagnostics.ts` — DIAGNOSTIC_REPORT_BASE_URL 置空（诊断上传不再请求上游）
+- `main/services/AppMenuService.ts` — 移除 website（cherry-ai.com）、docs（cherry-ai.com/docs）、feedback（CherryHQ/issues）、releases（CherryHQ/releases）四个菜单项；loggerService import 随未使用删除
+- `main/services/AppUpdaterService.ts` / `windows/main/hooks/useAppUpdateHandler.ts` — 自动更新链路保留但上游 feed 置空；关于页「检查更新」按钮不再请求 releases.cherry-ai.com
+- `pages/settings/DataSettings/{NotionSettings,S3Settings,SiyuanSettings}.tsx` — 移除 docs.cherry-ai.com 外链（handleXxxClick 改为空函数；未使用的 openExternalWebsite/openSmartMiniApp/AppLogo import 清理）
+- `pages/settings/McpSettings/BuiltinMcpServerList.tsx` — 移除 requiresConfig Badge 的 docs.cherry-ai.com 链接；ExternalLink 图标 import 清理
+- `pages/settings/SelectionAssistantSettings/SelectionAssistantSettings.tsx` — 移除 GitHub Issue 说明链接；openExternalWebsite import 清理
+- `pages/miniApps/NewMiniAppPanel.tsx` — MINI_APP_DEVELOPER_DOCS_URL 置空（CherryHQ/cherry-studio-miniapps）
+- `pages/settings/DeviceConnectionsSettings/MobileAppDownload.tsx` — 组件返回 null，移动端下载入口整体隐藏
+
+### P0 中性化
+- `services/oauth.ts` — oauthWith302AI authUrl 移除 `name=Cherry%20Studio`；保留 `app=cherry-ai.com` 作内部认证标识
+- `services/ExportService.ts` + `components/ObsidianExportDialog.tsx` — Obsidian frontmatter `source` 字段 `'Cherry Studio'` → `'SkinBuddy Studio'`
+- `renderer/i18n/locales/zh-cn.json` / `en-us.json` — `settings.data.s3.root.placeholder` `"/cherry-studio"` → `"/skinbuddy"`；`settings.provider.oauth.cherryIn.service_attribution` 移除上游 `<link>open.cherryin.ai</link>`（CherryInOauth 组件已不再渲染该 i18n 条目）
+
+### P1 范围外的保留项（用户决策 5 只修 zh-cn/en-us；决策 7 P2 一律不动）
+- 多语言 de/el/es/fr/ja/pt/ro/vi/it/ru/tr/zh-tw 仍有 `docs.cherry-ai.com` 与 `open.cherryin.ai` 值残留 — 未触碰
+- 主进程功能端点（ProviderRegistryUpdaterService CherryHQ raw URL、CherryInOAuthConfig ALLOWED_HOSTS、AppUpdaterService RELEASE_HISTORY_URL 常量、crashTelemetry companyName、本地模型 release catalog）— 保留
+- shared/data/presets/mcpServers.ts reference 字段（预设元数据）— 保留
+- `www.cherry-ai.com` 作 URL 解析基准的 6 处 — 保留
+- 隐私政策 HTML 正文（待用户提供 SkinBuddy 版文案后重写）
+
+### 测试与构建
+- `pnpm typecheck:node` + `pnpm typecheck:web` 全绿（exit 0）
+- ProviderSpecificSettings.test.tsx cherryin 用例移除（CherryInOauth 不再渲染）；12/12 通过
+- CherryInOauth.test.tsx 6 个失效用例已删除
+- 全量 renderer vitest 后续跟踪
+
+---
+
 - scripts/download-binaries.js — 为 curl 增加 --ssl-no-revoke 参数，绕过 Windows Schannel 证书吊销检查失败的问题
 
 ## 任务3：换皮与品牌改造（SkinBuddy Studio / 美业伙伴）
