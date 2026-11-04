@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button, Checkbox, Input } from '@cherrystudio/ui'
-import AppLogo from '@renderer/assets/images/logo.png'
+import BrandAtomIcon from '@renderer/components/icons/BrandAtomIcon'
 import { ipcApi } from '@renderer/ipc'
 
 interface LockScreenProps {
@@ -61,8 +61,8 @@ export function LockScreen({ onUnlocked }: LockScreenProps) {
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center overflow-y-auto px-6 py-10">
       <div className="flex w-full max-w-[360px] flex-col items-center">
-        <div className="flex size-20 items-center justify-center rounded-2xl bg-[#1F2329] shadow-sm">
-          <img src={AppLogo} alt="SkinBuddy Studio" className="size-14 rounded-xl" />
+        <div className="flex size-20 items-center justify-center">
+          <BrandAtomIcon size={56} alt="SkinBuddy Studio" />
         </div>
         <h1 className="m-0 mt-5 font-semibold text-[#1F2329] text-[22px]">SkinBuddy Studio</h1>
 

@@ -1,6 +1,5 @@
 import type { TFunction } from 'i18next'
 
-import brandAvatar from '@renderer/assets/images/logo.png'
 import type { PermissionModeCard } from '@renderer/types/agent'
 import { AGENT_RUNTIME_CAPABILITIES } from '@shared/ai/agentRuntimeCapabilities'
 import { BUILTIN_AGENT_ROLE } from '@shared/ai/builtinAgent'
@@ -10,10 +9,21 @@ import type { AgentConfiguration, AgentType } from '@shared/data/types/agent'
 import type { ModelSnapshot } from '@shared/data/types/message'
 import { isUniqueModelId, parseUniqueModelId } from '@shared/data/types/model'
 
-/** Default emoji set that maps to the SkinBuddy brand logo at render time. */
+/** Default emoji set that maps to the SkinBuddy brand avatar at render time. */
 const BRAND_AVATAR_EMOJI_SET = new Set<string>([DEFAULT_ASSISTANT_EMOJI, '🤖', '💬', '🧰'])
 
+/**
+ * Sentinel returned by `resolveAvatarForRender` for the built-in brand avatar.
+ * Consumers render the theme-aware `BrandAtomIcon` instead of an `<img>` so the
+ * mark has a transparent background.
+ */
+export const BRAND_AVATAR_SENTINEL = 'skinbuddy:brand-atom'
+
 export const DEFAULT_AGENT_AVATAR = '🤖'
+
+export function isBrandAvatar(value: string | null | undefined): boolean {
+  return value === BRAND_AVATAR_SENTINEL
+}
 
 /** Return the raw avatar value (emoji or user-set image URL) without brand resolution. */
 export function getAgentAvatar(avatar?: unknown) {
@@ -24,12 +34,12 @@ export function getAgentAvatarFromConfiguration(configuration?: Pick<AgentConfig
   return getAgentAvatar(configuration?.avatar)
 }
 
-/** Resolve an avatar value for rendering: default builtin emojis → brand image URL;
+/** Resolve an avatar value for rendering: default builtin emojis → brand sentinel;
  *  everything else (user emojis, user-set image URLs) → pass through unchanged. */
 export function resolveAvatarForRender(rawAvatar: string | null | undefined): string {
   const val = typeof rawAvatar === 'string' ? rawAvatar.trim() : ''
-  if (!val) return brandAvatar
-  if (BRAND_AVATAR_EMOJI_SET.has(val)) return brandAvatar
+  if (!val) return BRAND_AVATAR_SENTINEL
+  if (BRAND_AVATAR_EMOJI_SET.has(val)) return BRAND_AVATAR_SENTINEL
   return val
 }
 

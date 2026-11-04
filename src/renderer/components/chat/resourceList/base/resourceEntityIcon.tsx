@@ -5,7 +5,8 @@ import type { ReactNode } from 'react'
 import { Avatar, AvatarImage, EmojiIcon } from '@cherrystudio/ui'
 import ModelAvatar from '@renderer/components/Avatar/ModelAvatar'
 import type { ActionDescriptor, ResolvedAction } from '@renderer/components/chat/actions/actionTypes'
-import { resolveAvatarForRender } from '@renderer/utils/agent'
+import BrandAtomIcon from '@renderer/components/icons/BrandAtomIcon'
+import { isBrandAvatar, resolveAvatarForRender } from '@renderer/utils/agent'
 import { isEmoji } from '@renderer/utils/naming'
 import type { AgentConfiguration } from '@shared/data/api/schemas/agents'
 import type { AssistantIconType } from '@shared/data/preference/preferenceTypes'
@@ -40,6 +41,9 @@ function renderFallbackAssistantIcon(emoji: string | null | undefined, size: num
   const resolved = resolveAvatarForRender(emoji)
   if (isEmoji(resolved)) {
     return <EmojiIcon emoji={resolved} size={size} />
+  }
+  if (isBrandAvatar(resolved)) {
+    return <BrandAtomIcon size={size} />
   }
   if (resolved) {
     return (
@@ -95,6 +99,9 @@ export function renderAgentEntityIcon(
   const resolved = resolveAvatarForRender(agentEmoji)
   if (isEmoji(resolved)) {
     return <EmojiIcon emoji={resolved} size={size} />
+  }
+  if (isBrandAvatar(resolved)) {
+    return <BrandAtomIcon size={size} />
   }
   return (
     <Avatar style={{ width: size, height: size }}>
