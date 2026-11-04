@@ -1,4 +1,4 @@
-import { Check, ExternalLink, Plus } from 'lucide-react'
+import { Check, Plus } from 'lucide-react'
 import type { FC } from 'react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -80,17 +80,11 @@ const BuiltinMcpServerList: FC = () => {
                 <div className="mb-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 overflow-hidden">
                   <span className="truncate text-[14px] leading-5">{server.name}</span>
                   {server?.shouldConfig && (
-                    <a
-                      href="https://docs.cherry-ai.com/advanced-basic/extensions/mcp#nei-zhi-fu-wu-qi-yu-fu-wu-shi-chang"
-                      target="_blank"
-                      rel="noopener noreferrer">
-                      <Badge
-                        variant="outline"
-                        className="h-5 gap-1 rounded-md border-error-border bg-error-subtle px-1.5 text-[11px] text-error-subtle-foreground leading-none">
-                        {t('settings.mcp.requiresConfig')}
-                        <ExternalLink size={10} />
-                      </Badge>
-                    </a>
+                    <Badge
+                      variant="outline"
+                      className="h-5 gap-1 rounded-md border-error-border bg-error-subtle px-1.5 text-[11px] text-error-subtle-foreground leading-none">
+                      {t('settings.mcp.requiresConfig')}
+                    </Badge>
                   )}
                 </div>
                 <Popover>

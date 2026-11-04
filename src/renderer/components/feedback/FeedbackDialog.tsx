@@ -20,10 +20,9 @@ import { DoctorPopup } from '@renderer/components/doctor'
 import { ipcApi } from '@renderer/ipc'
 import { openRoute } from '@renderer/services/mainWindowNavigation'
 import { toast } from '@renderer/services/toast'
-import { openExternalWebsite } from '@renderer/services/website'
 
-export const FEEDBACK_GITHUB_URL = 'https://github.com/CherryHQ/cherry-studio/issues/new/choose'
-const FEEDBACK_EMAIL = 'support@cherry-ai.com'
+export const FEEDBACK_GITHUB_URL = ''
+const FEEDBACK_EMAIL = '请联系系统管理员'
 
 const logger = loggerService.withContext('FeedbackDialog')
 
@@ -87,19 +86,11 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
   }
 
   const openGitHubIssue = async () => {
-    try {
-      await openExternalWebsite(FEEDBACK_GITHUB_URL)
-    } catch (error) {
-      logger.error('Failed to open GitHub issue chooser', error as Error)
-      toast.error(t('settings.about.feedback.github.error'))
-    }
+    toast.info(t('settings.about.contact.title'))
   }
 
   const openEmailFeedback = async () => {
-    const { version } = await ipcApi.request('app.get_info')
-    const platform = window.electron.process.platform
-    const url = `mailto:${FEEDBACK_EMAIL}?subject=Cherry Studio Feedback&body=%0A%0AVersion: ${version} | Platform: ${platform}`
-    await openExternalWebsite(url)
+    toast.info(FEEDBACK_EMAIL)
   }
 
   return (

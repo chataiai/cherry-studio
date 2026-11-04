@@ -11,9 +11,8 @@ import { uuid } from '@renderer/utils/uuid'
 
 const logger = loggerService.withContext('useAppUpdateHandler')
 
-// Canonical manual download offered when the managed feed withholds the
-// install's version. Mirrors the Releases link on the About settings page.
-const GITHUB_RELEASES_URL = 'https://github.com/CherryHQ/cherry-studio/releases'
+// Internal edition: no public GitHub release feed is wired up.
+const GITHUB_RELEASES_URL = ''
 
 /** Map updater failures to i18n keys. Never surface the raw HTTP body. */
 export function getManualUpdateErrorMessageKey(error: { message?: string } | null | undefined): string {

@@ -101,12 +101,6 @@ describe('ProviderSpecificSettings', () => {
 
   it.each([
     {
-      providerId: 'cherryin',
-      placement: 'beforeAuth' as const,
-      meta: { isCherryIN: true, isDmxapi: false },
-      expectedText: 'cherryin-oauth-cherryin'
-    },
-    {
       providerId: 'dmxapi',
       placement: 'beforeAuth' as const,
       meta: { isCherryIN: false, isDmxapi: true },

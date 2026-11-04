@@ -13,7 +13,6 @@ import {
 } from '@renderer/components/SettingsPrimitives'
 import { useTheme } from '@renderer/hooks/useTheme'
 import { toast } from '@renderer/services/toast'
-import { openExternalWebsite } from '@renderer/services/website'
 
 const logger = loggerService.withContext('SiyuanSettings')
 
@@ -43,7 +42,7 @@ const SiyuanSettings: FC = () => {
   }
 
   const handleSiyuanHelpClick = () => {
-    void openExternalWebsite('https://docs.cherry-ai.com/advanced-basic/siyuan')
+    // Internal edition: upstream documentation link removed.
   }
 
   const handleCheckConnection = async () => {

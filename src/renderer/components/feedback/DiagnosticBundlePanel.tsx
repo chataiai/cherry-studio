@@ -13,13 +13,9 @@ import { IpcError } from '@shared/ipc/errors/IpcError'
 import type { OutputFor } from '@shared/ipc/types'
 import { createFilePathHandle } from '@shared/utils/file'
 
-import {
-  diagnosticRangeLabelKey,
-  DiagnosticSourceSelector,
-  useDiagnosticSourceSelection
-} from './DiagnosticSourceSelector'
+import { DiagnosticSourceSelector, useDiagnosticSourceSelection } from './DiagnosticSourceSelector'
 
-const SUPPORT_EMAIL = 'support@cherry-ai.com'
+const SUPPORT_EMAIL = '请联系系统管理员'
 const logger = loggerService.withContext('DiagnosticBundlePanel')
 type SavedResult = Extract<OutputFor<'diagnostics.bundle.export'>, { status: 'saved' }>
 type ExportState =
@@ -41,12 +37,12 @@ function isDestinationConflictError(error: unknown): boolean {
   )
 }
 
-const DiagnosticBundlePanel: FC<DiagnosticBundlePanelProps> = ({ appVersion, onBusyChange, onClose }) => {
+const DiagnosticBundlePanel: FC<DiagnosticBundlePanelProps> = ({ onBusyChange, onClose }) => {
   const { t } = useTranslation()
   const [consent, setConsent] = useState(false)
   const sourceSelection = useDiagnosticSourceSelection(() => setConsent(false))
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false)
-  const [copyEmailFallback, setCopyEmailFallback] = useState(false)
+  const [copyEmailFallback] = useState(false)
   const [exportState, setExportState] = useState<ExportState>({ status: 'idle' })
   const revealButtonRef = useRef<HTMLButtonElement>(null)
   const exportButtonRef = useRef<HTMLButtonElement>(null)
@@ -162,26 +158,9 @@ const DiagnosticBundlePanel: FC<DiagnosticBundlePanelProps> = ({ appVersion, onB
     }
   }
 
-  const handleContactSupport = async () => {
+  const handleContactSupport = () => {
     if (!savedResult) return
-    const params = new URLSearchParams({
-      subject: t('settings.about.diagnostics.mail.subject', { bundleId: savedResult.bundleId }),
-      body: t('settings.about.diagnostics.mail.body', {
-        bundleId: savedResult.bundleId,
-        fileName: savedResult.fileName,
-        platform: window.electron.process.platform,
-        range: t(diagnosticRangeLabelKey(range)),
-        version: appVersion || t('settings.about.diagnostics.unknown')
-      })
-    })
-    try {
-      const query = params.toString().replaceAll('+', '%20')
-      await ipcApi.request('system.shell.open_website', `mailto:${SUPPORT_EMAIL}?${query}`)
-    } catch (error) {
-      logger.error('Failed to open support email client', error as Error)
-      setCopyEmailFallback(true)
-      toast.error(t('settings.about.diagnostics.errors.email_client_failed'))
-    }
+    toast.info(SUPPORT_EMAIL)
   }
 
   return (
