@@ -18,8 +18,10 @@ import {
   CHERRYAI_DEFAULT_MODEL_ID,
   CHERRYAI_DEFAULT_MODEL_NAME,
   CHERRYAI_DEFAULT_UNIQUE_MODEL_ID,
-  CHERRYAI_PROVIDER_ID
+  CHERRYAI_PROVIDER_ID,
+  CHERRYAI_PROVIDER_NAME
 } from '@shared/data/presets/cherryai'
+import { DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID } from '@shared/data/presets/deepseek'
 import { ENDPOINT_TYPE } from '@shared/data/types/model'
 
 describe('CherryAiDefaultModelSeeder', () => {
@@ -40,7 +42,7 @@ describe('CherryAiDefaultModelSeeder', () => {
 
   async function expectSeededDefaultModelPreferences() {
     for (const key of DEFAULT_MODEL_PREFERENCE_KEYS) {
-      expect(await readPreferenceValue(key)).toBe(CHERRYAI_DEFAULT_UNIQUE_MODEL_ID)
+      expect(await readPreferenceValue(key)).toBe(DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID)
     }
   }
 
@@ -66,7 +68,7 @@ describe('CherryAiDefaultModelSeeder', () => {
     expect(provider).toMatchObject({
       providerId: CHERRYAI_PROVIDER_ID,
       presetProviderId: CHERRYAI_PROVIDER_ID,
-      name: 'CherryAI',
+      name: CHERRYAI_PROVIDER_NAME,
       defaultChatEndpoint: ENDPOINT_TYPE.OPENAI_CHAT_COMPLETIONS,
       isEnabled: true
     })
@@ -74,7 +76,7 @@ describe('CherryAiDefaultModelSeeder', () => {
     expect(cloudProvider).toMatchObject({
       providerId: CHERRY_CLOUD_PROVIDER_ID,
       presetProviderId: CHERRYAI_PROVIDER_ID,
-      name: 'CherryAI',
+      name: CHERRYAI_PROVIDER_NAME,
       defaultChatEndpoint: ENDPOINT_TYPE.ANTHROPIC_MESSAGES,
       isEnabled: true
     })
@@ -96,7 +98,7 @@ describe('CherryAiDefaultModelSeeder', () => {
     })
     expect(mockMainLoggerService.warn).toHaveBeenCalledWith('Self-healed missing default model preference', {
       key: 'chat.default_model_id',
-      value: CHERRYAI_DEFAULT_UNIQUE_MODEL_ID
+      value: DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID
     })
     expect(await readPreferenceValue('topic.naming.model_id')).toBeUndefined()
   })
@@ -159,7 +161,7 @@ describe('CherryAiDefaultModelSeeder', () => {
     }
   })
 
-  it('preserves an existing CherryAI provider row', async () => {
+  it('refreshes the brand name on an existing CherryAI provider row', async () => {
     await dbh.db.insert(userProviderTable).values({
       providerId: CHERRYAI_PROVIDER_ID,
       presetProviderId: CHERRYAI_PROVIDER_ID,
@@ -180,7 +182,7 @@ describe('CherryAiDefaultModelSeeder', () => {
       .where(eq(userModelTable.id, CHERRYAI_DEFAULT_UNIQUE_MODEL_ID))
       .limit(1)
 
-    expect(provider?.name).toBe('Renamed CherryAI')
+    expect(provider?.name).toBe(CHERRYAI_PROVIDER_NAME)
     expect(model?.id).toBe(CHERRYAI_DEFAULT_UNIQUE_MODEL_ID)
   })
 })

@@ -10,9 +10,11 @@ import { topicTable } from '@data/db/schemas/topic'
 import { userModelTable } from '@data/db/schemas/userModel'
 import { userProviderTable } from '@data/db/schemas/userProvider'
 import { CherryAiDefaultModelSeeder } from '@data/db/seeding/seeders/cherryaiDefaultModelSeeder'
+import { DeepseekProviderSeeder } from '@data/db/seeding/seeders/deepseekProviderSeeder'
 import { DefaultAssistantSeeder } from '@data/db/seeding/seeders/defaultAssistantSeeder'
 import { generateOrderKeyBetween } from '@data/services/utils/orderKey'
 import { CHERRYAI_DEFAULT_UNIQUE_MODEL_ID, CHERRYAI_PROVIDER_ID } from '@shared/data/presets/cherryai'
+import { DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID } from '@shared/data/presets/deepseek'
 import { DEFAULT_ASSISTANT_EMOJI, DEFAULT_ASSISTANT_PROMPT } from '@shared/data/presets/defaultAssistant'
 import { DEFAULT_ASSISTANT_SETTINGS } from '@shared/data/types/assistant'
 
@@ -20,9 +22,10 @@ describe('DefaultAssistantSeeder', () => {
   const dbh = setupTestDatabase()
   const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 
-  async function runCherryAiModelDependencySeed() {
-    // Provides the CherryAI model row the default assistant's modelId FK requires
+  async function runModelDependencySeeds() {
+    // Provides the DeepSeek model row the default assistant's modelId FK requires
     new CherryAiDefaultModelSeeder().run(dbh.db)
+    new DeepseekProviderSeeder().run(dbh.db)
   }
 
   beforeEach(() => {
@@ -30,8 +33,8 @@ describe('DefaultAssistantSeeder', () => {
     vi.mocked(app.getPreferredSystemLanguages).mockReturnValue(['en-US'])
   })
 
-  it('seeds the default assistant when only the CherryAI default model dependency seed has run', async () => {
-    await runCherryAiModelDependencySeed()
+  it('seeds the default assistant when only the default model dependency seeds have run', async () => {
+    await runModelDependencySeeds()
 
     new DefaultAssistantSeeder().run(dbh.db)
 
@@ -57,7 +60,7 @@ describe('DefaultAssistantSeeder', () => {
       name: 'SkinBuddy Assistant',
       emoji: DEFAULT_ASSISTANT_EMOJI,
       prompt: DEFAULT_ASSISTANT_PROMPT,
-      modelId: CHERRYAI_DEFAULT_UNIQUE_MODEL_ID,
+      modelId: DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID,
       settings: DEFAULT_ASSISTANT_SETTINGS
     })
     expect(provider).toMatchObject({
@@ -65,7 +68,7 @@ describe('DefaultAssistantSeeder', () => {
       isEnabled: true
     })
     expect(model?.id).toBe(CHERRYAI_DEFAULT_UNIQUE_MODEL_ID)
-    expect(preference?.value).toBe(CHERRYAI_DEFAULT_UNIQUE_MODEL_ID)
+    expect(preference?.value).toBe(DEEPSEEK_DEFAULT_UNIQUE_MODEL_ID)
 
     const [topic] = await dbh.db.select().from(topicTable).limit(1)
     expect(topic?.id).toMatch(UUID_V4_PATTERN)
@@ -86,7 +89,7 @@ describe('DefaultAssistantSeeder', () => {
 
   it('seeds the default assistant with the Chinese name for Chinese app locales', async () => {
     vi.mocked(app.getPreferredSystemLanguages).mockReturnValue(['zh-CN'])
-    await runCherryAiModelDependencySeed()
+    await runModelDependencySeeds()
 
     new DefaultAssistantSeeder().run(dbh.db)
 
@@ -99,7 +102,7 @@ describe('DefaultAssistantSeeder', () => {
       throw new Error('app.getLocale cannot be called before ready')
     })
     vi.mocked(app.getPreferredSystemLanguages).mockReturnValue(['zh-CN'])
-    await runCherryAiModelDependencySeed()
+    await runModelDependencySeeds()
 
     expect(() => new DefaultAssistantSeeder().run(dbh.db)).not.toThrow()
 
@@ -112,7 +115,7 @@ describe('DefaultAssistantSeeder', () => {
     vi.mocked(app.getPreferredSystemLanguages).mockImplementation(() => {
       throw new Error('preferred languages unavailable')
     })
-    await runCherryAiModelDependencySeed()
+    await runModelDependencySeeds()
 
     expect(() => new DefaultAssistantSeeder().run(dbh.db)).not.toThrow()
 
@@ -123,7 +126,7 @@ describe('DefaultAssistantSeeder', () => {
   it('falls back to the English default assistant name when preferred system languages are empty', async () => {
     vi.mocked(app.getLocale).mockReturnValue('zh-CN')
     vi.mocked(app.getPreferredSystemLanguages).mockReturnValue([])
-    await runCherryAiModelDependencySeed()
+    await runModelDependencySeeds()
 
     new DefaultAssistantSeeder().run(dbh.db)
 
