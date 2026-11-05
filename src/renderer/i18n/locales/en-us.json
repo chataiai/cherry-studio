@@ -6272,6 +6272,7 @@
   "webview.navigation.load_failed": "Failed to load the page",
   "webview.navigation.open_external": "Open in external browser",
   "webview.navigation.reload": "Reload",
+  "workbench.title": "Workbench",
   "lock.password_placeholder": "Enter the startup password",
   "lock.enter": "Enter",
   "lock.error": "Incorrect password. Try again.",

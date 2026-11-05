@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竞品配方逆向拆解器</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4IiBmaWxsPSJub25lIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMiIgZmlsbD0iIzBGNkU1NiIvPjxnIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE1LjQgMTkuNFYyNkwxMC42IDM0LjRROS41IDM2LjMgMTEuNCAzNi4zSDI0LjZRMjYuNSAzNi4zIDI1LjQgMzQuNEwyMC42IDI2VjE5LjQiLz48cGF0aCBkPSJNMTMuMiAxOS40aDcuNiIvPjxwYXRoIGQ9Ik0xMi40IDMyLjZoMTEuMiIvPjwvZz48Y2lyY2xlIGN4PSIxNi40IiBjeT0iMzAiIHI9IjEuMTUiIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9IjAuNzUiLz48Y2lyY2xlIGN4PSIyMC42IiBjeT0iMzMiIHI9IjAuOTUiIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9IjAuNiIvPjxnIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PGNpcmNsZSBjeD0iMzEuNiIgY3k9IjE3LjYiIHI9IjcuMiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0zNi43IDIyLjdsNC4xIDQuMSIvPjwvZz48L3N2Zz4=">
+<style>
+/* =========================================================================
+   竞品配方逆向拆解器 · UI Design System
+   Apple / Notion 风格：去线化 · 卡片化 · 大圆角 · 柔和阴影 · 充足留白
+   ========================================================================= */
+:root{
+  /* Brand */
+  --brand:#17A45B;
+  --brand-600:#10914E;
+  --brand-050:#EAF7F0;
+  /* Ink */
+  --ink-900:#1D1D1F;
+  --ink-700:#3A3A3C;
+  --ink-500:#6E6E73;
+  --ink-400:#8E8E93;
+  --ink-300:#AEAEB2;
+  /* Surface */
+  --bg:#F7F7F9;
+  --card:#FFFFFF;
+  --soft:#FAFAFB;
+  --soft-2:#F4F4F6;
+  --hairline:#F0F0F0;
+  --hairline-2:#EDEDF0;
+  /* Semantic */
+  --amber:#9A6207;
+  --amber-bg:#FDF6EA;
+  /* Radius */
+  --r-lg:16px;
+  --r-md:12px;
+  --r-sm:10px;
+  --r-xs:8px;
+  /* Shadow —— 统一悬浮动效基准 */
+  --sh:0 4px 20px rgba(0,0,0,0.04);
+  --sh-hover:0 12px 30px rgba(0,0,0,0.08);
+  --sh-btn:0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --sh-btn-hi:0 6px 16px rgba(0,0,0,0.12), 0 2px 4px rgba(0,0,0,0.06);
+  /* Type */
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --font-num:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Roboto Mono",monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font-sans);
+  font-size:14px;
+  line-height:1.78;
+  color:var(--ink-700);
+  background:var(--bg);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.1px;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
+textarea,input,select{font-family:inherit;font-size:inherit;color:inherit}
+
+/* 数字统一等宽 */
+.kpi .v,.kpi .v small,.cost-big,.cost-big small,.cost-sub .i .v,.ing-e,.rng,.dv .v,.card-h .rt .p,.card-h .rt .c{
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1;
+}
+
+/* ============================ 布局 ============================ */
+/* 外层容器：铺满宽屏，1800px 封顶 */
+.app{
+  display:flex;flex-direction:column;height:100vh;overflow:hidden;
+  max-width:1800px;width:95%;margin:0 auto;padding-top:18px;
+}
+
+header{
+  flex:0 0 auto;display:flex;align-items:center;
+  padding:14px 22px;background:var(--card);
+  border:none;border-radius:var(--r-lg);
+  box-shadow:var(--sh);
+  transition:box-shadow .25s ease;
+}
+header:hover{box-shadow:var(--sh-hover)}
+.header-wrap{width:100%}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.hint-pill{
+  font-size:11px;color:var(--brand-600);background:var(--brand-050);
+  padding:5px 12px;border-radius:999px;white-space:nowrap;font-weight:550;border:none;
+}
+
+main{
+  flex:1 1 auto;min-height:0;
+  display:grid;grid-template-columns:420px 1fr;gap:20px;
+  padding:18px 0 20px;background:transparent;
+}
+
+/* ============================ 左栏卡片 ============================ */
+.left{
+  background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh);border:none;
+  display:flex;flex-direction:column;min-height:0;
+  padding:24px;gap:16px;overflow:hidden;
+  transition:box-shadow .25s ease,transform .25s ease;
+}
+.left:hover{transform:translateY(-2px);box-shadow:var(--sh-hover)}
+.left:focus-within{transform:none;box-shadow:var(--sh-hover)}
+
+.lab{display:flex;align-items:center;gap:9px}
+.lab .ic{flex:0 0 18px;color:var(--brand)}
+.lab b{font-size:13.5px;font-weight:650;color:var(--ink-900)}
+.lab span{font-size:11.5px;color:var(--ink-300)}
+
+textarea{
+  flex:1 1 auto;min-height:200px;resize:none;
+  border:none;border-radius:var(--r-md);padding:18px 20px;
+  font-size:13px;line-height:2.0;letter-spacing:.2px;
+  outline:none;background:var(--bg);color:var(--ink-700);
+  box-shadow:none;
+  transition:background .2s ease,box-shadow .2s ease;
+}
+textarea::placeholder{color:#BFC0C5}
+textarea:focus{background:var(--card);box-shadow:0 0 0 3px rgba(23,164,91,0.12)}
+
+/* ============================ 控件 ============================ */
+.btn{
+  border-radius:var(--r-sm);padding:10px 16px;font-size:13px;font-weight:600;
+  border:none;background:var(--card);color:var(--ink-500);
+  box-shadow:var(--sh-btn);white-space:nowrap;
+  transition:all .25s ease;
+}
+.btn:hover{
+  color:var(--ink-900);box-shadow:var(--sh-btn-hi);transform:translateY(-2px);
+}
+.btn:active{transform:translateY(0);box-shadow:var(--sh-btn)}
+.btn-primary{
+  background:var(--brand);color:#fff;
+  box-shadow:0 2px 8px rgba(23,164,91,0.26);
+}
+.btn-primary:hover{
+  background:var(--brand-600);color:#fff;
+  box-shadow:0 8px 22px rgba(23,164,91,0.34);transform:translateY(-2px);
+}
+.btn-ghost{
+  box-shadow:none;color:var(--ink-400);padding:9px 12px;font-weight:550;
+}
+.btn-ghost:hover{background:var(--soft-2);color:var(--ink-700);box-shadow:0 2px 8px rgba(0,0,0,0.06);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
+.btn:disabled:hover{transform:none;box-shadow:none}
+
+.row{display:flex;gap:10px;align-items:center}
+.row .btn-primary{flex:1 1 auto}
+.row .btn-ghost{flex:0 0 auto}
+
+.opts{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding-top:14px;font-size:12px;color:var(--ink-500);
+  box-shadow:inset 0 1px 0 var(--hairline);
+}
+.opts select{
+  border:none;border-radius:var(--r-xs);padding:7px 12px;background:var(--bg);
+  color:var(--ink-700);font-size:12.5px;font-weight:550;outline:none;
+  box-shadow:none;transition:all .2s ease;cursor:pointer;
+}
+.opts select:hover{background:var(--soft-2)}
+.opts select:focus{background:var(--card);box-shadow:0 0 0 3px rgba(23,164,91,0.12)}
+
+.note{
+  font-size:11.5px;color:var(--ink-300);line-height:2.0;letter-spacing:.1px;
+  background:var(--soft);border-radius:12px;border:none;padding:13px 16px;
+  transition:background .25s ease,box-shadow .25s ease;
+}
+.note:hover{background:#FFFFFF;box-shadow:var(--sh-hover)}
+.note b{color:var(--brand-600);font-weight:600}
+
+/* ============================ 右栏卡片 ============================ */
+.right{
+  overflow:auto;padding:26px 30px 44px;min-height:0;
+  background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh);border:none;
+  transition:box-shadow .25s ease,transform .25s ease;
+}
+.right:hover{transform:translateY(-2px);box-shadow:var(--sh-hover)}
+.right::-webkit-scrollbar{width:10px;height:10px}
+.right::-webkit-scrollbar-thumb{background:#E2E2E6;border-radius:99px;border:3px solid var(--card)}
+.right::-webkit-scrollbar-thumb:hover{background:#D2D2D8}
+.right::-webkit-scrollbar-track{background:transparent}
+
+.wrap{width:100%;min-width:0}
+
+.empty{
+  min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--ink-300);gap:14px;text-align:center;padding:60px 28px;
+}
+.empty .ic{
+  width:60px;height:60px;border-radius:18px;background:var(--brand-050);
+  display:flex;align-items:center;justify-content:center;color:var(--brand);font-size:26px;
+}
+.empty h3{font-size:15px;color:var(--ink-700);font-weight:650;line-height:1.6}
+.empty p{font-size:12.5px;max-width:400px;line-height:2.0;color:var(--ink-400)}
+
+/* ============================ KPI 卡片组 ============================ */
+.strip{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));
+  gap:14px;background:none;border:none;border-radius:0;overflow:visible;
+  margin-bottom:22px;
+}
+.kpi{
+  background:#F9F9FB;padding:16px 18px;border-radius:12px;border:none;
+  box-shadow:0 1px 2px rgba(0,0,0,0.02);
+  transition:all .25s ease;
+}
+.kpi:hover{background:#FFFFFF;transform:translateY(-3px);box-shadow:var(--sh-hover)}
+.kpi .k{font-size:11px;color:var(--ink-300);letter-spacing:.4px;line-height:1.6}
+.kpi .v{font-size:21px;font-weight:700;color:var(--ink-900);margin-top:3px;line-height:1.3}
+.kpi .v small{font-size:11.5px;font-weight:600;color:var(--ink-300);margin-left:3px}
+
+/* ============================ 区块标题 ============================ */
+.sec-t{
+  display:flex;align-items:center;gap:12px;margin:28px 0 14px;
+  font-size:13.5px;font-weight:650;color:var(--ink-900);letter-spacing:.2px;
+}
+.sec-t:first-child{margin-top:4px}
+.sec-t .sub{font-size:11.5px;font-weight:450;color:var(--ink-300)}
+/* 区块标题内联图标（18×18，与文字垂直居中） */
+.sec-t .t-ic{flex:0 0 18px;color:var(--brand);display:block}
+.sec-t > svg.t-ic{align-self:center}
+/* 表格化列表的头部分隔：只用极浅横线，不用竖线 */
+
+/* ============================ 架构总览条 ============================ */
+.stack{
+  display:flex;height:38px;border-radius:var(--r-sm);
+  background:var(--soft-2);margin-bottom:8px;
+}
+.stack i{
+  display:block;height:100%;position:relative;
+  cursor:pointer;
+  transition:all .2s ease;
+}
+/* 去掉外层裁剪后，由首尾色块自己补圆角 */
+.stack i:first-child{border-radius:var(--r-sm) 0 0 var(--r-sm)}
+.stack i:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0}
+.stack i:only-child{border-radius:var(--r-sm)}
+.stack i + i{box-shadow:-2px 0 0 var(--card)}
+/* 悬停：轻微放大上浮 + 提亮 + 投影浮起 */
+.stack i:hover{
+  transform:scaleY(1.1) translateY(-1px);
+  filter:brightness(1.1);
+  box-shadow:0 2px 8px rgba(0,0,0,0.15);
+  z-index:2;
+}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;font-size:12px;color:var(--ink-500)}
+.legend b{
+  display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;vertical-align:middle
+}
+.legend span{margin-right:2px;line-height:2.2}
+
+/* ============================ 体系卡片 ============================ */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.card{
+  background:var(--card);border-radius:var(--r-lg);overflow:hidden;border:none;
+  box-shadow:var(--sh);
+  transition:all .25s ease;
+}
+.card:hover{transform:translateY(-3px);box-shadow:var(--sh-hover)}
+
+.card-h{
+  display:flex;align-items:center;gap:10px;padding:14px 24px;
+  background:var(--soft);box-shadow:inset 0 -1px 0 var(--hairline);
+}
+.card-h .dot{width:9px;height:9px;border-radius:3px;flex:0 0 9px}
+.card-h .nm{font-size:13px;font-weight:650;color:var(--ink-900);line-height:1.5}
+.card-h .en{
+  font-size:10px;color:var(--ink-300);letter-spacing:.7px;text-transform:uppercase;line-height:1.4
+}
+.card-h .rt{margin-left:auto;text-align:right;line-height:1.35}
+.card-h .rt .p{font-size:15px;font-weight:700;color:var(--ink-900)}
+.card-h .rt .c{font-size:10.5px;color:var(--ink-300)}
+
+.card-b{padding:14px 24px 20px}
+.card-desc{font-size:11.5px;color:var(--ink-300);padding:12px 24px 0;line-height:1.8}
+
+/* 成分行 —— 表格净化：无竖线，仅极浅横向分割线 */
+.ing{
+  padding:11px 10px;margin:0 -10px;
+  box-shadow:inset 0 -1px 0 var(--hairline);
+  border-radius:0;
+  transition:background-color .15s ease;
+}
+.ing:last-child{box-shadow:none}
+.ing:hover{background-color:#F0F0F5 !important;border-radius:6px}
+/* 成分行首行：名称 + 标签自动换行，百分比固定顶在右上（严格右对齐） */
+.ing-t{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding-right:78px}
+.ing-n{
+  font-size:13px;font-weight:600;color:var(--ink-700);flex:1 0 auto;
+  overflow-wrap:break-word;word-break:normal;line-height:1.65;
+  min-width:0;padding-right:2px;
+}
+/* 百分比：等宽数字 + 加粗 + 严格右对齐 */
+.ing-e{
+  position:absolute;right:0;top:1px;
+  font-family:var(--font-num);
+  font-size:13px;font-weight:700;color:var(--brand-600);
+  min-width:70px;text-align:right;line-height:1.7;
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1;letter-spacing:-.2px;
+}
+.ing-t .tag{font-size:9.5px;padding:2px 7px}
+.ing-m{display:flex;align-items:center;gap:12px;margin-top:7px}
+.bar{
+  flex:1 1 auto;height:6px;border-radius:99px;background:var(--soft-2);
+  overflow:hidden;position:relative;
+}
+.bar i{position:absolute;top:0;left:0;height:100%;border-radius:99px;transition:width .5s ease}
+.bar i.gh{background:#EDEFF1}
+.rng{font-size:11px;color:var(--ink-300);flex:0 0 auto;letter-spacing:.2px}
+
+.tag{
+  font-size:10px;padding:2px 8px;border-radius:99px;border:none;
+  color:var(--ink-500);background:var(--soft-2);flex:0 0 auto;line-height:1.7;font-weight:550;
+}
+.tag.le1{color:var(--amber);background:var(--amber-bg)}
+.tag.unk{color:var(--ink-400);background:var(--soft-2)}
+
+/* ============================ 成本卡 ============================ */
+.cost{
+  background:var(--card);border-radius:var(--r-lg);padding:24px;border:none;
+  box-shadow:var(--sh);transition:all .25s ease;
+}
+.cost:hover{transform:translateY(-3px);box-shadow:var(--sh-hover)}
+.cost-top{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-end}
+.cost-big{font-size:34px;font-weight:750;color:var(--brand-600);line-height:1.15;letter-spacing:-.5px}
+.cost-big small{font-size:13px;font-weight:600;margin-left:4px;color:var(--brand)}
+.cost-u{font-size:11.5px;color:var(--ink-300);margin-top:4px}
+.cost-sub{display:flex;gap:26px;margin-left:auto;flex-wrap:wrap}
+.cost-sub .i .k{font-size:11px;color:var(--ink-300);line-height:1.6}
+.cost-sub .i .v{font-size:16px;font-weight:650;color:var(--ink-900);line-height:1.5}
+
+.drivers{margin-top:18px;padding-top:16px;box-shadow:inset 0 1px 0 var(--hairline)}
+.drivers h4{
+  font-size:11.5px;color:var(--ink-300);font-weight:650;margin-bottom:12px;letter-spacing:.5px
+}
+.dv{
+  display:flex;align-items:center;gap:14px;margin-bottom:9px;font-size:12.5px;
+  padding:4px 0;border-radius:var(--r-xs);transition:background .2s ease;
+}
+.dv:hover{background:var(--soft)}
+.dv .n{
+  flex:0 0 140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-500)
+}
+.dv .b{flex:1 1 auto;height:6px;border-radius:99px;background:var(--soft-2);overflow:hidden}
+.dv .b i{display:block;height:100%;border-radius:99px;background:var(--brand);transition:width .5s ease}
+.dv .v{
+  flex:0 0 110px;text-align:right;color:var(--ink-700);font-weight:650;
+  font-family:var(--font-num);font-variant-numeric:tabular-nums;
+}
+
+/* ============================ 提示与说明 ============================ */
+.warn{
+  background:var(--amber-bg);color:var(--amber);border-radius:var(--r-md);border:none;
+  padding:12px 18px;font-size:12px;margin-bottom:20px;line-height:1.9;
+  box-shadow:var(--sh);
+}
+.disc{
+  margin-top:26px;font-size:11.5px;color:var(--ink-300);line-height:2.1;letter-spacing:.1px;
+  padding:16px 20px;border:none;border-radius:12px;background:var(--soft);
+  transition:all .25s ease;
+}
+.disc:hover{background:#FFFFFF;box-shadow:var(--sh-hover);transform:translateY(-2px)}
+.disc b{color:var(--ink-500);font-weight:600}
+
+/* ============================ Toast ============================ */
+.toast{
+  position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(16px);
+  background:rgba(29,29,31,0.92);color:#fff;padding:11px 22px;border-radius:var(--r-sm);
+  font-size:12.5px;letter-spacing:.2px;max-width:min(560px,88vw);text-align:center;line-height:1.75;
+  opacity:0;pointer-events:none;transition:all .25s ease;z-index:99;
+  box-shadow:0 8px 28px rgba(0,0,0,0.18);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============================ 规格输入 ============================ */
+.opts input[type=number]{
+  border:none;border-radius:var(--r-xs);padding:7px 12px;width:92px;
+  background:var(--bg);color:var(--ink-900);font-size:12.5px;font-weight:650;
+  font-variant-numeric:tabular-nums;outline:none;box-shadow:none;
+  transition:all .2s ease;
+}
+.opts input[type=number]:hover{background:var(--soft-2)}
+.opts input[type=number]:focus{background:var(--card);box-shadow:0 0 0 3px rgba(23,164,91,0.12)}
+.opts select{padding:7px 10px;min-width:62px}
+
+/* ============================ 复制到工作台 ============================ */
+.wbench{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  margin-bottom:22px;padding:16px 20px;
+  background:var(--brand-050);border-radius:var(--r-md);border:none;
+  transition:box-shadow .2s ease;
+}
+.wbench:hover{box-shadow:0 4px 20px rgba(23,164,91,0.12)}
+.btn-lg{padding:12px 22px;font-size:13.5px;font-weight:650;border-radius:var(--r-sm);letter-spacing:.2px}
+.wb-hint{font-size:11.5px;color:var(--brand-600);opacity:.82;line-height:1.7}
+
+/* ============================ 视图切换（分段控件） ============================ */
+.seg{
+  display:flex;gap:3px;margin-left:auto;flex:0 0 auto;
+  background:var(--soft-2);border-radius:99px;padding:3px;
+}
+.seg button{
+  padding:5px 14px;font-size:11.5px;font-weight:600;color:var(--ink-400);
+  border-radius:99px;transition:all .2s ease;white-space:nowrap;
+}
+.seg button:hover{color:var(--ink-700)}
+.seg button.on{background:var(--card);color:var(--ink-900);box-shadow:var(--sh-btn)}
+
+/* ============================ 卡片内 0.1% 微量分界 ============================ */
+.ing-sep{
+  display:flex;align-items:center;gap:10px;
+  margin:13px 0 5px;font-size:10.5px;color:var(--ink-300);letter-spacing:.3px;
+}
+.ing-sep span{flex:0 0 auto}
+.ing-sep::after{content:"";flex:1 1 auto;height:0;border-top:1px dashed #E2E2E7}
+.ing-trace .ing-n{color:var(--ink-500);font-weight:550}
+.ing-trace .ing-e{color:var(--ink-500);font-weight:650}
+.ing-trace .rng{color:#B8B8BE}
+
+/* ============================ 响应式 ============================ */
+@media(max-width:1080px){
+  html,body{height:auto}
+  .app{height:auto;overflow:visible;padding-top:14px}
+  .header-wrap{flex-wrap:wrap}
+  .hdr-right{flex:1 1 100%;margin-left:0;justify-content:flex-start}
+  main{
+    grid-template-columns:1fr;overflow:visible;
+    padding:16px 0;gap:16px;
+    border:none;
+  }
+  .left{border:none;padding:20px;overflow:visible;height:auto}
+  .left:hover,.left:focus-within,.right:hover{transform:none}
+  textarea{min-height:240px}
+  .right{overflow:visible;padding:20px;height:auto}
+  .right:hover{transform:none}
+  .empty{min-height:320px}
+  .strip{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="header-wrap" style="display: flex; align-items: center; gap: 16px;">
+      <div class="hdr-right">
+        <span class="hint-pill" id="dbInfo">内置原料库 — 种</span>
+        <button class="btn" id="btnDocx" disabled>导出 Word</button>
+        <button class="btn" id="btnTxt" disabled>导出 TXT</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ LEFT ============ -->
+    <section class="left">
+      <div class="lab">
+        <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2.5V8h5.5"/>
+          <path d="M8.2 13h7.6M8.2 17h4.8"/>
+        </svg>
+        <b>竞品全成分表</b>
+        <span>按浓度降序粘贴</span>
+      </div>
+      <textarea id="raw" spellcheck="false" placeholder="每行一个成分，或直接用 、，, ; 分隔。
+
+示例：
+水、甘油、丁二醇、甜菜碱、角鲨烷
+辛酸/癸酸甘油三酯、烟酰胺
+甘油硬脂酸酯、鲸蜡硬脂醇
+PEG-100 硬脂酸酯、聚二甲基硅氧烷
+卡波姆、三乙醇胺、透明质酸钠
+尿囊素、泛醇、对羟基苯乙酮
+1,2-己二醇、EDTA 二钠、香精"></textarea>
+
+      <div class="row">
+        <button class="btn btn-primary" id="btnRun">拆解分析</button>
+        <button class="btn btn-ghost" id="btnDemo">示例</button>
+        <button class="btn btn-ghost" id="btnClear">清空</button>
+      </div>
+
+      <div class="opts">
+        <span>产品品类</span>
+        <select id="catSel">
+          <option value="toner">爽肤水/水剂</option>
+          <option value="serum">精华液</option>
+          <option value="gel">冰晶凝露</option>
+          <option value="lotion">乳液</option>
+          <option value="cream">膏霜</option>
+          <option value="oil">纯油/无水配方</option>
+          <option value="cleanse">洁面/卸妆膏</option>
+          <option value="wash">洗发/沐浴</option>
+          <option value="sun">防晒/喷雾</option>
+          <option value="makeup">彩妆/底妆</option>
+          <option value="mask">贴片面膜液</option>
+          <option value="powder">冻干粉/粉剂</option>
+          <option value="other" selected>其他（通用）</option>
+        </select>
+        <span id="catTip">按品类修正推演基准</span>
+      </div>
+
+      <div class="opts" id="sizeRow">
+        <span>规格</span>
+        <input type="number" id="sizeVal" value="50" min="0.1" max="100000" step="0.1" placeholder="50">
+        <select id="sizeUnit">
+          <option value="g" selected>g</option>
+          <option value="ml">ml</option>
+        </select>
+        <span>单件内容物</span>
+      </div>
+
+      <div class="opts" id="sizePair" style="display:none">
+        <span>规格</span>
+        <input type="number" id="solvMl" value="3" min="0.1" max="1000" step="0.1" placeholder="3">
+        <span>ml 溶媒液</span>
+        <input type="number" id="powdG" value="0.1" min="0.001" max="1000" step="0.01" placeholder="0.1">
+        <span>g 冻干粉</span>
+      </div>
+
+      <p class="note">
+        拆分逻辑：<b>关键词归类</b> → 定位 <b>1% 分界线</b> → 按序位衰减 + 行业区间双重约束推演浓度 → 匹配参考价算成本。
+        浓度均为<b>推算值</b>，非实测。
+        <br>规格可填任意数值（如眼霜 15、身体乳 250、洗发水 500）；选 <b>ml</b> 时按 <b>1 g/ml</b> 折算重量参与成本计算。
+      </p>
+    </section>
+
+    <!-- ============ RIGHT ============ -->
+    <section class="right" id="right">
+      <div class="wrap" id="out">
+        <div class="empty">
+          <div class="ic">◎</div>
+          <h3>等待成分表输入</h3>
+          <p>在左侧粘贴竞品全成分表（按浓度降序），点击「拆解分析」，即可得到配方架构拆解、各成分浓度区间推演与原料成本估算。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   1. 原料数据库
+   [名称, 归类, 下限%, 上限%, 常用值%, 参考价 元/kg, 强制1%标记(0自动 1是 2否), 别名]
+   ========================================================================= */
+const RAW = [
+  /* ---------- 水相 ---------- */
+  ['水','AQUA',30,95,70,0.01,0,'去离子水|纯净水|纯化水|water|aqua'],
+  ['甘油','AQUA',1,8,4,6,0,'丙三醇|glycerin|glycerol'],
+  ['丁二醇','AQUA',1,10,4,12,0,'1,3-丁二醇|1,3-butanediol|butylene glycol'],
+  ['1,3-丙二醇','AQUA',1,8,3,25,0,'丙二醇类'],
+  ['甲基丙二醇','AQUA',1,8,3,20,0,''],
+  ['甘油聚醚-26','AQUA',0.5,5,2,40,0,'甘油聚醚-26|glycereth-26'],
+  ['甲基葡糖醇聚醚-20','AQUA',0.5,5,2,40,0,''],
+  ['PEG-8','AQUA',0.5,3,1,20,0,'聚乙二醇-8'],
+  ['PEG/PPG-17/6共聚物','AQUA',0.5,3,1,60,0,'peg/ppg-17/6 共聚物'],
+  ['丙二醇','AQUA',1,8,3,8,0,'propylene glycol'],
+  ['双丙甘醇','AQUA',1,6,3,15,0,'二丙二醇|dipropylene glycol'],
+  ['甜菜碱','AQUA',0.5,5,2,40,0,'betaine|三甲基甘氨酸'],
+  ['海藻糖','AQUA',0.2,3,1,45,0,'trehalose'],
+  ['山梨(糖)醇','AQUA',1,6,3,10,0,'山梨醇|sorbitol'],
+  ['木糖醇','AQUA',0.5,4,2,20,0,''],
+  ['糖类同分异构体','AQUA',0.5,3,1.5,100,0,'pentavitin'],
+  ['麦芽寡糖葡糖苷','AQUA',0.5,3,1,90,0,''],
+  ['PCA钠','AQUA',0.2,2,1,50,0,'吡咯烷酮羧酸钠'],
+  ['尿素','AQUA',0.5,5,2,8,0,'urea'],
+  ['乳酸钠','AQUA',0.5,3,1.5,12,0,''],
+  ['透明质酸钠','AQUA',0.02,0.5,0.1,3000,0,'玻尿酸钠|透明质酸|hyaluronic acid|ha|sodium hyaluronate'],
+  ['水解透明质酸钠','AQUA',0.01,0.2,0.05,5000,0,''],
+  ['乙酰化透明质酸钠','AQUA',0.01,0.2,0.05,8000,0,''],
+  ['透明质酸钠交联聚合物','AQUA',0.01,0.2,0.05,6000,0,''],
+  ['聚谷氨酸钠','AQUA',0.01,0.3,0.05,2000,0,'γ-聚谷氨酸'],
+  ['玫瑰花水','AQUA',0.5,20,5,40,0,'玫瑰纯露|玫瑰花提取物|突厥蔷薇花水'],
+  ['薰衣草花水','AQUA',0.5,10,3,40,0,''],
+  ['北美金缕梅水','AQUA',0.5,10,3,60,0,'金缕梅提取物|金缕梅水'],
+  ['库拉索芦荟叶汁','AQUA',0.5,5,2,50,0,'芦荟汁|芦荟提取物'],
+  ['甘露糖醇','EXCP',1,70,25,30,0,'甘露醇|mannitol'],
+  ['麦芽糊精','EXCP',1,50,20,10,0,'麦芽糖糊精|maltodextrin'],
+  ['蔗糖','EXCP',1,40,15,8,0,'sucrose'],
+  ['乳糖','EXCP',1,50,20,12,0,'lactose'],
+
+  /* ---------- 油相 ---------- */
+  ['角鲨烷','OIL',0.5,10,3,120,0,'squalane|鲨烷'],
+  ['辛酸/癸酸甘油三酯','OIL',1,20,5,25,0,'gtcc|caprylic/capric triglyceride'],
+  ['矿油','OIL',1,20,5,8,0,'液体石蜡|白油|mineral oil|液体石腊'],
+  ['聚二甲基硅氧烷','OIL',0.5,10,2,30,0,'dimethicone|二甲基硅油|硅油'],
+  ['环五聚二甲基硅氧烷','OIL',1,20,5,35,0,'环五硅氧烷'],
+  ['环己硅氧烷','OIL',1,15,4,40,0,''],
+  ['苯基聚三甲基硅氧烷','OIL',0.5,8,2,80,0,''],
+  ['辛基聚甲基硅氧烷','OIL',0.5,8,2,40,0,''],
+  ['聚二甲基硅氧烷醇','OIL',0.5,5,1.5,35,0,''],
+  ['氨端聚二甲基硅氧烷','OIL',0.5,5,1.5,60,0,''],
+  ['肉豆蔻酸异丙酯','OIL',1,10,3,15,0,'ipm'],
+  ['棕榈酸乙基己酯','OIL',1,10,3,18,0,'棕榈酸辛酯'],
+  ['异壬酸异壬酯','OIL',1,10,3,40,0,''],
+  ['辛基十二醇','OIL',0.5,5,2,60,0,''],
+  ['辛基十二醇肉豆蔻酸酯','OIL',1,10,3,50,0,''],
+  ['丁二醇二辛酸/二癸酸酯','OIL',1,15,4,30,0,''],
+  ['二辛基醚','OIL',1,10,3,30,0,''],
+  ['十三烷醇偏苯三酸酯','OIL',1,10,3,50,0,''],
+  ['氢化聚异丁烯','OIL',1,15,4,25,0,''],
+  ['矿脂','OIL',1,20,5,12,0,'凡士林|petrolatum'],
+  ['羊毛脂','OIL',0.5,8,2,30,0,'无水羊毛脂'],
+  ['蜂蜡','OIL',0.5,8,2,50,0,'白蜂蜡|beeswax'],
+  ['小烛树蜡','OIL',0.5,5,1.5,90,0,''],
+  ['微晶蜡','OIL',0.5,5,1.5,20,0,''],
+  ['地蜡','OIL',0.5,5,1.5,30,0,''],
+  ['牛油果树果脂','OIL',0.5,10,3,70,0,'乳木果油|乳木果|shea butter'],
+  ['可可籽脂','OIL',0.5,8,2,80,0,'可可脂'],
+  ['霍霍巴籽油','OIL',0.5,10,3,180,0,'荷荷巴油|霍霍巴油|jojoba'],
+  ['甜杏仁油','OIL',1,15,5,60,0,''],
+  ['油橄榄果油','OIL',1,15,5,50,0,'橄榄油'],
+  ['向日葵籽油','OIL',1,15,5,40,0,''],
+  ['山茶籽油','OIL',1,15,5,150,0,'茶籽油|茶油'],
+  ['葡萄籽油','OIL',1,15,5,50,0,''],
+  ['白池花籽油','OIL',0.5,8,2,300,0,''],
+  ['鳄梨油','OIL',1,10,3,90,0,'牛油果油'],
+  ['小麦胚芽油','OIL',0.5,5,1.5,70,0,''],
+  ['月见草油','OIL',0.5,5,1.5,200,0,''],
+  ['狗牙蔷薇果油','OIL',0.5,5,1.5,250,0,'玫瑰果油'],
+  ['棕榈酸异丙酯','OIL',1,10,3,15,0,'ipp'],
+  ['二异硬脂醇苹果酸酯','OIL',1,10,3,60,0,''],
+  ['季戊四醇四(乙基己酸)酯','OIL',1,10,3,45,0,''],
+  ['新戊二醇二庚酸酯','OIL',1,10,3,50,0,''],
+  ['椰油醇-辛酸酯/癸酸酯','OIL',1,10,3,40,0,''],
+  ['碳酸二辛酯','OIL',1,10,3,60,0,''],
+  ['异十六烷','OIL',1,15,4,20,0,''],
+  ['胆甾醇','OIL',0.1,1,0.3,500,0,'胆固醇'],
+  ['植物甾醇','OIL',0.1,1,0.3,300,0,'植物甾醇类'],
+  ['神经酰胺NP','OIL',0.05,0.5,0.1,20000,0,'神经酰胺3|ceramide np'],
+  ['神经酰胺AP','OIL',0.05,0.5,0.1,20000,0,'神经酰胺6'],
+  ['神经酰胺EOP','OIL',0.05,0.5,0.1,20000,0,'神经酰胺1'],
+  ['氢化卵磷脂','OIL',0.2,2,0.5,400,0,''],
+  ['卵磷脂','OIL',0.2,2,0.5,200,0,'lecithin'],
+  ['生育酚','OIL',0.05,0.5,0.1,200,0,'维生素e|ve|tocopherol'],
+  ['生育酚乙酸酯','OIL',0.05,1,0.3,120,0,'维生素e乙酸酯'],
+  ['鲸蜡醇','OIL',0.5,5,2,20,0,'十六醇'],
+  ['硬脂醇','OIL',0.5,5,2,18,0,'十八醇'],
+  ['山嵛醇','OIL',0.5,4,1.5,40,0,''],
+  ['鲸蜡硬脂醇','OIL',0.5,5,2,20,0,'cetearyl alcohol'],
+  ['硬脂酸','OIL',0.5,5,2,12,0,'十八酸'],
+  ['肉豆蔻酸','OIL',0.3,3,1,15,0,'十四酸'],
+  ['棕榈酸','OIL',0.3,3,1,15,0,'十六酸'],
+  ['异硬脂酸','OIL',0.3,3,1,30,0,''],
+
+  /* ---------- 乳化 / 表活 ---------- */
+  ['甘油硬脂酸酯/PEG-100硬脂酸酯','EMUL',1,5,2.5,30,0,'甘油硬脂酸酯（和）peg-100硬脂酸酯'],
+  ['甘油硬脂酸酯','EMUL',0.5,3,1.5,16,0,'单硬脂酸甘油酯|单甘酯|glyceryl stearate'],
+  ['PEG-100硬脂酸酯','EMUL',0.5,3,1.2,25,0,'peg-100 硬脂酸酯'],
+  ['鲸蜡硬脂基葡糖苷','EMUL',1,4,2,60,0,'鲸蜡硬脂醇葡糖苷|cetearyl glucoside'],
+  ['椰油基葡糖苷','EMUL',1,5,2,30,0,''],
+  ['月桂基葡糖苷','EMUL',1,5,2,30,0,''],
+  ['癸基葡糖苷','EMUL',3,15,8,40,0,''],
+  ['聚山梨醇酯-20','EMUL',0.5,3,1,20,0,'吐温20|吐温-20|tween 20'],
+  ['聚山梨醇酯-60','EMUL',0.5,3,1,20,0,'吐温60|tween 60'],
+  ['聚山梨醇酯-80','EMUL',0.5,3,1,20,0,'吐温80|tween 80'],
+  ['山梨坦硬脂酸酯','EMUL',0.5,3,1,18,0,'司盘60|span 60'],
+  ['山梨坦橄榄油酸酯','EMUL',1,4,2,90,0,'olivem'],
+  ['聚甘油-3二异硬脂酸酯','EMUL',1,4,2,60,0,'聚甘油-3 二异硬脂酸酯'],
+  ['聚甘油-2二聚羟基硬脂酸酯','EMUL',1,4,2,70,0,''],
+  ['椰油酰胺甲基MEA','EMUL',0.5,3,1.5,20,0,'椰油酰胺甲基 mea|椰油酰胺甲基mea'],
+  ['椰油酰胺MEA','EMUL',0.5,3,1.5,18,0,'椰油酰胺mea'],
+  ['乙二醇二硬脂酸酯','EMUL',0.5,3,1.5,15,0,'egds|珠光剂'],
+  ['乙二醇硬脂酸酯','EMUL',0.5,3,1.5,15,0,'egms'],
+  ['PEG-7甘油椰油酸酯','EMUL',0.5,3,1,30,0,'peg-7 甘油椰油酸酯'],
+  ['山嵛基三甲基氯化铵','EMUL',0.5,3,1.5,60,0,'山嵛基三甲基氯化铵|btmc'],
+  ['PEG-40氢化蓖麻油','EMUL',0.2,2,0.5,25,0,'peg-40 氢化蓖麻油'],
+  ['PEG-60氢化蓖麻油','EMUL',0.2,2,0.5,25,0,''],
+  ['甲基葡糖倍半硬脂酸酯','EMUL',1,3,1.5,70,0,''],
+  ['蔗糖硬脂酸酯','EMUL',1,3,1.5,80,0,''],
+  ['泊洛沙姆184','EMUL',0.5,3,1,60,0,'poloxamer 184'],
+  ['月桂醇聚醚硫酸酯钠','EMUL',5,20,10,8,0,'sles|aes|sodium laureth sulfate'],
+  ['月桂醇硫酸酯钠','EMUL',5,20,12,7,0,'sls|k12|sodium lauryl sulfate'],
+  ['月桂醇硫酸酯铵','EMUL',5,20,12,8,0,'als|ammonium lauryl sulfate'],
+  ['月桂醇聚醚硫酸酯铵','EMUL',5,20,12,8,0,'ales'],
+  ['C14-16烯烃磺酸钠','EMUL',5,20,12,10,0,'c14-16 烯烃磺酸钠|aos|烯烃磺酸钠'],
+  ['月桂醇聚醚磺基琥珀酸酯二钠','EMUL',3,12,6,15,0,'磺基琥珀酸酯二钠'],
+  ['椰油酰胺DEA','EMUL',0.5,3,1.5,18,0,'椰油酰胺 dea|椰油二乙醇酰胺'],
+  ['椰油酰基谷氨酸TEA盐','EMUL',5,20,12,35,0,'椰油酰基谷氨酸 tea 盐'],
+  ['月桂基两性基乙酸钠','EMUL',3,12,6,25,0,'两性基乙酸钠'],
+  ['月桂亚氨基二丙酸二钠','EMUL',1,6,3,30,0,''],
+  ['月桂酰谷氨酸钠','EMUL',5,20,10,30,0,''],
+  ['椰油酰甘氨酸钾','EMUL',5,20,10,35,0,''],
+  ['甲基椰油酰基牛磺酸钠','EMUL',3,15,8,40,0,''],
+  ['月桂酰肌氨酸钠','EMUL',3,15,8,40,0,''],
+  ['椰油酰胺丙基甜菜碱','EMUL',3,15,8,12,0,'capb|甜菜碱表活|cocamidopropyl betaine'],
+  ['硬脂酰谷氨酸钠','EMUL',0.3,2,0.8,120,0,''],
+  ['鲸蜡醇聚醚-20','EMUL',0.5,3,1,25,0,''],
+  ['硬脂醇聚醚-21','EMUL',0.5,3,1,25,0,''],
+  ['硬脂醇聚醚-2','EMUL',0.5,3,1,25,0,''],
+
+  /* ---------- 增稠 / 流变 ---------- */
+  ['卡波姆','RHEO',0.1,0.3,0.2,60,0,'carbomer|卡波普|卡波'],
+  ['卡波姆940','RHEO',0.1,0.3,0.2,60,0,''],
+  ['卡波姆980','RHEO',0.1,0.3,0.2,60,0,''],
+  ['卡波姆钠','RHEO',0.1,0.5,0.2,70,0,''],
+  ['丙烯酸(酯)类/C10-30烷醇丙烯酸酯交联聚合物','RHEO',0.1,0.5,0.25,120,0,'丙烯酸酯/c10-30烷基丙烯酸酯交联聚合物|c10-30 烷醇丙烯酸酯交联聚合物'],
+  ['丙烯酸(酯)类共聚物','RHEO',0.1,1,0.4,80,0,'丙烯酸（酯）类共聚物'],
+  ['丙烯酰二甲基牛磺酸铵/VP共聚物','RHEO',0.1,1,0.4,150,0,'avc'],
+  ['丙烯酸羟乙酯/丙烯酰二甲基牛磺酸钠共聚物','RHEO',0.1,1,0.4,150,0,''],
+  ['聚丙烯酸钠','RHEO',0.1,0.5,0.25,60,0,''],
+  ['聚丙烯酸酯交联聚合物-6','RHEO',0.1,0.6,0.3,150,0,''],
+  ['黄原胶','RHEO',0.1,0.5,0.25,45,0,'xanthan gum|汉生胶'],
+  ['羟乙基纤维素','RHEO',0.1,0.8,0.3,50,0,'hec'],
+  ['羟丙基甲基纤维素','RHEO',0.1,0.8,0.3,50,0,'hpmc'],
+  ['羧甲基纤维素钠','RHEO',0.1,0.5,0.2,40,0,'cmc'],
+  ['羟丙基瓜儿胶','RHEO',0.1,0.5,0.2,70,0,''],
+  ['瓜儿胶','RHEO',0.1,0.5,0.2,50,0,'guar gum'],
+  ['卡拉胶','RHEO',0.1,0.5,0.2,80,0,'角叉菜胶'],
+  ['海藻酸钠','RHEO',0.1,0.5,0.2,90,0,''],
+  ['小核菌胶','RHEO',0.1,0.5,0.2,300,0,''],
+  ['结冷胶','RHEO',0.05,0.3,0.1,200,0,''],
+  ['硅酸铝镁','RHEO',0.5,3,1,30,0,''],
+  ['膨润土','RHEO',0.5,3,1,20,0,''],
+  ['聚乙烯醇','RHEO',0.5,3,1,30,0,'pva'],
+  ['PEG-150二硬脂酸酯','RHEO',0.5,2,1,20,0,''],
+  ['氯化钠','RHEO',0.2,2,0.8,3,0,'盐|nacl|sodium chloride'],
+  ['聚二甲基硅氧烷交联聚合物','RHEO',0.5,5,2,90,2,''],
+  ['聚二甲基硅氧烷/乙烯基聚二甲基硅氧烷交联聚合物','RHEO',0.5,5,2,90,2,'二甲基硅氧烷/乙烯基二甲基硅氧烷交联聚合物|聚二甲基硅氧烷/乙烯基二甲基硅氧烷交联聚合物'],
+  ['聚二甲基硅氧烷/苯基乙烯基聚二甲基硅氧烷交联聚合物','RHEO',0.5,5,2,120,2,''],
+
+  /* ---------- 防腐体系 ---------- */
+  ['苯氧乙醇','PRES',0.3,1,0.6,45,0,'phenoxyethanol|pe'],
+  ['1,2-己二醇','PRES',0.3,2,1,60,0,'己二醇|1,2-hexanediol'],
+  ['1,2-戊二醇','PRES',0.3,2,1,120,0,'戊二醇|pentylene glycol'],
+  ['辛二醇','PRES',0.1,0.5,0.3,200,0,'1,2-辛二醇|caprylyl glycol'],
+  ['乙基己基甘油','PRES',0.05,0.3,0.1,300,0,'ehg|辛氧基甘油|ethylhexylglycerin'],
+  ['对羟基苯乙酮','PRES',0.2,0.8,0.5,120,0,'馨鲜酮|hap|hydroxyacetophenone'],
+  ['辛酰羟肟酸','PRES',0.05,0.3,0.1,400,0,'cha'],
+  ['山梨酸钾','PRES',0.1,0.5,0.2,30,0,''],
+  ['苯甲酸钠','PRES',0.1,0.5,0.2,20,0,''],
+  ['脱氢乙酸钠','PRES',0.1,0.5,0.2,60,0,''],
+  ['氯苯甘醚','PRES',0.1,0.3,0.2,200,0,''],
+  ['甲基异噻唑啉酮','PRES',0.001,0.01,0.005,300,0,'mit'],
+  ['甲基氯异噻唑啉酮','PRES',0.001,0.01,0.005,300,0,'cmit'],
+  ['咪唑烷基脲','PRES',0.1,0.5,0.2,80,0,''],
+  ['双(羟甲基)咪唑烷基脲','PRES',0.1,0.5,0.2,80,0,''],
+  ['DMDM乙内酰脲','PRES',0.1,0.5,0.2,70,0,'dmdm'],
+  ['碘丙炔醇丁基氨甲酸酯','PRES',0.005,0.05,0.01,600,0,'ipbc'],
+  ['苄索氯铵','PRES',0.05,0.2,0.1,300,0,''],
+  ['苯扎氯铵','PRES',0.05,0.2,0.1,200,0,''],
+  ['EDTA二钠','PRES',0.02,0.2,0.05,25,0,'edta-2na|乙二胺四乙酸二钠|edta 二钠|edta'],
+  ['EDTA四钠','PRES',0.02,0.2,0.05,25,0,'edta-4na'],
+  ['植酸钠','PRES',0.05,0.3,0.1,150,0,''],
+  ['甘油辛酸酯','PRES',0.1,0.5,0.3,200,0,''],
+  ['甘油十一碳烯酸酯','PRES',0.1,0.3,0.2,250,0,''],
+  ['茴香酸','PRES',0.05,0.3,0.1,400,0,'对茴香酸'],
+  ['乙酰丙酸','PRES',0.1,0.5,0.2,200,0,''],
+  ['山梨坦辛酸酯','PRES',0.1,0.5,0.3,150,0,''],
+
+  /* ---------- 功效体系 ---------- */
+  ['烟酰胺','ACTV',2,5,3,90,0,'niacinamide|维生素b3|vb3|尼克酰胺'],
+  ['泛醇','ACTV',0.5,5,1,180,0,'d-泛醇|维生素原b5|右泛醇|panthenol'],
+  ['尿囊素','ACTV',0.1,0.5,0.2,60,0,'allantoin'],
+  ['β-葡聚糖','ACTV',0.05,1,0.3,800,0,'β-葡聚糖钠|β-glucan'],
+  ['甘草酸二钾','ACTV',0.05,0.3,0.1,900,0,'甘草酸二钾盐'],
+  ['红没药醇','ACTV',0.05,0.5,0.2,1500,0,'α-红没药醇'],
+  ['4-叔丁基环己醇','ACTV',0.05,0.5,0.2,800,0,''],
+  ['积雪草提取物','ACTV',0.1,3,1,300,0,'积雪草叶提取物|centella'],
+  ['积雪草苷','ACTV',0.05,0.3,0.1,3000,0,''],
+  ['羟基积雪草苷','ACTV',0.05,0.3,0.1,3000,0,''],
+  ['马齿苋提取物','ACTV',0.1,2,0.5,200,0,''],
+  ['姜根提取物','ACTV',0.05,0.5,0.2,300,0,'生姜提取物'],
+  ['丹皮酚','ACTV',0.05,0.3,0.1,1200,0,''],
+  ['燕麦仁提取物','ACTV',0.1,2,0.5,150,0,'燕麦提取物'],
+  ['金黄洋甘菊提取物','ACTV',0.05,1,0.3,180,0,'母菊提取物|洋甘菊提取物'],
+  ['茶叶提取物','ACTV',0.05,1,0.3,150,0,'绿茶提取物|茶（camellia）叶提取物'],
+  ['人参根提取物','ACTV',0.05,0.5,0.1,500,0,'人参提取物|panax ginseng'],
+  ['灵芝提取物','ACTV',0.05,0.5,0.1,600,0,''],
+  ['二裂酵母发酵产物溶胞物','ACTV',0.5,10,3,800,0,'二裂酵母'],
+  ['半乳糖酵母样菌发酵产物滤液','ACTV',1,90,20,300,0,'pitera'],
+  ['酵母菌发酵产物滤液','ACTV',1,50,10,200,0,''],
+  ['乳酸菌发酵溶胞产物','ACTV',0.5,5,2,500,0,''],
+  ['抗坏血酸','ACTV',1,15,5,120,0,'维生素c|vc|ascorbic acid'],
+  ['抗坏血酸葡糖苷','ACTV',0.5,2,1,900,0,'aa2g'],
+  ['抗坏血酸磷酸酯镁','ACTV',0.5,3,1.5,700,0,'map'],
+  ['抗坏血酸磷酸酯钠','ACTV',0.5,3,1.5,800,0,'sap'],
+  ['3-邻-乙基抗坏血酸','ACTV',0.5,3,1.5,1500,0,'乙基vc|3-o-乙基抗坏血酸|乙基抗坏血酸'],
+  ['抗坏血酸四异棕榈酸酯','ACTV',0.5,3,1.5,1200,0,'vc-ip'],
+  ['四己基癸醇抗坏血酸酯','ACTV',0.5,3,1.5,1500,0,''],
+  ['熊果苷','ACTV',0.5,3,1.5,800,0,'arbutin'],
+  ['α-熊果苷','ACTV',0.5,3,1.5,1500,0,'alpha-arbutin'],
+  ['传明酸','ACTV',1,3,2,900,0,'凝血酸|氨甲环酸'],
+  ['4-甲氧基水杨酸钾','ACTV',0.5,3,1.5,3000,0,'4msk'],
+  ['曲酸','ACTV',0.5,2,1,1500,0,'kojic acid'],
+  ['壬二酸','ACTV',1,10,5,150,0,'杜鹃花酸'],
+  ['扁桃酸','ACTV',1,5,2,300,0,'苦杏仁酸'],
+  ['水杨酸','ACTV',0.5,2,1,60,0,'salicylic acid|bha'],
+  ['乙醇酸','ACTV',1,10,4,30,0,'甘醇酸'],
+  ['乳糖酸','ACTV',1,5,2,400,0,''],
+  ['葡糖酸内酯','ACTV',0.5,5,2,300,0,''],
+  ['视黄醇','ACTV',0.05,0.3,0.1,20000,0,'a醇|维a醇|retinol'],
+  ['视黄醇棕榈酸酯','ACTV',0.1,0.5,0.2,3000,0,''],
+  ['羟基频哪酮视黄酸酯','ACTV',0.05,0.3,0.1,8000,0,'hpr'],
+  ['羟丙基四氢吡喃三醇','ACTV',1,10,3,3000,0,'玻色因|pro-xylane'],
+  ['乙酰基六肽-8','ACTV',0.005,0.05,0.01,50000,0,'六胜肽|阿基瑞林'],
+  ['棕榈酰五肽-4','ACTV',0.002,0.02,0.005,30000,0,'五胜肽|matrixyl'],
+  ['棕榈酰三肽-1','ACTV',0.002,0.02,0.005,30000,0,''],
+  ['三肽-1铜','ACTV',0.002,0.02,0.005,40000,0,'蓝铜胜肽|蓝铜肽'],
+  ['寡肽-1','ACTV',0.001,0.01,0.003,20000,0,'egf'],
+  ['肌肽','ACTV',0.05,0.5,0.2,5000,0,''],
+  ['麦角硫因','ACTV',0.001,0.05,0.01,8000,0,'ergothioneine'],
+  ['谷胱甘肽','ACTV',0.05,0.5,0.2,3000,0,'gsh'],
+  ['依克多因','ACTV',0.05,1,0.3,6000,0,'四氢甲基嘧啶羧酸|ectoin'],
+  ['泛醌','ACTV',0.01,0.1,0.03,3000,0,'辅酶q10|coq10'],
+  ['硫辛酸','ACTV',0.05,0.5,0.1,2000,0,''],
+  ['肌醇','ACTV',0.5,2,1,100,0,''],
+  ['咖啡因','ACTV',0.5,3,1,400,0,'caffeine'],
+  ['七叶树皂苷','ACTV',0.05,0.5,0.2,800,0,''],
+  ['橙皮苷甲基查尔酮','ACTV',0.05,0.3,0.1,1500,0,''],
+  ['光果甘草根提取物','ACTV',0.05,0.3,0.1,2000,0,'光甘草定'],
+  ['桑根提取物','ACTV',0.05,0.3,0.1,500,0,''],
+  ['PCA锌','ACTV',0.1,1,0.3,250,0,''],
+  ['葡糖酸锌','ACTV',0.1,1,0.3,200,0,''],
+  ['吡硫翁锌','ACTV',0.1,1,0.3,400,0,'吡啶硫酮锌|zpt'],
+  ['茶树精油','ACTV',0.05,0.5,0.2,200,0,'互叶白千层叶油|茶树油'],
+  ['迷迭香叶油','ACTV',0.05,0.3,0.1,300,0,''],
+  ['薰衣草油','ACTV',0.05,0.3,0.1,400,0,''],
+  ['聚季铵盐-10','ACTV',0.05,0.5,0.2,150,0,'聚季铵盐-10|阳离子纤维素|jr400'],
+  ['聚季铵盐-7','ACTV',0.1,1,0.4,60,0,''],
+  ['聚季铵盐-39','ACTV',0.1,1,0.4,80,0,''],
+  ['聚季铵盐-22','ACTV',0.1,1,0.4,80,0,''],
+  ['瓜儿胶羟丙基三甲基氯化铵','ACTV',0.1,0.8,0.3,90,0,'阳离子瓜尔胶'],
+  ['吡罗克酮乙醇胺盐','ACTV',0.1,0.5,0.3,800,0,'oct|吡罗克酮'],
+  ['氯咪巴唑','ACTV',0.1,0.5,0.3,600,0,'甘宝素'],
+  ['PEG-7橄榄油羧酸钠','ACTV',0.5,3,1,90,0,''],
+
+  /* ---------- 感官与调节 ---------- */
+  ['香精','SENS',0.05,0.5,0.2,80,0,'日用香精|(日用)香精|香料|parfum|fragrance'],
+  ['乙醇','SENS',1,20,5,8,0,'酒精|alcohol|变性乙醇'],
+  ['柠檬酸','SENS',0.02,0.3,0.1,8,0,'citric acid'],
+  ['柠檬酸钠','SENS',0.05,0.5,0.2,10,0,''],
+  ['三乙醇胺','SENS',0.05,0.5,0.2,15,0,'tea|triethanolamine'],
+  ['氢氧化钠','SENS',0.02,0.2,0.05,5,0,'naoh|烧碱'],
+  ['氢氧化钾','SENS',0.02,0.2,0.05,6,0,'koh'],
+  ['精氨酸','SENS',0.05,0.5,0.2,90,0,'arginine'],
+  ['氨甲基丙醇','SENS',0.05,0.5,0.2,60,0,'amp'],
+  ['乳酸','SENS',0.05,0.5,0.2,15,0,''],
+  ['二氧化钛','SENS',0.1,5,1,30,0,'ci 77891|ci77891'],
+  ['氧化锌','SENS',1,20,10,40,0,'zno'],
+  ['滑石粉','SENS',1,20,10,5,0,'talc'],
+  ['硅石','SENS',0.5,5,2,20,0,'二氧化硅'],
+  ['云母','SENS',0.5,5,2,60,0,'mica'],
+  ['高岭土','SENS',1,20,10,8,0,''],
+  ['淀粉辛烯基琥珀酸铝','SENS',0.5,5,2,40,0,''],
+  ['丁羟甲苯','SENS',0.02,0.1,0.05,60,0,'bht'],
+  ['季戊四醇四(双-叔丁基羟基氢化肉桂酸)酯','SENS',0.02,0.1,0.05,300,0,''],
+  ['甲氧基肉桂酸乙基己酯','SENS',1,8,4,200,0,'omc|桂皮酸盐'],
+  ['奥克立林','SENS',1,10,4,250,0,'octocrylene'],
+  ['水杨酸乙基己酯','SENS',1,5,3,120,0,'ehs'],
+  ['丁基甲氧基二苯甲酰基甲烷','SENS',0.5,3,1.5,400,0,'avobenzone|1789'],
+  ['二乙氨基羟苯甲酰基苯甲酸己酯','SENS',1,5,2,600,0,'dhhb|uvinul a plus'],
+  ['乙基己基三嗪酮','SENS',0.5,3,1.5,700,0,'eht'],
+  ['双-乙基己氧苯酚甲氧苯基三嗪','SENS',0.5,3,1.5,900,0,'bemotrizinol|tinosorb s'],
+  ['亚甲基双-苯并三唑基四甲基丁基酚','SENS',0.5,3,1.5,800,0,'tinosorb m'],
+  ['苯基苯并咪唑磺酸','SENS',1,4,2,300,0,'pbsa|ensulizole'],
+  ['对苯二亚甲基二樟脑磺酸','SENS',0.5,3,1.5,600,0,'mexoryl sx'],
+  ['聚硅氧烷-15','SENS',0.5,3,1.5,700,0,'']
+];
+
+const CATS = [
+  {k:'AQUA',n:'水相',        en:'Aqueous Phase', d:'水、多元醇与水溶性保湿基质',        c:'#2E9BD6'},
+  {k:'OIL', n:'油相',        en:'Oil Phase',     d:'动植物油脂、合成酯、硅油与蜡质',     c:'#E0A03A'},
+  {k:'EMUL',n:'乳化体系',    en:'Emulsifier',    d:'主/助乳化剂与清洁用表面活性剂',      c:'#8B5CF6'},
+  {k:'RHEO',n:'增稠/流变体系',en:'Rheology',     d:'卡波姆、胶类与聚合物增稠剂',        c:'#0EA5A5'},
+  {k:'PRES',n:'防腐体系',    en:'Preservation',  d:'防腐剂、防腐增效剂与螯合剂',         c:'#C2410C'},
+  {k:'ACTV',n:'功效体系',    en:'Active',        d:'美白/抗老/舒缓/修护活性物',          c:'#D6336C'},
+  {k:'SENS',n:'感官与调节',  en:'Sensorial/pH',  d:'香精、pH 调节剂、防晒剂与粉体',       c:'#6B7280'},
+  {k:'EXCP',n:'赋形剂/粉体', en:'Excipient',     d:'甘露醇、糊精等固体赋形剂与粉体基质', c:'#8B7FB8'}
+];
+const CATMAP = {}; CATS.forEach(c=>CATMAP[c.k]=c);
+
+/* =========================================================================
+   品类感知 · 12 档研发级校准
+   k  = 作用于「常用值 t」与「区间下限 min」的系数
+   mx = 作用于「区间上限 max」的系数（缺省 1，仅在常规上限明显不适用时才放开）
+   BASE = 基质（水 / 花水类，min≥20）；AQUA = 其余水相保湿剂（多元醇、糖类）
+   fill = 无基质条目时，把剩余质量按现有比例回填给主体成分（纯油 / 粉剂用）
+   1% 分界线判定依赖 marker 与原始 max，在系数修正之前即已确定，不受本表影响
+   ========================================================================= */
+const PROFILES = {
+  toner:  {n:'爽肤水/水剂', d:'水相 90%+ · 几乎无油 · 增溶剂微量',
+    k:{BASE:1.25, AQUA:1.00, OIL:0.25, EMUL:0.45, RHEO:0.35, PRES:1.15, ACTV:1.15, SENS:0.90},
+    mx:{BASE:1.00, AQUA:0.50, OIL:0.50, EMUL:0.60},
+    caps:{OIL:0, EMUL:0, RHEO:0}},
+  serum:  {n:'精华液',     d:'功效物基准上调 · 轻油相 · 微乳/水溶',
+    k:{BASE:1.12, AQUA:1.10, OIL:0.50, EMUL:0.55, RHEO:0.85, PRES:1.05, ACTV:1.45, SENS:0.85},
+    mx:{BASE:1.00, AQUA:0.80, OIL:0.70, EMUL:0.70}},
+  gel:    {n:'冰晶凝露',   d:'高分子增稠剂大幅上调 · 无油 · 需中和剂',
+    k:{BASE:1.15, AQUA:1.05, OIL:0.15, EMUL:0.30, RHEO:3.00, PRES:1.10, ACTV:1.00, SENS:1.30},
+    mx:{BASE:1.00, AQUA:0.60, OIL:0.30, RHEO:2.50},
+    caps:{OIL:5, EMUL:0}},
+  lotion: {n:'乳液',       d:'水油均衡 · 乳化剂中等 · 流动性高',
+    k:{BASE:1.05, AQUA:1.00, OIL:1.15, EMUL:1.10, RHEO:0.95, PRES:1.00, ACTV:1.05, SENS:1.00},
+    mx:{BASE:1.00, AQUA:0.95, OIL:1.15, EMUL:1.10}},
+  cream:  {n:'膏霜',       d:'油脂与乳化剂上调 · 含蜡质/稠度体系',
+    k:{BASE:0.92, AQUA:0.95, OIL:1.45, EMUL:1.25, RHEO:1.00, PRES:1.00, ACTV:1.00, SENS:1.00},
+    mx:{BASE:1.00, AQUA:0.90, OIL:1.40, EMUL:1.20}},
+  oil:    {n:'纯油/无水配方', d:'水相强制归 0 · 余量全部补给油脂（精华油/卸妆油）',
+    k:{BASE:0.02, AQUA:0.30, OIL:2.20, EMUL:1.80, RHEO:0.50, PRES:0.80, ACTV:1.30, SENS:0.80},
+    mx:{BASE:0.05, AQUA:0.40, OIL:6.00, EMUL:3.00}, fill:true, fillTo:['OIL'], zeroCats:['AQUA'], anhyd:true},
+  cleanse:{n:'洁面/卸妆膏', d:'表活为骨架 · 油脂偏高 · 低水',
+    k:{BASE:0.80, AQUA:0.90, OIL:1.30, EMUL:1.60, RHEO:1.00, PRES:1.00, ACTV:0.60, SENS:1.00},
+    mx:{OIL:1.60, EMUL:1.50}, surf:true},
+  wash:   {n:'洗发/沐浴',   d:'表活为骨架 · 水相下调 · 盐/聚合物增稠',
+    k:{BASE:0.80, AQUA:1.00, OIL:0.50, EMUL:1.50, RHEO:1.15, PRES:1.10, ACTV:0.65, SENS:1.00},
+    mx:{EMUL:1.00}, surf:true},
+  sun:    {n:'防晒/喷雾',   d:'防晒剂大幅上调 · 油脂作溶剂',
+    k:{BASE:0.90, AQUA:0.90, OIL:1.35, EMUL:1.15, RHEO:1.05, PRES:1.00, ACTV:0.70, SENS:2.20},
+    mx:{OIL:1.30, SENS:2.00}},
+  makeup: {n:'彩妆/底妆',   d:'粉体/色粉上调 · 水相下调 · 蜡酯为骨架',
+    // BASE 系数不低于 0.7：保证「水」的下限 ≥20%，仍能被识别为基质并吸收余量
+    k:{BASE:0.70, AQUA:0.70, OIL:1.45, EMUL:1.10, RHEO:1.15, PRES:1.00, ACTV:0.50, SENS:1.60},
+    mx:{BASE:1.00, AQUA:0.85, OIL:1.50, SENS:2.00}},
+  mask:   {n:'贴片面膜液',  d:'水相 90%+ · 低黏度 · 防腐基准上调',
+    k:{BASE:1.20, AQUA:1.15, OIL:0.35, EMUL:0.50, RHEO:0.80, PRES:1.25, ACTV:1.20, SENS:0.85},
+    mx:{BASE:1.00, AQUA:0.60, OIL:0.40, EMUL:0.50}},
+  powder: {n:'冻干粉/粉剂', d:'水相与油相强制归 0 · 糖类赋形剂为主体 · 活性高浓',
+    k:{BASE:0.02, AQUA:2.20, OIL:0.15, EMUL:0.30, RHEO:0.80, PRES:0.50, ACTV:1.60, SENS:1.20, EXCP:2.20},
+    mx:{BASE:0.05, AQUA:1.50, OIL:0.30, ACTV:2.00, EXCP:1.50},
+    fill:true, fillTo:['EXCP','ACTV'], zeroCats:['AQUA','OIL'], powder:true, anhyd:true, noOil:true, dual:true},
+  other:  {n:'其他',       d:'不修正，通用基准（全部系数 1.0）', k:{}, mx:{}}
+};
+function profileOf(k){ return PROFILES[k] || PROFILES.other; }
+function pfNum(o, key, fb){ return (o && o[key] !== undefined) ? o[key] : fb; }
+
+/* 未收录成分的清洁型表活识别（仅在洗发/沐浴、洁面/卸妆膏档位启用） */
+const SURF_RE = /硫酸酯|硫酸钠|硫酸铵|磺酸|磺基琥珀酸|甜菜碱|葡糖苷|糖苷|肌氨酸|谷氨酸|牛磺酸|两性基|椰油酰胺|椰油酰|月桂酰|月桂醇|肉豆蔻酰|棕榈仁油酰|硬脂酰|油酰基|异硬脂酰|apg|sles|sls|ales|als|aos|capb|cocamide|coco|betaine|glucoside|sulfate|sulfonate|sarcosinate|glutamate|taurate|isethionate|dea|mea/;
+/* 粉剂里的糖类赋形剂 */
+const SUGAR_RE = /甘露|甘露醇|糊精|蔗糖|海藻糖|乳糖|麦芽|木糖醇|山梨|葡萄糖|果糖|菊粉|环糊精/;
+
+/* ===== 剂型物理约束：相态互斥 ===== */
+/* 只有溶于水形成水凝胶网络才有效的增稠/凝胶剂（无水体系中无物理意义） */
+const HYDRO_RHEO_RE = /卡波姆|纤维素|黄原胶|汉生胶|瓜儿|瓜尔|卡拉胶|角叉菜|海藻酸钠|结冷胶|小核菌|聚丙烯酸钠|丙烯酰二甲基牛磺酸|丙烯酸|聚丙烯酸酯|聚乙烯醇|硅酸铝镁|膨润土|氯化钠|淀粉/;
+/* 依赖水相的常规防腐剂与螯合剂（无水体系需改用油溶防腐，如辛二醇/己二醇/生育酚） */
+const AQ_PRES_RE = /苯氧乙醇|苯甲酸钠|山梨酸钾|脱氢乙酸|咪唑烷基脲|dmdm|异噻唑啉酮|苯扎氯铵|苄索氯铵|edta|植酸钠|碘丙炔醇/;
+/* 无水体系中失效的成员：多元醇类防腐与酚类（改归赋形剂，不剔除） */
+const POLYOL_PRES_RE = /己二醇|戊二醇|辛二醇|对羟基苯乙酮/;
+/* 水溶性 pH 调节剂：无水无卡波姆时毫无意义 */
+const AQ_PH_RE = /三乙醇胺|氨甲基丙醇|氢氧化钠|氢氧化钾|精氨酸|柠檬酸|柠檬酸钠|乳酸|磷酸氢二钠|磷酸二氢钠|磷酸钠|碳酸钠|碳酸氢钠/;
+/* 液体香精（未明确标注粉末香精的一律剔除） */
+const LIQ_FRAG_RE = /香精|香料|parfum|fragrance/;
+const DRY_FRAG_RE = /粉末香精|固体香精|粉体香精|微胶囊香精/;
+
+/* 判断某成分是否违背当前剂型的物理约束 */
+function violatesPhase(x, ph, prof){
+  // 骨架规则：该体系在本剂型中被整体剔除（0 = 完全不允许出现）
+  if(prof.caps && prof.caps[x.cat] === 0) return true;
+  // 1) 溶剂依赖互斥：没有水 → 亲水凝胶剂/需水防腐剂/乳化剂均无物理意义
+  if(!ph.hasWater){
+    if(x.cat === 'RHEO' && HYDRO_RHEO_RE.test(norm(x.name))) return true;
+    if(x.cat === 'PRES' && AQ_PRES_RE.test(norm(x.name)))    return true;
+    if(x.cat === 'EMUL')                                      return true;
+    if(AQ_PH_RE.test(norm(x.name)))                           return true;   // 水溶性 pH 调节剂
+    if(LIQ_FRAG_RE.test(norm(x.name)) && !DRY_FRAG_RE.test(norm(x.name))) return true;  // 液体香精
+  }
+  // 2) 界面依赖互斥：没有油相 → 真正的乳化剂无界面可稳定（清洁表活靠胶束，不受此限）
+  if(!ph.hasOil && x.cat === 'EMUL' && !prof.surf && x.max < 5 && !SURF_RE.test(norm(x.name))) return true;
+  return false;
+}
+
+/* 未收录原料的兜底参数 */
+const FALLBACK = {
+  AQUA:{min:0.5,max:5,  t:2,   p:30 },
+  OIL :{min:1,  max:10, t:3,   p:60 },
+  EMUL:{min:0.5,max:3,  t:1.5, p:40 },
+  RHEO:{min:0.1,max:0.5,t:0.25,p:80 },
+  PRES:{min:0.1,max:0.8,t:0.4, p:80 },
+  ACTV:{min:0.1,max:2,  t:0.6, p:300},
+  SENS:{min:0.05,max:0.5,t:0.2,p:50 }
+};
+
+/* =========================================================================
+   2. 索引与匹配
+   ========================================================================= */
+function norm(s){
+  return String(s)
+    .replace(/[（(][^）)]*[）)]/g,'')   // 去掉括号内容
+    .replace(/\s+/g,'')
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, m=>String.fromCharCode(m.charCodeAt(0)-0xFEE0))
+    .toLowerCase()
+    .trim();
+}
+const DB = RAW.map(r=>({
+  n:r[0], c:r[1], min:r[2], max:r[3], t:r[4], p:r[5], force:r[6],
+  alias:(r[7]||'').split('|').filter(Boolean)
+}));
+const EXACT = {};
+const SUBS  = [];
+DB.forEach((e,i)=>{
+  EXACT[norm(e.n)] = i;
+  e.alias.forEach(a=>{ EXACT[norm(a)] = i; });
+});
+const escRe = s=>String(s).replace(/[.*+?^${}()|[\]\\\-]/g,'\\$&');
+DB.forEach((e,i)=>{
+  const cand = [e.n].concat(e.alias).map(norm).filter(s=>s.length>=2);
+  cand.forEach(s=>{
+    // 纯 ASCII 别名（如 pe / tea / ha）必须整词匹配，
+    // 否则 "PENTYLENE..." 会被 pe 命中、"...STEARATE" 会被 tea 命中
+    const ascii = !/[^\x00-\x7F]/.test(s);
+    SUBS.push({s:s, i:i, re: ascii ? new RegExp('(^|[^a-z0-9])'+escRe(s)+'([^a-z0-9]|$)') : null});
+  });
+});
+SUBS.sort((a,b)=>b.s.length-a.s.length);
+
+function guessCat(s){
+  if(/^ci[0-9]{4,5}$/.test(s)) return 'SENS';
+  if(/提取物|提取液|滤液|溶胞物|发酵|油树脂|汁$/.test(s)) return 'ACTV';
+  if(/卡波姆|纤维素|共聚物|交联聚合物|聚合物|黄原胶|结冷胶|瓜儿胶|卡拉胶|海藻酸钠|小核菌胶|硅酸铝镁|膨润土|聚乙烯醇|氯化钠/.test(s)) return 'RHEO';
+  if(/苯氧乙醇|己二醇|戊二醇|辛二醇|山梨酸|苯甲酸|脱氢乙酸|氯苯甘醚|异噻唑啉酮|乙内酰脲|羟肟酸|苯扎氯铵|苄索氯铵|碘丙炔|edta|植酸钠|咪唑烷基脲/.test(s)) return 'PRES';
+  if(/葡糖苷|山梨坦|聚山梨醇酯|吐温|司盘|硬脂酸酯|异硬脂酸酯|油酸酯|月桂醇聚醚|聚甘油|卵磷脂|谷氨酸钠|牛磺酸钠|肌氨酸钠|甜菜碱$|烷基硫酸酯|磺基琥珀酸/.test(s)) return 'EMUL';
+  if(/甘油三酯|肉豆蔻酸|棕榈酸|硬脂酸|辛酸|癸酸|羊毛脂|凡士林|矿脂|矿油|角鲨烷|硅氧烷|蜡$|油$|脂$|异十六烷/.test(s)) return 'OIL';
+  if(/丙二醇|丁二醇|丙三醇|山梨醇|木糖醇|海藻糖|甜菜碱|尿素|pca|透明质酸|聚谷氨酸|水$/.test(s)) return 'AQUA';
+  if(/香精|香料|乙醇|柠檬酸|氢氧化钠|氢氧化钾|三乙醇胺|精氨酸|二氧化钛|氧化锌|滑石粉|云母|高岭土|硅石/.test(s)) return 'SENS';
+  return 'ACTV';
+}
+
+/** 返回 {idx, known} */
+function lookup(token){
+  const k = norm(token);
+  if(!k) return null;
+  if(EXACT[k] !== undefined) return {idx:EXACT[k], known:true};
+  for(let i=0;i<SUBS.length;i++){
+    const it = SUBS[i];
+    if(it.re ? it.re.test(k) : k.indexOf(it.s) !== -1) return {idx:it.i, known:true};
+  }
+  return null;
+}
+
+/* =========================================================================
+   3. 解析
+   ========================================================================= */
+/* =========================================================================
+   3. 输入解析（智能清洗 + 双舱拆分）
+   ========================================================================= */
+/* 段标签：溶媒相 / 粉末相 / 微量标签 / 噪声前缀 */
+const LB_SOLV  = /^(溶酶液|溶媒|溶解液|溶媒液|溶液|液体相|精华液|溶媒相|溶媒舱|液体舱)/;
+const LB_POWD  = /^(冻干粉|冻干粉末|粉末|粉体|粉剂|固体相|粉舱|粉末相|冻干舱)/;
+const LB_TRACE = /^(其他微量成分|微量成分|微量添加成分|其他成分|微量组分)/;
+const LB_META  = /^(产品名称|产品名|商品名|品名|竞品|竞品名称|品牌|净含量|含量|规格|型号|备案人|注册人|生产企业|生产许可证|执行标准|产地|保质期|生产日期|批号|使用方法|用法|功效|适用人群|注意事项|备注|说明|贮存条件)/;
+const LB_INGLB = /^(成分|全成分|成分表|主要成分|水相|油相|乳化相)/;
+/* 产品标题行：无分隔符 + 以品类名词结尾（如「纤连蛋白修护冻干粉」） */
+const TITLE_RE = /(冻干粉|精华液|精华水|精华油|精华|面霜|眼霜|乳液|爽肤水|化妆水|面膜|洁面|洗发水|沐浴露|防晒霜|粉底液)$/;
+
+function dedupeNames(arr){
+  const seen = {}, out = [];
+  arr.forEach(t=>{
+    const k = norm(t);
+    if(!k || seen[k]) return;
+    seen[k] = 1; out.push(t);
+  });
+  return out;
+}
+
+/* 智能清洗：去前缀 / 去产品名 / 统一微量标签 / 拆双舱 */
+function parse(text){
+  const s = String(text||'').replace(/\r/g,'\n');
+  const all = [], segSolv = [], segPowd = [], traceSet = {};
+  let seg = null;        // 当前所属舱体：'solv' | 'powd' | null
+  let traceOn = false;   // 处于「其他微量成分」段内
+
+  const pushLine = function(line){
+    let u = String(line)
+      .replace(/[、，；;]/g,'\n')
+      // 半角逗号切分，但保护 "1,2-己二醇" 这类数字间的逗号
+      .replace(/(?<![0-9]),|,(?![0-9])/g,'\n');
+    u.split('\n').forEach(function(piece){
+      let t = piece.trim();
+      if(!t) return;
+      t = t.replace(/^[0-9]{1,2}[.、)．]\s*/,'').replace(/^[-*•·]\s*/,'').trim();
+      if(!t) return;
+      if(t.length > 60) t = t.slice(0,60);
+      const k = norm(t);
+      if(!k) return;
+      all.push(t);
+      if(seg === 'solv') segSolv.push(t);
+      else if(seg === 'powd') segPowd.push(t);
+      if(traceOn) traceSet[k] = true;
+    });
+  };
+
+  s.split('\n').forEach(function(line){
+    let t = line.trim();
+    if(!t) return;
+    t = t.replace(/^[0-9]{1,2}[.、)．]\s*/,'').replace(/^[-*•·]\s*/,'').trim();
+    if(!t) return;
+
+    // ① 带冒号的段标签（标签后可直接跟成分）
+    const m = t.match(/^([^:：]{1,12})\s*[:：]/);
+    if(m){
+      const lab = m[1].trim();
+      const rest = t.slice(m[0].length).trim();
+      if(LB_TRACE.test(lab)){ traceOn = true; }               // 舱体归属保持不变，只打微量标记
+      else if(LB_SOLV.test(lab)){ seg = 'solv'; traceOn = false; }
+      else if(LB_POWD.test(lab)){ seg = 'powd'; traceOn = false; }
+      else if(LB_META.test(lab)){ return; }        // 产品名/规格等元信息：整行丢弃
+      else if(LB_INGLB.test(lab)){ traceOn = false; }
+      if(rest){
+        // 冒号后面若仍是产品标题（如「产品名称：纤连蛋白修护冻干粉」），同样丢弃
+        if(!/[、，；;,]/.test(rest) && TITLE_RE.test(rest)) return;
+        pushLine(rest);
+      }
+      return;
+    }
+    // ② 纯标签行（不带冒号）
+    if(LB_TRACE.test(t)){ traceOn = true; return; }
+    if(LB_SOLV.test(t)){ seg = 'solv'; traceOn = false; return; }
+    if(LB_POWD.test(t)){ seg = 'powd'; traceOn = false; return; }
+    // ③ 产品标题行（无分隔符 + 以品类名词结尾）→ 丢弃
+    if(!/[、，；;,]/.test(t) && TITLE_RE.test(t)) return;
+    // ④ 旧逻辑：整行只是「成分 / 全成分」等标签
+    if(/^(成分|全成分|ingredients?|主要成分|成分表|其他微量成分|微量成分)\s*[:：]?$/i.test(t)) return;
+    pushLine(t);
+  });
+
+  return {
+    names: dedupeNames(all),
+    segSolv: dedupeNames(segSolv),
+    segPowd: dedupeNames(segPowd),
+    traceSet: traceSet
+  };
+}
+
+/* =========================================================================
+   4. 归类 + 浓度推演
+   ========================================================================= */
+function isMarker(cat, max, force){
+  if(force===1) return true;
+  if(force===2) return false;
+  if(cat==='PRES'||cat==='RHEO'||cat==='SENS') return true;
+  return max <= 1.2;
+}
+
+/* 单舱推演内核 */
+function analyzeCore(names, catKey, traceSet){
+  if(!names.length) return null;
+  const prof = profileOf(catKey);
+
+  // 4.1 建条目
+  const items = names.map((nm,order)=>{
+    const hit = lookup(nm);
+    if(hit){
+      const e = DB[hit.idx];
+      return {
+        order, name:nm, cat:e.c, min:e.min, max:e.max, t:e.t, p:e.p,
+        known:true, marker:isMarker(e.c, e.max, e.force), est:0
+      };
+    }
+    const c = guessCat(norm(nm));
+    const f = FALLBACK[c];
+    return {
+      order, name:nm, cat:c, min:f.min, max:f.max, t:f.t, p:f.p,
+      known:false, marker:isMarker(c,f.max,0), est:0
+    };
+  });
+
+  // 3.5 标签化处理：原文中被「其他微量成分：」标注的成分统一压到 <1%
+  //     （只封顶上限，不改动 marker，因此 1% 分界线判定完全不受影响）
+  if(traceSet){
+    items.forEach(function(x){
+      if(traceSet[norm(x.name)]){
+        x.labelTrace = true;
+        x.max = Math.min(x.max, 0.99);
+        if(x.min > x.max) x.min = x.max;
+        if(x.t   > x.max) x.t   = x.max;
+      }
+    });
+  }
+
+  // 4.13 剂型物理约束（相态互斥）：先判相态
+  // 重要：这里只做「标记」，真正的剔除放在浓度推演完成之后。
+  // 推演必须建立在原始全成分 100% 的基数上，严禁为凑 100% 对剩余成分做等比放大。
+  const baseWaterN = items.filter(x=>x.cat==='AQUA' && x.min>=20).length;
+  const oilN       = items.filter(x=>x.cat==='OIL').length;
+  const polyolN    = items.filter(x=>x.cat==='AQUA' && x.min<20).length;
+  const ph = {
+    hasWater: !prof.anhyd && baseWaterN > 0,
+    hasOil:   !prof.noOil && oilN > 0
+  };
+  const excluded = [];
+  // 剂型特征矛盾：配方含大量水相/油相，却选了无水剂型
+  const conflict = !!prof.anhyd && (baseWaterN > 0 || (prof.noOil && oilN > 0) || polyolN >= 3);
+
+  // 4.13a 无水体系中，多元醇类防腐与酚类不再以防腐身份起作用，改归赋形剂（冻干保护骨架）
+  if(!ph.hasWater){
+    items.forEach(function(x){
+      if(x.cat === 'PRES' && POLYOL_PRES_RE.test(norm(x.name))) x.cat = 'EXCP';
+    });
+  }
+
+  // 4.14a 冻干粉：水相里除「水」以外的糖类/保湿物本质是固体赋形剂或活性物，改归类
+  if(prof.powder){
+    items.forEach(function(x){
+      if(x.cat !== 'AQUA') return;
+      if(x.min >= 20) return;                        // 基质水留在水相（随后被归零）
+      // 无水体系中，多元醇/糖类不再发挥保湿功效，改归「赋形剂/溶剂」；
+      // 只有本身用量就极低（≤1%）的活性物才留在功效体系
+      x.cat = (x.max <= 1) ? 'ACTV' : 'EXCP';
+    });
+  }
+
+  // 4.14b 清洁型表活提权（洗发/沐浴、洁面/卸妆膏）：
+  // 未收录的表活名会被兜底成「功效体系」并被 2% 上限卡死，进而拖垮整条浓度链
+  if(prof.surf){
+    items.forEach(function(x){
+      let isSurf = (x.cat === 'EMUL');
+      if(!isSurf && !x.known && SURF_RE.test(norm(x.name))){ x.cat = 'EMUL'; isSurf = true; }
+      if(!isSurf) return;
+      if(x.known && x.max < 5) return;   // 上限 <5% 的是乳化剂/增溶剂，不是清洁表活
+      x.min = Math.max(x.min, 3);
+      x.max = Math.max(x.max, 18);
+      x.t   = Math.max(x.t, 9);
+    });
+  }
+
+  // 4.15 品类系数修正：按 12 档研发级档位校准 t / min（必要时校准 max）
+  items.forEach(function(x){
+    const isBase = (x.cat === 'AQUA' && x.min >= 20);          // 基质（水 / 花水）
+    x.isBase = isBase;      // 固化下来：后续余量归属不受系数缩放影响
+    const k  = isBase ? pfNum(prof.k, 'BASE', pfNum(prof.k, 'AQUA', 1))
+                      : pfNum(prof.k, x.cat, 1);
+    const mx = isBase ? pfNum(prof.mx, 'BASE', pfNum(prof.mx, 'AQUA', 1))
+                      : pfNum(prof.mx, x.cat, 1);
+    if(k === 1 && mx === 1) return;
+    x.t   = x.t   * k;
+    x.min = x.min * k;
+    x.max = x.max * mx;
+    if(x.max < x.min * 1.05) x.max = x.min * 1.05;
+    x.t = Math.min(x.max, Math.max(x.min, x.t));
+  });
+
+  // 4.16 强制归零体系 + 相态约束：只打剔除标记，等推演完成后再真正移除
+  items.forEach(function(x){
+    if(prof.zeroCats && prof.zeroCats.indexOf(x.cat) !== -1) x.drop = true;
+    if(violatesPhase(x, ph, prof)) x.drop = true;
+    if(x.drop && !x.dropped){ x.dropped = true; excluded.push(x.name); }
+  });
+
+  // 4.2 定位 1% 分界线（判定逻辑原样不变）
+  let line = -1;
+  for(let i=0;i<items.length;i++){ if(items[i].marker){ line = i; break; } }
+  const hasLine = line > 0;
+  if(line <= 0) line = items.length;   // 全部按 >1% 处理
+
+  // 4.3 尾部（≤1% 区）取常用值（跳过强制归零项）
+  const tail = items.filter((x,i)=>i>=line);      // 推演基于原始全成分，剔除留到计算之后
+  tail.forEach((x,i)=>{
+    // 落入 ≤1% 区的保湿剂/油脂类（本身非常用微量成分）也要跟着序位收敛，上限压到 1%
+    const cap = x.marker ? x.t : Math.min(x.t, 1);
+    x.est = Math.min(x.max, Math.max(x.min, cap * Math.pow(0.97, i)));
+  });
+
+  // 4.4 主体区（>1% 区）序位衰减
+  const bulk = items.filter((x,i)=>i<line);
+  const bulkNoWater = bulk.filter(x=>!x.isBase);      // 基质（水/花水类）单独处理
+  const tailSum = tail.reduce((a,b)=>a+b.est,0);
+  const M = Math.max(20, 100 - tailSum);
+
+  const w = bulkNoWater.map((x,i)=>Math.pow(0.30, i));
+  const S = w.reduce((a,b)=>a+b,0) || 1;
+  bulkNoWater.forEach((x,i)=>{
+    const curve = M * w[i] / S;
+    let v = 0.5*curve + 0.5*x.t;
+    v = Math.min(x.max, Math.max(x.min, v));
+    x.est = v;
+  });
+  // 单调递减约束（保证与标签顺序一致）
+  for(let i=1;i<bulkNoWater.length;i++){
+    if(bulkNoWater[i].est > bulkNoWater[i-1].est){
+      bulkNoWater[i].est = Math.max(bulkNoWater[i].min, bulkNoWater[i-1].est);
+    }
+  }
+
+  // 4.5 基质（水）吸收余量
+  const base = bulk.filter(x=>!bulkNoWater.includes(x));
+  const others = items.reduce((a,b)=>(base.includes(b)?a:a+b.est),0);
+  let remainderRaw = 100 - others;
+  const water = items.find(x=>x.isBase) || null;
+  if(water){
+    water.est = Math.min(water.max, Math.max(water.min, remainderRaw));
+    remainderRaw = 0;
+  }else if(base.length){
+    // 无纯水条目：余量摊到基质条目
+    let left = remainderRaw;
+    base.forEach(b=>{
+      const add = Math.min(b.max - b.est, left);
+      if(add>0){ b.est += add; left -= add; }
+    });
+    remainderRaw = left;
+  }
+  // 无水配方（纯油 / 冻干粉）：没有基质条目可吸收余量，
+  // 改按现有比例把余量回填给主体成分，直到各自触及品类上限
+  if(prof.fill && remainderRaw > 0.5 && !water && base.length === 0 && bulk.length){
+    // 只补给指定体系（纯油→油脂；冻干粉→赋形剂/活性物），绝不给水相
+    const targets = (prof.fillTo && prof.fillTo.length)
+      ? bulk.filter(b=>prof.fillTo.indexOf(b.cat) !== -1)
+      : bulk;
+    let left = remainderRaw;
+    for(let p=0; p<8 && left > 0.5 && targets.length; p++){
+      const sum = targets.reduce((a,b)=>a+b.est, 0);
+      if(sum <= 0) break;
+      targets.forEach(b=>{
+        const add = Math.min(b.max - b.est, left * b.est / sum);
+        if(add > 0.01){ b.est += add; left -= add; }
+      });
+    }
+    remainderRaw = left;
+  }
+
+  // 4.55 剂型骨架上限（如凝露油相 <5%）：超出部分按比例压缩，释放的质量还给基质水
+  const caps = prof.caps || {};
+  Object.keys(caps).forEach(function(k){
+    const cap = caps[k];
+    if(cap === 0) return;                                  // 0 已在相态约束阶段整体剔除
+    const arr = items.filter(x=>x.cat===k && !x.drop && x.est>0);
+    const sum = arr.reduce((a,b)=>a+b.est, 0);
+    if(sum <= cap) return;
+    let freed = 0;
+    arr.forEach(x=>{ const nv = x.est * cap / sum; freed += x.est - nv; x.est = nv; });
+    if(water) water.est = Math.min(water.max, water.est + freed);
+  });
+
+  // 4.6 汇总 + 常识自检：最终列表若仍残留违规项，强制清零
+  items.forEach(function(x){
+    if(!x.drop && violatesPhase(x, ph, prof)){ x.drop = true; excluded.push(x.name); }
+    if(x.drop){ x.zero = true; x.est = 0; }   // 剔除：保留原推演值不重新分配，合计自然降低
+  });
+  const kept = items.filter(x=>!x.zero);      // 违背物理约束的成分不进入最终列表
+  const total = kept.reduce((a,b)=>a+b.est,0);
+  const cost = kept.reduce((a,b)=>a + b.est/100*b.p, 0);
+  kept.forEach(x=>x.cost = x.est/100*x.p);
+
+  const byCat = {};
+  CATS.forEach(c=>byCat[c.k]=[]);
+  kept.forEach(x=>byCat[x.cat].push(x));
+
+  return {
+    items: kept, line: hasLine ? line : -1, total, cost, byCat,
+    knownCnt: kept.filter(x=>x.known).length,
+    overflow: remainderRaw > 3,
+    catKey: catKey || 'other', catName: prof.n,
+    excluded: excluded, phase: ph, conflict: conflict,
+    lineName: (function(){
+      for(let i=0;i<kept.length;i++){ if(kept[i].order >= line) return kept[i].name; }
+      return '';
+    })()
+  };
+}
+
+/* =========================================================================
+   4.9 冻干粉双舱体系：溶酶液 + 冻干粉 分舱推演后按行业配比折算合并
+   ========================================================================= */
+const DUAL_SHARE = {solv:0.95, powd:0.05};   // 溶媒 95% / 粉剂 5%（行业常规）
+
+function analyzeDual(P, catKey){
+  // 「其他微量成分」等未归属舱体的段落并入溶媒相（防腐/香精通常在液相），避免丢失
+  const inSolv = {}, inPowd = {};
+  P.segSolv.forEach(n=>inSolv[norm(n)] = 1);
+  P.segPowd.forEach(n=>inPowd[norm(n)] = 1);
+  const leftover = P.names.filter(n=>!inSolv[norm(n)] && !inPowd[norm(n)]);
+  const solvList = P.segSolv.concat(leftover);
+
+  const solvR = analyzeCore(solvList, 'toner', P.traceSet);   // 溶媒相：常规水剂规则
+  const powdR = analyzeCore(P.segPowd, 'powder', P.traceSet);  // 粉末相：无水规则
+  if(!solvR && !powdR) return null;
+
+  const merged = [];
+  const take = (r, share, tag)=>{
+    if(!r) return;
+    r.items.forEach(x=>{
+      x.est  = x.est * share;              // 按舱体占比折算，避免粉剂浓度虚高
+      x.cost = x.est/100 * x.p;
+      x.chamber = tag;
+      merged.push(x);
+    });
+  };
+  take(solvR, DUAL_SHARE.solv, '溶媒');
+  take(powdR, DUAL_SHARE.powd, '粉剂');
+
+  // 两舱都有的成分（如纤连蛋白、寡肽-1）合并计
+  const byName = {}, order = [];
+  merged.forEach(x=>{
+    const k = norm(x.name);
+    if(byName[k]){
+      byName[k].est += x.est;
+      byName[k].cost += x.cost;
+      byName[k].chamber = '双舱';
+    }else{
+      byName[k] = x; order.push(k);
+    }
+  });
+  const kept = order.map(k=>byName[k]);
+
+  const byCat = {}; CATS.forEach(c=>byCat[c.k]=[]);
+  kept.forEach(x=>byCat[x.cat].push(x));
+  const total = kept.reduce((a,b)=>a+b.est, 0);
+  const cost  = kept.reduce((a,b)=>a + b.est/100*b.p, 0);
+  const excluded = (solvR ? solvR.excluded : []).concat(powdR ? powdR.excluded : []);
+
+  return {
+    items: kept, byCat: byCat, total: total, cost: cost,
+    knownCnt: kept.filter(x=>x.known).length,
+    line: solvR ? solvR.line : -1,
+    lineName: solvR ? solvR.lineName : '',
+    overflow: false,
+    catKey: catKey || 'powder', catName: profileOf(catKey).n,
+    excluded: excluded, phase: {hasWater:true, hasOil:false},
+    conflict: false, dual: true, dualShare: DUAL_SHARE,
+    costSolv: solvR ? solvR.cost : 0,      // 溶媒相 元/kg
+    costPowd: powdR ? powdR.cost : 0       // 粉末相 元/kg
+  };
+}
+
+/* 入口：先清洗 + 判双舱，再决定单舱 / 双舱推演 */
+function analyze(text, catKey){
+  const P = parse(text) || {names:[], segSolv:[], segPowd:[], traceSet:{}};
+  // 强制双舱：只要原文里同时出现「溶酶液」和「冻干粉」字样（不论是否分行/带冒号/带微量标签）
+  const rawText = String(text||'');
+  const hasSolvWord = /溶酶液|溶媒|溶解液|溶媒液/.test(rawText);
+  const hasPowdWord = /冻干粉|冻干粉末/.test(rawText);
+  if(hasSolvWord && hasPowdWord){
+    let S = P.segSolv.slice(), W = P.segPowd.slice();
+    // 兜底：极端排版下可能没解析出舱体，按关键字所在行强行归属
+    if(!S.length || !W.length){
+      const lines = rawText.replace(/\r/g,'\n').split('\n');
+      let cur = null; const s2 = [], w2 = [];
+      lines.forEach(function(ln){
+        if(/溶酶液|溶媒|溶解液|溶媒液/.test(ln)){ cur='solv'; ln = ln.replace(/^[^:：]{0,12}[:：]/,''); }
+        else if(/冻干粉|冻干粉末/.test(ln)){ cur='powd'; ln = ln.replace(/^[^:：]{0,12}[:：]/,''); }
+        if(!ln) return;
+        ln.split(/[、，；;]/).forEach(function(t){
+          t = t.replace(/^[^:：]{0,12}[:：]/,'').trim();
+          if(!t) return;
+          if(cur==='solv') s2.push(t); else if(cur==='powd') w2.push(t);
+        });
+      });
+      if(!S.length) S = dedupeNames(s2);
+      if(!W.length) W = dedupeNames(w2);
+    }
+    if(S.length && W.length){
+      const d = analyzeDual({names:P.names, segSolv:S, segPowd:W, traceSet:P.traceSet}, catKey);
+      if(d) return d;
+    }
+  }
+  return analyzeCore(P.names, catKey, P.traceSet);
+}
+
+/* =========================================================================
+   5. 渲染
+   ========================================================================= */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt = (n,d)=>{
+  d = d===undefined?2:d;
+  const v = Number(n)||0;
+  return (v>=1 ? v.toFixed(Math.min(d,2)) : v.toFixed(d<3?3:d)).replace(/\.?0+$/,'');
+};
+
+let LAST = null;
+
+/* 右侧结果面板快照：{out: 已渲染的 innerHTML, result: 结构化结果}
+   点击「拆解分析」时更新；刷新时直接回填，不再跑计算引擎 */
+let SNAP = {out:'', result:null};
+
+/* 右侧展示视图：card = 按体系卡片网格（默认） / table = 按法规 0.1% 双表 */
+let VIEW = 'card';
+
+/* ---- 规格：任意数值 + g/ml（ml 按密度 1 g/ml 折算） ---- */
+function sizeInfo(){
+  const raw = Number($('#sizeVal').value);
+  const num = (isFinite(raw) && raw > 0) ? raw : 50;
+  const unit = ($('#sizeUnit') && $('#sizeUnit').value) || 'g';
+  return {num:num, unit:unit, grams:num};   // 1 g/ml → 数值即克重
+}
+function numStr(n){
+  return Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : String(Number(n.toFixed(2)));
+}
+function sizeLabel(s){
+  return s.unit === 'ml'
+    ? numStr(s.num) + ' ml（按 1 g/ml 折算 ' + numStr(s.grams) + ' g）'
+    : numStr(s.num) + ' g';
+}
+/* 冻干粉「按对」规格：溶媒液 ml + 冻干粉 g */
+function pairInfo(){
+  const ml = Number($('#solvMl') && $('#solvMl').value);
+  const g  = Number($('#powdG')  && $('#powdG').value);
+  return {
+    ml: (isFinite(ml) && ml > 0) ? ml : 3,
+    g:  (isFinite(g)  && g  > 0) ? g  : 0.1
+  };
+}
+/* 是否走「元/对」计价（冻干粉剂型） */
+function isPairMode(R){
+  return !!(R && R.dual && (R.catKey === 'powder' || $('#catSel').value === 'powder'));
+}
+/* 单对成本 = 溶媒(ml→g) × 溶媒元/kg + 粉剂(g) × 粉剂元/kg */
+function pairCost(R){
+  const p = pairInfo();
+  return {
+    ml:p.ml, g:p.g,
+    solv: p.ml / 1000 * (R.costSolv || 0),
+    powd: p.g  / 1000 * (R.costPowd || 0),
+    total: p.ml / 1000 * (R.costSolv || 0) + p.g / 1000 * (R.costPowd || 0)
+  };
+}
+
+/* ---- 复制到配方研发工作台：Tab 分隔，一行一成分 ---- */
+function fallbackCopy(text, ok){
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly','');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, ta.value.length);
+    const done = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if(done) ok(); else toast('复制失败，可改用「导出 TXT」后再复制');
+  }catch(e){ toast('复制失败：' + e.message); }
+}
+function copyWorkbench(){
+  if(!LAST) return;
+  flushDraft();   // 复制前先把可能还挂在防抖里的草稿补写，确保结果与其来源文本一致
+  const seg = splitByReg(LAST);
+  const lines = ['一、主成分表（添加量 > 0.1%）'];
+  const row = function(x){
+    const a = [x.name, fmt(x.est, 3), String(x.p), catOf(x).n];
+    if(isUltra(x)) a.push('(极微量)');
+    return a.join('\t');
+  };
+  seg.main.forEach(x=>lines.push(row(x)));
+  lines.push('二、其他微量成分（添加量 ≤ 0.1%）');
+  seg.trace.forEach(x=>lines.push(row(x)));
+  const tsv = lines.join('\n');
+  const done = function(){
+    const btn = $('#btnCopy');
+    if(btn){ btn.textContent = '已复制 ✓'; setTimeout(function(){ btn.textContent = '复制配方到工作台'; }, 1800); }
+    toast('配方已复制！请打开您的配方研发工作台，点击「粘贴导入」即可一键建方。');
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(tsv).then(done).catch(function(){ fallbackCopy(tsv, done); });
+  }else{
+    fallbackCopy(tsv, done);
+  }
+}
+
+/* ---- 未收录原料清单导出（CSV：中文名,INCI名,拆解分类） ---- */
+function splitName(s){
+  const t = String(s || '');
+  // 1) 括号里的拉丁文 = 显式 INCI 标注，如「透明质酸钠（Sodium Hyaluronate）」
+  const m = t.match(/[（(]([^）)]*)[）)]/);
+  if(m && /[A-Za-z]/.test(m[1])){
+    return {cn: t.replace(m[0], '').trim() || t.trim(), inci: m[1].trim()};
+  }
+  // 2) 纯拉丁文（无中文）：整体作为 INCI，中文名留空由你补
+  if(!/[\u4e00-\u9fa5]/.test(t)) return {cn: '', inci: t.trim()};
+  // 3) 中文 + 空格 + 拉丁后缀，如「某某原料 Sodium Hyaluronate」
+  const sp = t.match(/^(.*?)\s+([A-Za-z][A-Za-z0-9 ,\-\/\.%+]*)$/);
+  if(sp) return {cn: sp[1].trim(), inci: sp[2].trim()};
+  // 4) 中文名尾部的单个字母/短编号（如「某某新原料A」）视为名称一部分，不拆
+  return {cn: t.trim(), inci: ''};
+}
+function csvCell(v){
+  const s = String(v === undefined || v === null ? '' : v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function exportMissing(){
+  if(!LAST) return;
+  const miss = LAST.items.filter(x=>!x.known);
+  if(!miss.length){ toast('本次拆解没有未收录成分'); return; }
+  const rows = ['中文名,INCI名,拆解分类'];
+  miss.forEach(function(x){
+    const s = splitName(x.name);
+    rows.push([csvCell(s.cn), csvCell(s.inci), csvCell((CATMAP[x.cat] || {n:'其他'}).n)].join(','));
+  });
+  download(new Blob(['\ufeff' + rows.join('\r\n')], {type:'text/csv;charset=utf-8'}),
+           '未收录原料清单_' + stamp() + '.csv');
+  toast('已导出 ' + miss.length + ' 条未收录原料，可整理后导入本地原料库');
+}
+
+/* ---- 法规分段：《化妆品标签管理办法》0.1% 分界线（仅影响展示与导出，不影响底层推演） ---- */
+const TRACE_LIMIT = 0.1;          // >0.1% 主成分；≤0.1% 其他微量成分
+const ULTRA_LIMIT = 0.001;        // <0.001% 标记「极微量」
+function splitByReg(R){
+  const a = R.items.filter(x=>x.est >  TRACE_LIMIT).sort((p,q)=>q.est-p.est);
+  const b = R.items.filter(x=>x.est <= TRACE_LIMIT).sort((p,q)=>q.est-p.est);
+  return {main:a, trace:b};
+}
+function catOf(x){ return CATMAP[x.cat] || {n:'其他', c:'#8E8E93'}; }
+function segSum(arr){ return arr.reduce((a,b)=>a+b.est, 0); }
+function isUltra(x){ return x.est < ULTRA_LIMIT; }
+
+/* 一张分段表（复用现有卡片样式，不新增 CSS） */
+function segTable(title, en, arr, color){
+  if(!arr.length){
+    return `<div class="card"><div class="card-h">
+      <span class="dot" style="background:${color}"></span>
+      <div><div class="nm">${title}</div><div class="en">${en}</div></div>
+      <div class="rt"><div class="p">0 种</div><div class="c">无</div></div>
+    </div><div class="card-desc">本配方未推演出属于该分段的成分</div></div>`;
+  }
+  let s = `<div class="card">
+    <div class="card-h">
+      <span class="dot" style="background:${color}"></span>
+      <div><div class="nm">${title}</div><div class="en">${en}</div></div>
+      <div class="rt"><div class="p">${arr.length} 种</div><div class="c">合计 ${fmt(segSum(arr),2)}%</div></div>
+    </div>
+    <div class="card-desc">按推演浓度降序排列　·　标注「极微量」者推演浓度 &lt; 0.001%</div>
+    <div class="card-b">`;
+  arr.forEach((x,i)=>{
+    const c = catOf(x);
+    const w = Math.min(100, Math.max(3, ((x.est - x.min) / Math.max(x.max - x.min, 0.0001)) * 100));
+    s += `<div class="ing">
+      <div class="ing-t">
+        <span class="ing-n">${String(i+1).padStart(2,'0')}　${esc(x.name)}</span>
+        ${isUltra(x) ? '<span class="tag">极微量</span>' : ''}
+        ${x.labelTrace ? '<span class="tag">微量</span>' : ''}
+        ${x.chamber ? '<span class="tag">'+x.chamber+'</span>' : ''}
+        ${x.known ? '' : '<span class="tag unk">未收录</span>'}
+        <span class="tag" style="background:${c.c}14;color:${c.c}">${c.n}</span>
+        <span class="ing-e">${fmt(x.est, x.est<0.05?3:2)}%</span>
+      </div>
+      <div class="ing-m">
+        <span class="bar"><i class="gh" style="width:100%"></i><i style="width:${w}%;background:${c.c}"></i></span>
+        <span class="rng">${fmt(x.min,2)}–${fmt(x.max,2)}%</span>
+      </div>
+    </div>`;
+  });
+  return s + `</div></div>`;
+}
+
+/* 一行成分（卡片视图用；isTrace 时做轻量弱化） */
+function ingRow(x, isTrace){
+  const c = catOf(x);
+  const w = Math.min(100, Math.max(3, ((x.est - x.min) / Math.max(x.max - x.min, 0.0001)) * 100));
+  return `<div class="ing${isTrace ? ' ing-trace' : ''}">
+    <div class="ing-t">
+      <span class="ing-n">${esc(x.name)}</span>
+      ${isUltra(x) ? '<span class="tag">极微量</span>' : ''}
+      ${x.labelTrace ? '<span class="tag">微量</span>' : ''}
+      ${x.chamber ? '<span class="tag">'+x.chamber+'</span>' : ''}
+      ${x.known ? '' : '<span class="tag unk">未收录</span>'}
+      <span class="ing-e">${fmt(x.est, x.est<0.05?3:2)}%</span>
+    </div>
+    <div class="ing-m">
+      <span class="bar"><i class="gh" style="width:100%"></i><i style="width:${w}%;background:${c.c}"></i></span>
+      <span class="rng">${fmt(x.min,2)}–${fmt(x.max,2)}%</span>
+    </div>
+  </div>`;
+}
+
+/* 一张体系卡片：卡内按浓度降序，并在 0.1% 处插入极简虚线分界 */
+function catCard(c, pct){
+  const arr = c.arr.slice().sort((a,b)=>b.est-a.est);
+  const main  = arr.filter(x=>x.est >  TRACE_LIMIT);
+  const trace = arr.filter(x=>x.est <= TRACE_LIMIT);
+  let s = `<div class="card">
+    <div class="card-h">
+      <span class="dot" style="background:${c.c}"></span>
+      <div><div class="nm">${c.n}</div><div class="en">${c.en}</div></div>
+      <div class="rt"><div class="p">${fmt(c.sum,2)}%</div><div class="c">${arr.length} 种 · 占 ${fmt(pct,1)}%${trace.length ? ' · 微量 ' + trace.length : ''}</div></div>
+    </div>
+    <div class="card-desc">${c.d}</div>
+    <div class="card-b">`;
+  s += main.map(x=>ingRow(x, false)).join('');
+  if(trace.length){
+    s += `<div class="ing-sep"><span>以下 ${trace.length} 项 ≤0.1% 微量成分</span></div>`;
+    s += trace.map(x=>ingRow(x, true)).join('');
+  }
+  return s + `</div></div>`;
+}
+
+/* 右上角视图切换控件 */
+function viewSwitch(){
+  return `<div class="seg">
+    <button id="vCard" class="${VIEW === 'card' ? 'on' : ''}">按体系查看</button>
+    <button id="vTable" class="${VIEW === 'table' ? 'on' : ''}">按法规查看</button>
+  </div>`;
+}
+
+/* =========================================================================
+   区块标题内联图标（纯展示常量，18×18，不参与任何推演 / 成本计算）
+   ========================================================================= */
+const SEC_ICON = {
+  /* 网格 / 架构 */
+  arch : '<svg class="t-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h11"/><path d="M3 18h6"/></svg>',
+  /* 烧瓶 / 体系 */
+  flask: '<svg class="t-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3V8.6L5.2 17.2Q4.2 18.9 6 18.9H18Q19.8 18.9 18.8 17.2L14 8.6V3"/><path d="M8.2 3h7.6"/><path d="M6.9 15.4h10.2"/></svg>',
+  /* 钱币 / 成本 */
+  coin : '<svg class="t-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.6 8.4L12 12l3.4-3.6"/><path d="M12 12v5.2"/><path d="M9.2 13.6h5.6"/><path d="M9.2 16.2h5.6"/></svg>',
+  /* 文档 / 清单 */
+  sheet: '<svg class="t-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5"/><path d="M8.2 13h7.6"/><path d="M8.2 17h4.8"/></svg>'
+};
+
+function render(R){
+  const size = sizeInfo();
+  const perKg = R.cost;
+  const perUnit = perKg * size.grams/1000;
+
+  let h = '';
+  const pair = isPairMode(R) ? pairCost(R) : null;
+  if(pair) R.pair = pair;              // 写入结果，供导出复用
+
+  // 双舱识别成功 → 绿色提示（不再显示物理矛盾黄条）
+  if(R.dual){
+    h += `<div class="wbench" style="margin-bottom:18px">已成功识别【溶媒相】与【冻干粉相】双舱体系，已自动按比例拆解推演。</div>`;
+  }
+  // 顶部黄色警告：剂型特征矛盾（含水/含油配方却选了无水剂型）
+  else if(R.conflict){
+    h += `<div class="warn">检测到该配方含有大量水相/油相，与所选无水剂型（${R.catName}）物理矛盾，推演结果仅供逆向拆解参考。</div>`;
+  }
+
+  // 顶部：一键导入工作台 + 未收录清单导出
+  const missN = R.items.filter(x=>!x.known).length;
+  h += `<div class="wbench">
+    <button class="btn btn-primary btn-lg" id="btnCopy">复制配方到工作台</button>
+    ${missN ? `<button class="btn btn-lg" id="btnMiss">导出未收录清单 CSV（${missN}）</button>` : ''}
+    <span class="wb-hint">Tab 分隔：成分名 / 推演浓度% / 参考单价(元/kg) / 拆解分类　共 ${R.items.length} 行${missN ? '　·　有 ' + missN + ' 个成分未收录' : ''}</span>
+  </div>`;
+
+  // 顶部 KPI
+  h += `<div class="strip">
+    <div class="kpi"><div class="k">成分总数</div><div class="v">${R.items.length}<small>种</small></div></div>
+    <div class="kpi"><div class="k">库内识别</div><div class="v">${R.knownCnt}<small>/${R.items.length}</small></div></div>
+    <div class="kpi"><div class="k">1% 分界线</div><div class="v">${R.line>0?('第 '+R.line+' 位'):'未检出'}</div></div>
+    <div class="kpi"><div class="k">浓度合计</div><div class="v">${fmt(R.total,1)}<small>%</small></div></div>
+    <div class="kpi"><div class="k">原料成本</div><div class="v">${pair ? fmt(pair.total,3) : fmt(perKg,1)}<small>${pair ? '元/对' : '元/kg'}</small></div></div>
+  </div>`;
+
+  if(R.line < 0){
+    h += `<div class="warn">未识别到明显的 1% 分界成分（防腐剂 / 增稠剂 / 香精等）。已全部按 &gt;1% 主体处理，浓度推演偏差会偏大，建议补充完整成分表。</div>`;
+  }
+
+  // 架构总览
+  const catStat = CATS.map(c=>{
+    const arr = R.byCat[c.k]||[];
+    const sum = arr.reduce((a,b)=>a+b.est,0);
+    return {...c, arr, sum, cost:arr.reduce((a,b)=>a+b.cost,0)};
+  }).filter(c=>c.arr.length).sort((a,b)=>b.sum-a.sum);
+
+  h += `<div class="sec-t">${SEC_ICON.arch}配方架构总览 <span class="sub">点击图例仅查看该体系</span></div>
+  <div class="stack">`;
+  catStat.forEach(c=>{
+    const pct = R.total>0 ? c.sum/R.total*100 : 0;
+    h += `<i style="width:${Math.max(pct,0.6)}%;background:${c.c}" title="${c.n} ${fmt(pct,1)}%"></i>`;
+  });
+  h += `</div><div class="legend">`;
+  catStat.forEach(c=>{
+    const pct = R.total>0 ? c.sum/R.total*100 : 0;
+    h += `<span><b style="background:${c.c}"></b>${c.n} ${fmt(pct,1)}%</span>`;
+  });
+  h += `</div>`;
+
+  // 成分展示：卡片网格（默认） 或 法规双表
+  const seg = splitByReg(R);
+  if(VIEW === 'table'){
+    h += `<div class="sec-t">${SEC_ICON.sheet}成分表 <span class="sub">按《化妆品标签管理办法》0.1% 分段</span>${viewSwitch()}</div>`;
+    h += segTable('一、主成分表（添加量 > 0.1%）', 'Main Ingredients · >0.1%', seg.main, '#17A45B');
+    h += `<div style="height:14px"></div>`;
+    h += segTable('二、其他微量成分（添加量 ≤ 0.1%）', 'Trace Ingredients · ≤0.1%', seg.trace, '#8E8E93');
+  }else{
+    h += `<div class="sec-t">${SEC_ICON.flask}体系拆解 <span class="sub">按体系分组 · 卡内淡虚线即 0.1% 法规分界</span>${viewSwitch()}</div><div class="grid">`;
+    catStat.forEach(c=>{
+      const pct = R.total>0 ? c.sum/R.total*100 : 0;
+      h += catCard(c, pct);
+    });
+    h += `</div>`;
+  }
+
+  // 成本
+  const drivers = R.items.slice().sort((a,b)=>b.cost-a.cost).slice(0,6);
+  const dMax = Math.max(...drivers.map(d=>d.cost), 0.0001);
+  if(pair){
+    h += `<div class="sec-t">${SEC_ICON.coin}极简原料成本估算 <span class="sub">按「对」计价：溶媒液 ${pair.ml} ml + 冻干粉 ${pair.g} g</span></div>
+    <div class="cost">
+      <div class="cost-top">
+        <div>
+          <div class="cost-big">${fmt(pair.total,3)}<small>元 / 对</small></div>
+          <div class="cost-u">单对 = 溶媒液成本 + 冻干粉成本</div>
+        </div>
+        <div class="cost-sub">
+          <div class="i"><div class="k">溶媒液 ${pair.ml} ml</div><div class="v">${fmt(pair.solv,3)} 元</div></div>
+          <div class="i"><div class="k">冻干粉 ${pair.g} g</div><div class="v">${fmt(pair.powd,3)} 元</div></div>
+          <div class="i"><div class="k">溶媒 ${fmt(R.costSolv,1)} 元/kg｜粉剂 ${fmt(R.costPowd,1)} 元/kg</div><div class="v">两舱分别核算</div></div>
+        </div>
+      </div>`
+      + `<div class="drivers"><h4>成本驱动 TOP ${drivers.length}</h4>`;
+    drivers.forEach(d=>{
+      h += `<div class="dv">
+        <span class="n" title="${esc(d.name)}">${esc(d.name)}</span>
+        <span class="b"><i style="width:${(d.cost/dMax*100).toFixed(1)}%"></i></span>
+        <span class="v">${fmt(d.cost * (pair.ml + pair.g) / 1000, 4)} 元/对</span>
+      </div>`;
+    });
+    h += `</div></div>`;
+  }else{
+  h += `<div class="sec-t">${SEC_ICON.coin}极简原料成本估算 <span class="sub">仅内容物原料，不含包材 / 加工 / 损耗 / 税费</span></div>
+  <div class="cost">
+    <div class="cost-top">
+      <div>
+        <div class="cost-big">${fmt(perKg,1)}<small>元 / kg</small></div>
+        <div class="cost-u">配方 100 份原料成本合计</div>
+      </div>
+      <div class="cost-sub">
+        <div class="i"><div class="k">单件 ${sizeLabel(size)} 内容物</div><div class="v">${fmt(perUnit,2)} 元</div></div>
+        <div class="i"><div class="k">1000 件投料</div><div class="v">${fmt(perKg*size.grams,0)} 元</div></div>
+        <div class="i"><div class="k">成本占比最高</div><div class="v">${drivers.length?esc(drivers[0].name):'—'}</div></div>
+      </div>
+    </div>
+    <div class="drivers">
+      <h4>成本驱动 TOP ${drivers.length}</h4>`;
+  drivers.forEach(d=>{
+    h += `<div class="dv">
+      <span class="n" title="${esc(d.name)}">${esc(d.name)}</span>
+      <span class="b"><i style="width:${(d.cost/dMax*100).toFixed(1)}%"></i></span>
+      <span class="v">${fmt(d.cost,2)} 元/kg</span>
+    </div>`;
+  });
+  h += `</div></div>`;
+  }
+
+  h += `<div class="disc">
+    <b>方法与口径：</b>① 按中文关键词与别名将成分归入 8 大体系；② 以“防腐剂/增稠剂/香精/螯合剂”等典型 ≤1% 成分首次出现的位置作为 1% 分界线；
+    ③ 分界线之前按序位几何衰减（公比 0.30）并与该原料的行业常用值取均值，之后取常用值并轻微衰减；④ 所有结果强制收敛到内置区间内，基质（水）吸收余量。
+    <br><b>参考价：</b>原料级市场参考价（元/kg），多数为常规采购量级的公开区间，波动较大，仅用于结构级成本排序。
+    <br><b>免责：</b>以上浓度均为基于标签顺序的<b>推演估算</b>，非实测值，不可作为配方合规或宣称依据；竞品真实配方的实际浓度、原料等级与供应商价格请以送样检测与询价为准。
+  </div>`;
+
+  $('#out').innerHTML = h;
+  LAST = R;
+  SNAP.out = h;          // 记录结果页快照，供刷新后直接回填
+  SNAP.result = R;
+  const bc = $('#btnCopy');
+  if(bc) bc.addEventListener('click', copyWorkbench);
+  const bm = $('#btnMiss');
+  if(bm) bm.addEventListener('click', exportMissing);
+  // 视图切换按钮不再逐个绑定：统一由 #out 上的事件委托处理（见文件末尾 bindViewSwitch）
+  $('#btnDocx').disabled = false;
+  $('#btnTxt').disabled = false;
+}
+
+/* =========================================================================
+   6. 导出 — TXT
+   ========================================================================= */
+function pad(s,n){
+  s = String(s);
+  let w = 0;
+  for(const ch of s) w += /[\u4e00-\u9fa5\uff00-\uffef]/.test(ch)?2:1;
+  return s + ' '.repeat(Math.max(0, n-w));
+}
+function buildTxt(R, size){
+  const L = [];
+  const hr = '='.repeat(76);
+  const line = '-'.repeat(76);
+  L.push(hr);
+  L.push('竞品配方逆向拆解报告');
+  L.push('生成时间：' + new Date().toLocaleString('zh-CN'));
+  L.push('生成工具：竞品配方逆向拆解器（本地离线）');
+  L.push(hr);
+  L.push('');
+  L.push('【一、总览】');
+  L.push('  成分总数：' + R.items.length + ' 种');
+  L.push('  库内识别：' + R.knownCnt + ' 种（' + (R.knownCnt/R.items.length*100).toFixed(0) + '%）');
+  L.push('  产品品类：' + (R.catName || '其他') + '（推演基准已按品类修正）');
+  L.push('  1% 分界线：' + (R.line>0 ? ('第 ' + R.line + ' 位（' + (R.lineName||'') + ' 起为 ≤1% 区）') : '未检出'));
+  L.push('  浓度合计：' + fmt(R.total,1) + '%');
+  L.push('');
+
+  const catStat = CATS.map(c=>{
+    const arr = R.byCat[c.k]||[];
+    return {n:c.n, en:c.en, arr, sum:arr.reduce((a,b)=>a+b.est,0), cost:arr.reduce((a,b)=>a+b.cost,0)};
+  }).filter(c=>c.arr.length).sort((a,b)=>b.sum-a.sum);
+
+  L.push('【二、体系占比】');
+  L.push(line);
+  L.push(pad('体系',18)+pad('English',18)+pad('成分数',8)+pad('估算占比',12)+'成本(元/kg)');
+  L.push(line);
+  catStat.forEach(c=>{
+    const pct = R.total>0?c.sum/R.total*100:0;
+    L.push(pad(c.n,18)+pad(c.en,18)+pad(c.arr.length+' 种',8)+pad(fmt(pct,2)+'%',12)+fmt(c.cost,2));
+  });
+  L.push(line);
+  L.push('');
+
+  const seg = splitByReg(R);
+  const head = pad('序号',6)+pad('成分名称',30)+pad('推演浓度',12)+pad('行业常用区间',20)+pad('参考价(元/kg)',14)+'拆解分类    备注';
+  const rows = arr => { arr.forEach((x,i)=>{
+      const tag = (x.known?'':'未收录 ') + (isUltra(x)?'(极微量)':'');
+      L.push(pad(String(i+1),6)+pad(x.name,30)+pad(fmt(x.est,3)+'%',12)+pad(fmt(x.min,2)+'% - '+fmt(x.max,2)+'%',20)
+             +pad(fmt(x.p,1),14)+pad(catOf(x).n,12)+tag);
+    }); };
+
+  L.push('【三、成分表（按《化妆品标签管理办法》0.1% 分段）】');
+  L.push('');
+  L.push('一、主成分表（添加量 > 0.1%）　共 ' + seg.main.length + ' 种，合计 ' + fmt(segSum(seg.main),2) + '%');
+  L.push(line);
+  L.push(head);
+  L.push(line);
+  rows(seg.main);
+  L.push('');
+  L.push('二、其他微量成分（添加量 ≤ 0.1%）　共 ' + seg.trace.length + ' 种，合计 ' + fmt(segSum(seg.trace),2) + '%');
+  L.push(line);
+  L.push(head);
+  L.push(line);
+  rows(seg.trace);
+  L.push('');
+
+  const perKg = R.cost, perUnit = perKg*size.grams/1000;
+  L.push('【四、极简原料成本估算】');
+  L.push(line);
+  L.push('  原料成本（每 1 kg 内容物）：' + fmt(perKg,2) + ' 元');
+  L.push('  单件 ' + sizeLabel(size) + ' 内容物原料成本：' + fmt(perUnit,2) + ' 元');
+  L.push('  1000 件投料原料成本：' + fmt(perKg*size.grams,0) + ' 元');
+  L.push('');
+  L.push('  成本驱动 TOP 6：');
+  R.items.slice().sort((a,b)=>b.cost-a.cost).slice(0,6).forEach(d=>{
+    L.push('    ' + pad(d.name,30) + pad(fmt(d.est,3)+'%',10) + '→ ' + fmt(d.cost,2) + ' 元/kg');
+  });
+  L.push('');
+  L.push(hr);
+  L.push('说明：浓度为基于标签排序与行业常用区间的推演估算值，非实测；');
+  L.push('成本仅含内容物原料，不含包材、加工、损耗与税费。仅供竞品结构对标参考。');
+  L.push(hr);
+  return L.join('\r\n');
+}
+
+/* =========================================================================
+   7. 导出 — 真正的 .docx（纯前端 Zip STORE 打包）
+   ========================================================================= */
+const CRC_T = (()=>{
+  const t = new Uint32Array(256);
+  for(let n=0;n<256;n++){
+    let c = n;
+    for(let k=0;k<8;k++) c = (c & 1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1);
+    t[n] = c>>>0;
+  }
+  return t;
+})();
+function crc32(u8){
+  let c = 0xFFFFFFFF;
+  for(let i=0;i<u8.length;i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c>>>8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files){
+  const enc = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  files.forEach(f=>{
+    const nameB = enc.encode(f.name), dataB = f.data;
+    const crc = crc32(dataB);
+    const lh = new Uint8Array(30 + nameB.length);
+    const dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true);
+    dv.setUint16(6, 0x0800, true);
+    dv.setUint16(8, 0, true);
+    dv.setUint16(10, 0x6000, true);
+    dv.setUint16(12, 0x5A21, true);
+    dv.setUint32(14, crc, true);
+    dv.setUint32(18, dataB.length, true);
+    dv.setUint32(22, dataB.length, true);
+    dv.setUint16(26, nameB.length, true);
+    dv.setUint16(28, 0, true);
+    lh.set(nameB, 30);
+    chunks.push(lh, dataB);
+
+    const cd = new Uint8Array(46 + nameB.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0x6000, true);
+    cv.setUint16(14, 0x5A21, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, dataB.length, true);
+    cv.setUint32(24, dataB.length, true);
+    cv.setUint16(28, nameB.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    cd.set(nameB, 46);
+    central.push(cd);
+
+    offset += lh.length + dataB.length;
+  });
+  const cdSize = central.reduce((a,b)=>a+b.length,0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, central.length, true);
+  ev.setUint16(10, central.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+  return new Blob(chunks.concat(central, [eocd]), {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+
+const XE = s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function R_(t,o){
+  o = o||{};
+  let pr = '<w:rFonts w:ascii="微软雅黑" w:eastAsia="微软雅黑" w:hAnsi="微软雅黑"/>';
+  if(o.b) pr += '<w:b/>';
+  if(o.color) pr += `<w:color w:val="${o.color}"/>`;
+  if(o.sz) pr += `<w:sz w:val="${o.sz}"/>`;
+  return `<w:r><w:rPr>${pr}</w:rPr><w:t xml:space="preserve">${XE(t)}</w:t></w:r>`;
+}
+function P_(runs,o){
+  o = o||{};
+  let pr = '';
+  if(o.align) pr += `<w:jc w:val="${o.align}"/>`;
+  if(o.spaceAfter!==undefined || o.spaceBefore!==undefined)
+    pr += `<w:spacing w:before="${o.spaceBefore||0}" w:after="${o.spaceAfter||60}"/>`;
+  return `<w:p>${pr?`<w:pPr>${pr}</w:pPr>`:''}${Array.isArray(runs)?runs.join(''):runs}</w:p>`;
+}
+function TBL_(cols, rows){
+  const borders = `<w:tblBorders>`
+    + ['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="C9D2CD"/>`).join('')
+    + `</w:tblBorders>`;
+  let s = `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/>${borders}<w:tblLayout w:type="fixed"/></w:tblPr>`
+        + `<w:tblGrid>${cols.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+  rows.forEach((row,ri)=>{
+    let trPr = '';
+    if(ri===0) trPr = '<w:trPr><w:tblHeader/></w:trPr>';
+    s += `<w:tr>${trPr}` + row.map((cell,ci)=>{
+      const isHead = ri===0;
+      const tcPr = `<w:tcPr><w:tcW w:w="${cols[ci]}" w:type="dxa"/>`
+        + (isHead?`<w:shd w:val="clear" w:color="auto" w:fill="E8F5EE"/>`:'')
+        + `<w:vAlign w:val="center"/></w:tcPr>`;
+      const pPr = `<w:pPr><w:spacing w:before="40" w:after="40"/>` + (ci>0?`<w:jc w:val="right"/>`:'') + `</w:pPr>`;
+      return `<w:tc>${tcPr}<w:p>${pPr}${R_(cell,{b:isHead,sz:isHead?20:19,color:isHead?'0E7C42':'2B2F33'})}</w:p></w:tc>`;
+    }).join('') + `</w:tr>`;
+  });
+  return s + '</w:tbl>';
+}
+
+function buildDocxXml(R, size){
+  let b = '';
+  // 标题
+  b += P_(R_('竞品配方逆向拆解报告',{b:true,sz:36,color:'0E7C42'}),{align:'center',spaceAfter:40});
+  b += P_(R_('生成时间：'+new Date().toLocaleString('zh-CN')+'　|　生成工具：竞品配方逆向拆解器（本地离线运行）',{sz:18,color:'8A9298'}),{align:'center',spaceAfter:240});
+
+  // 一、总览
+  b += P_(R_('一、拆解总览',{b:true,sz:26,color:'2B2F33'}),{spaceBefore:120,spaceAfter:120});
+  b += TBL_([2400,2400,2400,2200],[
+    ['成分总数','库内识别','1% 分界线','浓度合计'],
+    [R.items.length+' 种', R.knownCnt+' / '+R.items.length+' 种',
+     R.line>0?('第 '+R.line+' 位（'+(R.lineName||'')+'）'):'未检出',
+     fmt(R.total,1)+'%']
+  ]);
+  b += P_('',{spaceAfter:60});
+
+  b += P_(R_('产品品类：' + (R.catName || '其他') + '（各体系推演基准已按品类系数修正）',{sz:19,color:'5A6268'}),{spaceAfter:140});
+
+  // 二、体系占比
+  const catStat = CATS.map(c=>{
+    const arr = R.byCat[c.k]||[];
+    return {n:c.n, en:c.en, arr, sum:arr.reduce((a,x)=>a+x.est,0), cost:arr.reduce((a,x)=>a+x.cost,0)};
+  }).filter(c=>c.arr.length).sort((a,b)=>b.sum-a.sum);
+
+  b += P_(R_('二、配方架构总览',{b:true,sz:26,color:'2B2F33'}),{spaceBefore:160,spaceAfter:120});
+  b += TBL_([2400,2400,1400,1600,1600],[
+    ['体系','English','成分数','估算占比','成本(元/kg)']
+  ].concat(catStat.map(c=>{
+    const pct = R.total>0?c.sum/R.total*100:0;
+    return [c.n, c.en, c.arr.length+' 种', fmt(pct,2)+'%', fmt(c.cost,2)];
+  })));
+  b += P_('',{spaceAfter:60});
+
+  // 三、成分表（法规 0.1% 分段）
+  const segX = splitByReg(R);
+  b += P_(R_('三、成分表（按《化妆品标签管理办法》0.1% 分段）',{b:true,sz:26,color:'2B2F33'}),{spaceBefore:160,spaceAfter:120});
+  [['一、主成分表（添加量 > 0.1%）', segX.main], ['二、其他微量成分（添加量 ≤ 0.1%）', segX.trace]].forEach(function(sg){
+    const arr = sg[1];
+    b += P_(R_(sg[0] + '　共 ' + arr.length + ' 种，合计 ' + fmt(segSum(arr),2) + '%',{b:true,sz:21,color:'0E7C42'}),{spaceBefore:120,spaceAfter:60});
+    if(!arr.length){
+      b += P_(R_('（无属于该分段的成分）',{sz:19,color:'8E8E93'}),{spaceAfter:80});
+      return;
+    }
+    b += TBL_([600,2600,1300,1700,1400,1300],
+      [['#','成分名称','推演浓度','行业常用区间','参考价元/kg','拆解分类']
+      ].concat(arr.map(function(x,i){
+        return [String(i+1), x.name + (isUltra(x) ? '（极微量）' : ''), fmt(x.est,3)+'%',
+                fmt(x.min,2)+'–'+fmt(x.max,2)+'%', fmt(x.p,1), catOf(x).n];
+      }))
+    );
+    b += P_('',{spaceAfter:60});
+  });
+
+  // 四、成本
+  const perKg = R.cost, perUnit = perKg*size.grams/1000;
+  b += P_(R_('四、极简原料成本估算',{b:true,sz:26,color:'2B2F33'}),{spaceBefore:160,spaceAfter:120});
+  b += TBL_([2400,2400,2400,2200],[
+    ['原料成本(元/kg)', '单件 '+sizeLabel(size)+' 内容物', '1000 件投料', '成本最高原料'],
+    [fmt(perKg,2)+' 元', fmt(perUnit,2)+' 元', fmt(perKg*size.grams,0)+' 元',
+     (R.items.slice().sort((a,b)=>b.cost-a.cost)[0]||{name:'—'}).name]
+  ]);
+  b += P_(R_('成本驱动 TOP 6',{b:true,sz:21}),{spaceBefore:120,spaceAfter:60});
+  b += TBL_([3400,1800,1800,2400],
+    [['原料','估算浓度','参考价','贡献成本(元/kg)']
+    ].concat(R.items.slice().sort((a,b)=>b.cost-a.cost).slice(0,6).map(d=>
+      [d.name, fmt(d.est,3)+'%', fmt(d.p,1), fmt(d.cost,2)]
+    ))
+  );
+
+  // 说明
+  b += P_(R_('说明与免责',{b:true,sz:21,color:'8A9298'}),{spaceBefore:200,spaceAfter:60});
+  b += P_(R_('1. 浓度为依据标签降序排列规则与内置行业常用区间的推演估算值，非实测结果。',{sz:19,color:'5A6268'}),{spaceAfter:40});
+  b += P_(R_('2. 1% 分界线由防腐剂、增稠剂、香精、螯合剂等典型 ≤1% 成分的首现位置推定。',{sz:19,color:'5A6268'}),{spaceAfter:40});
+  b += P_(R_('3. 成本仅含内容物原料，不含包材、加工、损耗、检测与税费；价格为原料级市场参考价。',{sz:19,color:'5A6268'}),{spaceAfter:40});
+  b += P_(R_('4. 本报告仅供配方结构对标与立项参考，不作为合规或功效宣称依据。',{sz:19,color:'5A6268'}),{spaceAfter:40});
+
+  const doc =
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="851" w:footer="992" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return doc;
+}
+
+const CT = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+
+const RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+
+function buildDocxBlob(R, size){
+  const enc = new TextEncoder();
+  return zipStore([
+    {name:'[Content_Types].xml', data:enc.encode(CT)},
+    {name:'_rels/.rels',         data:enc.encode(RELS)},
+    {name:'word/document.xml',   data:enc.encode(buildDocxXml(R, size))}
+  ]);
+}
+
+/* =========================================================================
+   8. 下载 & 交互
+   ========================================================================= */
+function download(blob, filename){
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = u; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(u); a.remove(); }, 400);
+}
+function stamp(){
+  const d = new Date(), p = n=>String(n).padStart(2,'0');
+  return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());
+}
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>t.classList.remove('on'), 2000);
+}
+
+function run(){
+  const txt = $('#raw').value;
+  if(!txt.trim()){ toast('请先粘贴竞品全成分表'); $('#raw').focus(); return; }
+  const catKey = ($('#catSel') && $('#catSel').value) || 'other';
+  const R = analyze(txt, catKey);
+  if(!R){ toast('未解析到有效成分，请检查输入格式'); return; }
+  render(R);
+  writeDraft();          // 重新跑过分析，立即覆盖缓存（含结果页快照）
+  let msg = '拆解完成：' + R.items.length + ' 种成分 · ' + R.catName + '基准';
+  if(R.excluded && R.excluded.length){
+    msg += '（已按剂型物理约束剔除 ' + R.excluded.length + ' 项：' + R.excluded.slice(0,3).join('、') + (R.excluded.length>3?'…':'') + '）';
+  }
+  toast(msg);
+}
+
+const DEMO = '水、甘油、丁二醇、甜菜碱、角鲨烷、辛酸/癸酸甘油三酯、烟酰胺、鲸蜡硬脂醇、甘油硬脂酸酯、PEG-100 硬脂酸酯、聚二甲基硅氧烷、卡波姆、三乙醇胺、透明质酸钠、尿囊素、泛醇、对羟基苯乙酮、1,2-己二醇、EDTA 二钠、香精';
+const DEMO2 = '水、月桂醇聚醚硫酸酯钠、椰油酰胺丙基甜菜碱、月桂酰谷氨酸钠、氯化钠、椰油酰胺甲基 MEA、甘油、PEG-150 二硬脂酸酯、聚季铵盐-10、泛醇、柠檬酸、EDTA 二钠、卡波姆、三乙醇胺、苯氧乙醇、甲基异噻唑啉酮、香精';
+
+$('#btnRun').addEventListener('click', run);
+$('#btnClear').addEventListener('click', ()=>{
+  $('#raw').value='';
+  $('#out').innerHTML = `<div class="empty"><div class="ic">◎</div><h3>等待成分表输入</h3><p>在左侧粘贴竞品全成分表（按浓度降序），点击「拆解分析」，即可得到配方架构拆解、各成分浓度区间推演与原料成本估算。</p></div>`;
+  LAST=null; $('#btnDocx').disabled=true; $('#btnTxt').disabled=true;
+});
+$('#btnDemo').addEventListener('click', ()=>{
+  $('#raw').value = $('#raw').value.trim() ? DEMO2 : DEMO;
+  // 用 JS 直接赋值不会触发 input 事件，这里手动派发一次并立即落盘，
+  // 保证「载入示例 → 直接刷新」也能恢复（不等 1 秒防抖）
+  try{ $('#raw').dispatchEvent(new Event('input')); }catch(e){ scheduleSave(); }
+  flushDraft();
+  run();
+});
+$('#sizeVal').addEventListener('input', ()=>{ if(LAST) render(LAST); });
+$('#solvMl').addEventListener('input', ()=>{ if(LAST) render(LAST); });
+$('#powdG').addEventListener('input', ()=>{ if(LAST) render(LAST); });
+$('#sizeUnit').addEventListener('change', ()=>{ if(LAST) render(LAST); });
+function syncSizeUI(){
+  const isP = $('#catSel') && $('#catSel').value === 'powder';
+  const row = $('#sizeRow'), pairRow = $('#sizePair');
+  if(row) row.style.display = isP ? 'none' : '';
+  if(pairRow) pairRow.style.display = isP ? '' : 'none';
+}
+$('#catSel').addEventListener('change', ()=>{
+  syncSizeUI();
+  const tip = $('#catTip');
+  if(tip) tip.textContent = profileOf($('#catSel').value).d;
+  // 换品类 = 换推演基准：已有成分表就立即重算并覆盖缓存
+  if($('#raw').value.trim()) run(); else scheduleSave();
+});
+$('#raw').addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key==='Enter'){ e.preventDefault(); run(); } });
+
+$('#btnTxt').addEventListener('click', ()=>{
+  if(!LAST) return;
+  const t = buildTxt(LAST, sizeInfo());
+  download(new Blob(['\ufeff'+t], {type:'text/plain;charset=utf-8'}), '配方拆解报告_'+stamp()+'.txt');
+  toast('TXT 已导出');
+});
+$('#btnDocx').addEventListener('click', ()=>{
+  if(!LAST) return;
+  try{
+    download(buildDocxBlob(LAST, sizeInfo()), '配方拆解报告_'+stamp()+'.docx');
+    toast('Word 文档已导出');
+  }catch(err){ console.error(err); toast('导出失败：'+err.message); }
+});
+
+/* =========================================================================
+   9. 草稿自动保存 / 恢复（localStorage，1 秒防抖）
+   —— 仅持久化左侧输入参数，刷新后不自动执行拆解分析
+   ========================================================================= */
+const DRAFT_KEY = 'rfd_draft_v1';
+let saveTimer = null;
+
+function readDraft(){
+  try{
+    const s = localStorage.getItem(DRAFT_KEY);
+    if(!s) return null;
+    const d = JSON.parse(s);
+    return (d && typeof d === 'object') ? d : null;
+  }catch(e){ return null; }
+}
+function writeDraft(){
+  if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }  // 已立即落盘，撤掉挂起的防抖避免重复写
+  const base = {
+    raw: $('#raw').value || '',
+    cat: ($('#catSel') && $('#catSel').value) || 'other',
+    sizeVal: $('#sizeVal').value,
+    sizeUnit: $('#sizeUnit').value,
+    solvMl: ($('#solvMl') && $('#solvMl').value) || 3,
+    powdG:  ($('#powdG')  && $('#powdG').value)  || 0.1,
+    ts: Date.now()
+  };
+  const full = {raw:base.raw, cat:base.cat, sizeVal:base.sizeVal, sizeUnit:base.sizeUnit, ts:base.ts,
+                solvMl:base.solvMl, powdG:base.powdG,
+                view:VIEW, out:(SNAP && SNAP.out) || '', result:(SNAP && SNAP.result) || null};
+  try{
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(full));
+  }catch(e){
+    // 快照过大导致配额溢出时降级：只保输入，保证成分文本绝不丢失
+    try{
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({raw:base.raw, cat:base.cat,
+        sizeVal:base.sizeVal, sizeUnit:base.sizeUnit, ts:base.ts, view:VIEW, out:'', result:null}));
+    }catch(e2){ /* 隐私模式或不可写环境静默忽略，不影响主流程 */ }
+  }
+}
+function scheduleSave(){
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){ saveTimer = null; writeDraft(); }, 1000);
+}
+function flushDraft(){
+  if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; writeDraft(); }
+}
+function clearDraft(){
+  if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+  SNAP = {out:'', result:null};   // 结果快照一并作废，防止清空后被写回
+  try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+}
+function restoreDraft(){
+  const d = readDraft();
+  if(!d) return;
+
+  /* 1) 左侧输入参数 + 展示视图 */
+  if(d.view === 'table') VIEW = 'table';     // 默认仍是卡片视图
+  if(typeof d.raw === 'string') $('#raw').value = d.raw;
+  if(d.cat && $('#catSel')) $('#catSel').value = d.cat;
+  if(d.sizeVal !== undefined && d.sizeVal !== '') $('#sizeVal').value = d.sizeVal;
+  if(d.sizeUnit === 'g' || d.sizeUnit === 'ml') $('#sizeUnit').value = d.sizeUnit;
+  if(d.solvMl !== undefined && $('#solvMl')) $('#solvMl').value = d.solvMl;
+  if(d.powdG  !== undefined && $('#powdG'))  $('#powdG').value  = d.powdG;
+  syncSizeUI();
+
+  /* 2) 右侧结果面板：直接回填缓存 HTML，不重新跑计算引擎 */
+  if(d.out && d.result && d.result.items && d.result.items.length){
+    $('#out').innerHTML = d.out;
+    SNAP.out = d.out;
+    SNAP.result = d.result;
+    LAST = d.result;                       // 让导出 / 复制功能继续可用
+    const bc = $('#btnCopy');
+    if(bc) bc.addEventListener('click', copyWorkbench);
+    const bm = $('#btnMiss');
+    if(bm) bm.addEventListener('click', exportMissing);
+    $('#btnDocx').disabled = false;
+    $('#btnTxt').disabled = false;
+    toast('已恢复上次的成分表与拆解结果');
+    return;
+  }
+
+  // 没有结果快照时：只还原输入，不触发分析
+  if(d.raw) toast('已恢复上次的成分表草稿，点击「拆解分析」继续');
+}
+
+/* ------------------------------------------------------------------------
+   视图切换：事件委托到 #out 容器
+   —— 结果区无论是 render 现场生成，还是刷新后从缓存 HTML 直接回填，
+      按钮都能生效（之前只在 render 里逐个绑定，刷新后回填的按钮是「死」的）
+   ------------------------------------------------------------------------ */
+function setView(v){
+  if(VIEW === v) return;
+  VIEW = v;
+  if(LAST){ render(LAST); writeDraft(); }
+}
+function bindViewSwitch(){
+  const box = $('#out');
+  if(!box) return;
+  box.addEventListener('click', function(e){
+    let el = e.target;
+    if(el && el.id !== 'vCard' && el.id !== 'vTable'){
+      el = (el.closest && el.closest('#vCard, #vTable')) || null;
+    }
+    if(!el) return;
+    if(el.id === 'vCard')  setView('card');
+    if(el.id === 'vTable') setView('table');
+  });
+}
+
+$('#raw').addEventListener('input', scheduleSave);
+$('#sizeVal').addEventListener('input', scheduleSave);
+$('#sizeUnit').addEventListener('change', scheduleSave);
+$('#btnClear').addEventListener('click', clearDraft);
+window.addEventListener('beforeunload', flushDraft);
+bindViewSwitch();
+restoreDraft();
+
+syncSizeUI();
+$('#dbInfo').textContent = '内置原料库 ' + DB.length + ' 种';
+</script>
+</body>
+</html>

@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>诗芮澜合规文案审核器</title>
+<!-- 品牌图标：内联 SVG 盾牌 + 对勾，纯离线、无外部文件 -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6E56'/%3E%3Cpath d='M16 5.6 24.4 9v6.6c0 4.9-3.5 8.4-8.4 10.4C11.1 24 7.6 20.5 7.6 15.6V9z' fill='%23ffffff' fill-opacity='.16' stroke='%23ffffff' stroke-width='1.7'/%3E%3Cpath d='M12.2 16.1l2.8 2.8 4.9-5.4' fill='none' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    /* 品牌色（保留） */
+    --brand:#0F6E56;
+    --brand-dark:#0B5442;
+    --brand-soft:#EAF4F1;
+    --brand-line:#C4DED6;
+
+    /* 页面与卡片 */
+    --bg:#F7F7F9;
+    --surface:#FFFFFF;
+    --surface-2:#F8F9FA;
+    --surface-3:#F2F3F5;
+    --line:#ECEEF1;
+    --line-strong:#DCDEE3;
+    --text:#1F2428;
+    --text-2:#4A5359;
+    --muted:#8A9199;
+
+    /* 低饱和语义色（Notion 风格） */
+    --red:#A4534E;      --red-bg:#FBF1F0;      --red-line:rgba(164,83,78,.16);
+    --amber:#8A6A3B;    --amber-bg:#FBF6EC;    --amber-line:rgba(138,106,59,.16);
+    --purple:#6F5FA8;   --purple-bg:#F5F3FB;   --purple-line:rgba(111,95,168,.16);
+    --blue:#4A6FA5;     --blue-bg:#F1F5FB;     --blue-line:rgba(74,111,165,.16);
+    --teal:#417F8C;     --teal-bg:#F0F7F9;     --teal-line:rgba(65,127,140,.16);
+
+    /* 圆角与阴影 */
+    --r-card:16px;
+    --r-md:12px;
+    --r-sm:8px;
+    --r-pill:999px;
+    --shadow-card:0 1px 2px rgba(16,24,40,.03), 0 10px 28px -12px rgba(16,24,40,.10);
+    --shadow-pop:0 4px 12px -2px rgba(16,24,40,.12), 0 2px 4px -2px rgba(16,24,40,.06);
+    --ring:0 0 0 3px rgba(15,110,86,.12);
+    --ease:cubic-bezier(.2,.7,.3,1);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    font-size:14px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  button,input,textarea,select{font-family:inherit;font-size:inherit;}
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+    padding:18px 22px 22px;
+    height:100vh;
+    min-height:520px;
+  }
+  .panel{
+    background:var(--surface);
+    border:1px solid rgba(16,24,40,.06);
+    border-radius:var(--r-card);
+    box-shadow:var(--shadow-card);
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    overflow:hidden;
+  }
+  .panel-head{
+    height:52px;
+    flex:none;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 18px;
+    border-bottom:1px solid var(--line);
+    background:var(--surface);
+    border-radius:var(--r-card) var(--r-card) 0 0;
+  }
+  .panel-title{font-size:13px;font-weight:700;color:var(--text);}
+  .panel-title .dot{display:inline-block;width:3px;height:12px;background:var(--brand);border-radius:2px;margin-right:8px;vertical-align:-1px;}
+  .head-actions{margin-left:auto;display:flex;gap:8px;align-items:center;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--text-2);
+    border-radius:var(--r-sm);
+    padding:6px 14px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:transform .20s var(--ease), box-shadow .20s var(--ease),
+               background .20s var(--ease), border-color .20s var(--ease), color .20s var(--ease);
+  }
+  .btn:hover{
+    background:var(--surface);
+    border-color:var(--brand-line);
+    color:var(--brand);
+    transform:translateY(-1.5px);
+    box-shadow:var(--shadow-pop);
+  }
+  .btn:active{transform:translateY(0);box-shadow:none;}
+  .btn-primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+  .btn-primary:hover{background:var(--brand-dark);border-color:var(--brand-dark);color:#fff;}
+  .btn-sm{padding:3px 9px;font-size:12px;border-radius:4px;}
+  .btn-ghost{border-color:transparent;background:transparent;color:var(--muted);}
+  .btn-ghost:hover{background:var(--surface-2);}
+  .btn-danger:hover{border-color:#F3C9C5;color:var(--red);background:var(--red-bg);}
+  .btn-ai{
+    background:var(--brand-soft);
+    border:1px solid var(--brand-line);
+    color:var(--brand);
+    font-weight:700;
+    letter-spacing:.2px;
+    box-shadow:0 1px 2px rgba(15,110,86,.08);
+  }
+  .btn-ai:hover{
+    background:#FFFFFF;
+    border-color:var(--brand);
+    color:var(--brand-dark);
+    transform:translateY(-1.5px);
+    box-shadow:0 6px 16px -6px rgba(15,110,86,.35);
+  }
+  .btn-ai .spark{font-size:13px;margin-right:2px;}
+
+  /* ---------- Textarea ---------- */
+  .editor-wrap{flex:1;display:flex;flex-direction:column;min-height:0;padding:12px 16px 0;}
+  #input{
+    flex:1;
+    width:100%;
+    resize:none;
+    /* 去掉硬边框，改用极细腻的内阴影 + 浅灰底 */
+    border:1px solid rgba(16,24,40,.05);
+    border-radius:var(--r-md);
+    padding:16px 18px;
+    line-height:1.95;
+    color:var(--text);
+    background:#FAFAFB;
+    outline:none;
+    min-height:0;
+    box-shadow:inset 0 1px 2px rgba(16,24,40,.05),
+               inset 0 0 0 1px rgba(16,24,40,.045);
+    transition:box-shadow .20s var(--ease), background .20s var(--ease);
+  }
+  #input:focus{
+    background:#FFFFFF;
+    border-color:transparent;
+    box-shadow:inset 0 1px 2px rgba(16,24,40,.03),
+               inset 0 0 0 1px rgba(15,110,86,.32),
+               var(--ring);
+  }
+  #input::placeholder{color:#AEB5BC;}
+  #input.drop-active{
+    background:var(--brand-soft);
+    border-color:transparent;
+    box-shadow:inset 0 1px 2px rgba(15,110,86,.08),
+               inset 0 0 0 1px rgba(15,110,86,.38),
+               0 0 0 4px rgba(15,110,86,.12);
+  }
+  .editor-hint{
+    flex:none;padding:7px 2px 0;font-size:12px;line-height:1.5;color:var(--muted);
+  }
+  .editor-hint b{color:var(--text-2);font-weight:600;}
+  .statusbar{
+    flex:none;height:40px;display:flex;align-items:center;gap:14px;
+    font-size:12px;color:var(--muted);padding:0 2px;
+  }
+  .statusbar .sep{color:var(--line-strong);}
+
+  /* ---------- Result ---------- */
+  .tabs{display:flex;gap:2px;flex:none;background:var(--surface-3);border-radius:var(--r-pill);padding:2px;}
+  .tab{
+    border:1px solid transparent;background:transparent;color:var(--muted);
+    padding:4px 14px;border-radius:var(--r-pill);cursor:pointer;font-size:12px;
+    transition:background .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease);
+  }
+  .tab:hover{color:var(--brand);}
+  .tab.active{
+    background:var(--surface);border-color:rgba(16,24,40,.04);
+    color:var(--brand);font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.06);
+  }
+  .tabbody{flex:1;min-height:0;overflow:auto;padding:16px 18px 20px;}
+  .hidden{display:none !important;}
+
+  .result-toolbar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding-bottom:12px;margin-bottom:0;
+  }
+  .score-tag{
+    display:inline-flex;align-items:baseline;gap:4px;
+    padding:3px 12px;border-radius:20px;font-size:12px;
+    border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text-2);
+    white-space:nowrap;
+  }
+  .score-tag b{font-size:16px;font-weight:700;margin:0 1px;}
+  .score-tag .unit{color:var(--muted);font-size:11px;margin-left:2px;}
+  .score-tag.good{border-color:var(--brand-line);background:var(--brand-soft);color:var(--brand);}
+  .score-tag.ok{border-color:#BFE3EA;background:var(--teal-bg);color:var(--teal);}
+  .score-tag.warn{border-color:#F0D9AE;background:var(--amber-bg);color:var(--amber);}
+  .score-tag.bad{border-color:#F3C9C5;background:var(--red-bg);color:var(--red);}
+  .score-sub{font-size:12px;color:var(--muted);}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+  .stat{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px;background:var(--surface-2);}
+  .stat .k{font-size:11px;color:var(--muted);}
+  .stat .v{font-size:20px;font-weight:700;line-height:1.3;letter-spacing:.2px;}
+  .stat.risk-low .v{color:var(--brand);}
+  .stat.risk-mid .v{color:var(--amber);}
+  .stat.risk-high .v{color:var(--red);}
+  .stat.risk-none .v{color:var(--brand);}
+
+  .sec-head{
+    display:flex;align-items:center;gap:8px;
+    font-size:12px;font-weight:700;color:var(--text-2);
+    margin:0 0 8px;
+  }
+  .sec-head .count{font-weight:400;color:var(--muted);}
+  .sec-head .right{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:400;color:var(--muted);}
+
+  .preview{
+    border:1px solid var(--line);
+    border-radius:var(--r-md);
+    background:var(--surface-2);
+    padding:16px 18px;
+    line-height:2.1;
+    word-break:break-word;
+    min-height:96px;
+    max-height:34vh;
+    overflow:auto;
+    white-space:pre-wrap;
+  }
+  mark.hit{
+    background:var(--amber-bg);
+    color:var(--amber);
+    border:1px solid var(--amber-line);
+    border-radius:5px;
+    padding:1px 4px;
+    margin:0 1px;
+    font-weight:600;
+  }
+  mark.hit .sug{
+    font-style:normal;font-weight:400;font-size:12px;
+    color:var(--brand-dark);background:#F1F7F4;
+    border-radius:4px;padding:0 6px;margin-left:5px;
+    white-space:nowrap;
+  }
+  mark.cat-medical{background:var(--red-bg);color:var(--red);border-color:var(--red-line);}
+  mark.cat-absolute{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line);}
+  mark.cat-exaggerate{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-line);}
+  mark.cat-speed{background:var(--teal-bg);color:var(--teal);border-color:var(--teal-line);}
+  mark.cat-claim{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-line);}
+  mark.flash{animation:flash .9s ease;}
+  @keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(15,110,86,0);}30%{box-shadow:0 0 0 4px rgba(15,110,86,.28);}}
+
+  /* ---------- Hits table ---------- */
+  table.hits{width:100%;border-collapse:collapse;margin-top:4px;}
+  table.hits th{
+    text-align:left;font-size:11px;color:var(--muted);font-weight:600;
+    padding:9px 12px;
+    border:none;
+    border-bottom:1px solid var(--line);
+    background:var(--surface-2);position:sticky;top:0;
+    white-space:nowrap;
+  }
+  table.hits th:first-child{border-top-left-radius:var(--r-sm);}
+  table.hits th:last-child{border-top-right-radius:var(--r-sm);}
+  table.hits td{padding:10px 12px;border:none;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.hits tr:hover td{background:var(--surface-2);}
+  .word-cell{font-weight:700;white-space:nowrap;}
+  .arrow{color:var(--muted);margin:0 6px;}
+  .alt-cell{color:var(--brand);font-weight:600;}
+  /* 低饱和柔和色标签 */
+  .chip{
+    display:inline-block;font-size:11px;padding:2px 9px;border-radius:var(--r-pill);
+    border:1px solid transparent;white-space:nowrap;
+  }
+  .chip.medical{background:var(--red-bg);color:var(--red);border-color:var(--red-line);}
+  .chip.absolute{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line);}
+  .chip.exaggerate{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-line);}
+  .chip.speed{background:var(--teal-bg);color:var(--teal);border-color:var(--teal-line);}
+  .chip.claim{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-line);}
+  .idx-cell{color:var(--muted);font-size:12px;white-space:nowrap;}
+
+  .empty{
+    text-align:center;color:var(--muted);padding:46px 20px;
+    border:1px dashed var(--line-strong);border-radius:var(--r-md);background:var(--surface-2);
+  }
+  .empty .big{font-size:13px;color:var(--text-2);margin-bottom:4px;}
+
+  .pass-box{
+    border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-dark);
+    border-radius:var(--r-md);padding:13px 16px;margin-bottom:14px;font-weight:600;
+  }
+
+  /* ---------- History ---------- */
+  .hist-item{
+    border:1px solid var(--line);border-radius:var(--r-md);padding:12px 15px;margin-bottom:10px;background:var(--surface-2);
+    transition:box-shadow .20s var(--ease), border-color .20s var(--ease);
+  }
+  .hist-item:hover{border-color:var(--brand-line);box-shadow:var(--shadow-pop);}
+  .hist-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+  .hist-time{font-size:12px;color:var(--muted);}
+  .hist-level{font-size:11px;padding:1px 8px;border-radius:3px;font-weight:600;}
+  .hist-level.高{background:var(--red-bg);color:var(--red);}
+  .hist-level.中{background:var(--amber-bg);color:var(--amber);}
+  .hist-level.低{background:var(--teal-bg);color:var(--teal);}
+  .hist-level.无{background:var(--brand-soft);color:var(--brand);}
+  .hist-actions{margin-left:auto;display:flex;gap:6px;}
+  .hist-text{
+    font-size:13px;color:var(--text-2);
+    max-height:54px;overflow:hidden;line-height:1.7;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .hist-meta{font-size:12px;color:var(--muted);margin-top:5px;}
+  .hist-meta b{color:var(--text-2);font-weight:600;}
+
+  /* ---------- Library (可编辑) ---------- */
+  .lib-search{
+    width:100%;border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 11px;outline:none;
+    background:var(--surface-2);
+    transition:box-shadow .20s var(--ease), border-color .20s var(--ease), background .20s var(--ease);
+  }
+  .lib-search:focus{background:#fff;border-color:var(--brand-line);box-shadow:var(--ring);}
+  .lib-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;}
+  .lib-toolbar .spacer{flex:1;}
+  .note{font-size:12px;color:var(--muted);margin:6px 0 10px;}
+  .note b{color:var(--text-2);font-weight:600;}
+  .lib-group{margin-top:14px;}
+  .lib-group h4{
+    margin:0 0 6px;font-size:12px;color:var(--text-2);
+    display:flex;align-items:center;gap:8px;
+  }
+  .lib-group h4 .n{color:var(--muted);font-weight:400;}
+  table.lib-tbl{margin-top:6px;}
+  table.lib-tbl td{padding:3px 6px;border-bottom:1px solid #EFF1F2;}
+  .cell-in{
+    width:100%;border:1px solid transparent;background:transparent;color:var(--text);
+    padding:3px 6px;border-radius:4px;outline:none;transition:.12s;
+  }
+  .cell-in:hover{border-color:var(--line-strong);background:#fff;}
+  .cell-in:focus{border-color:var(--brand);background:#fff;box-shadow:var(--ring);}
+  .cell-in.changed{border-color:var(--brand-line);background:var(--brand-soft);}
+  .cat-sel{
+    width:100%;border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 7px;
+    background:var(--surface-2);color:var(--text-2);outline:none;cursor:pointer;
+    transition:box-shadow .20s var(--ease), border-color .20s var(--ease), background .20s var(--ease);
+  }
+  .cat-sel:focus{background:#fff;border-color:var(--brand);box-shadow:var(--ring);}
+  .addrow{
+    display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+    padding:12px 14px;margin-top:10px;
+    background:var(--surface-2);border:1px solid var(--brand-line);border-radius:var(--r-md);
+  }
+  .field{
+    border:1px solid var(--line);border-radius:var(--r-sm);padding:5px 10px;
+    outline:none;color:var(--text);background:var(--surface-2);
+    transition:box-shadow .20s var(--ease), border-color .20s var(--ease), background .20s var(--ease);
+  }
+  .field:focus{background:#fff;border-color:var(--brand);box-shadow:var(--ring);}
+  .field[placeholder]{color:var(--text);}
+  .addrow .grow{flex:1;min-width:120px;}
+  .wl-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .wl-item{
+    border:1px solid var(--line);background:var(--surface-2);border-radius:var(--r-pill);
+    padding:2px 6px 2px 10px;font-size:12px;display:flex;align-items:center;gap:6px;
+  }
+  .wl-item button{border:none;background:transparent;color:var(--muted);cursor:pointer;padding:0 4px;line-height:1;}
+  .wl-item button:hover{color:var(--red);}
+
+  .draft-tip{
+    position:fixed;right:18px;bottom:14px;z-index:50;
+    font-size:12px;color:var(--muted);pointer-events:none;
+  }
+  .draft-tip::before{
+    content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
+    background:var(--brand);margin-right:6px;vertical-align:1px;opacity:.7;
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(12px);
+    background:rgba(31,36,40,.90);color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;
+    opacity:0;pointer-events:none;z-index:99;max-width:70vw;
+    box-shadow:0 8px 28px -8px rgba(16,24,40,.45);
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+    transition:opacity .24s var(--ease), transform .24s var(--ease);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr;height:auto;min-height:0;}
+    .panel{min-height:420px;}
+  }
+</style>
+</head>
+<body>
+
+<main class="layout">
+
+  <!-- 左：输入 -->
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title"><span class="dot"></span>文案输入</div>
+      <div class="head-actions">
+        <button class="btn btn-sm" id="btnImportDoc">导入文档</button>
+        <button class="btn btn-sm" id="btnSample">载入示例</button>
+        <button class="btn btn-sm" id="btnClear">清空</button>
+      </div>
+    </div>
+    <div class="editor-wrap">
+      <textarea id="input" placeholder="请粘贴需要审核的化妆品文案、详情页描述、直播口播稿或标签文字……
+
+支持 Ctrl + Enter 快捷审核，也可直接将 TXT / Word 文件拖入此区域。"></textarea>
+    </div>
+    <div class="editor-hint">词库匹配可拦截 80% 的显性风险；<b>AI 语义审查</b>可拦截隐性医疗承诺与夸大表述，建议搭配使用。</div>
+    <div class="statusbar">
+      <span>字符数：<b id="charCount">0</b></span>
+      <span class="sep">|</span>
+      <span>快捷键 Ctrl + Enter 审核</span>
+      <span class="sep">|</span>
+      <span id="saveTip"></span>
+    </div>
+  </section>
+
+  <!-- 右：结果 -->
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title"><span class="dot"></span>审核结果</div>
+      <div class="head-actions">
+        <div class="tabs">
+          <button class="tab active" data-tab="result">结果</button>
+          <button class="tab" data-tab="history">历史记录</button>
+          <button class="tab" data-tab="lib">词库</button>
+        </div>
+        <button class="btn btn-sm" id="btnSave">保存记录</button>
+        <button class="btn btn-sm" id="btnCopy">复制报告</button>
+      </div>
+    </div>
+
+    <!-- 结果面板 -->
+    <div class="tabbody" id="tab-result">
+      <div class="result-toolbar">
+        <button class="btn btn-sm btn-primary" id="btnAutoFix">一键替换并重新审核</button>
+        <span class="score-tag none" id="scoreTag" title="高风险词每处扣 5 分，中风险词每处扣 3 分，低风险词每处扣 1 分">
+          文案合规分 <b id="scoreVal">—</b><span class="unit">/ 100</span>
+        </span>
+        <span class="score-sub" id="scoreSub">待审核</span>
+      </div>
+
+      <div id="resultEmpty" class="empty">
+        <div class="big">尚未审核</div>
+        <div>在左侧输入文案后，点击下方「审核文案」按钮</div>
+      </div>
+
+      <div id="resultBody" class="hidden">
+        <div class="stats" id="stats"></div>
+        <div id="passBox"></div>
+
+        <div class="sec-head">
+          高亮预览
+          <span class="count" id="pvCount"></span>
+          <span class="right">
+            <label style="cursor:pointer;"><input type="checkbox" id="showSug" checked> 显示替换建议</label>
+          </span>
+        </div>
+        <div class="preview" id="preview"></div>
+
+        <div class="sec-head" style="margin-top:16px;">命中明细<span class="count" id="hitCount"></span></div>
+        <div id="hitsBox"></div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnAudit">审核文案</button>
+        <button class="btn btn-ai" id="btnAiPrompt"><span class="spark">✦</span>生成 AI 深度审查提示词</button>
+        <button class="btn" id="btnExport">导出报告 TXT</button>
+        <button class="btn" id="btnExportDoc">导出报告 Word</button>
+      </div>
+    </div>
+
+    <!-- 历史面板 -->
+    <div class="tabbody hidden" id="tab-history">
+      <div class="sec-head">
+        本地保存的审核记录
+        <span class="right">
+          <button class="btn btn-sm" id="btnExportJson">导出 JSON</button>
+          <button class="btn btn-sm" id="btnClearHist">清空全部</button>
+        </span>
+      </div>
+      <div id="histBox"></div>
+    </div>
+
+    <!-- 词库面板（可编辑） -->
+    <div class="tabbody hidden" id="tab-lib">
+      <div class="sec-head">
+        违禁词库 <span class="count" id="libTotal"></span>
+        <span class="right">
+          <span id="libFrom"></span>
+        </span>
+      </div>
+
+      <input class="lib-search" id="libSearch" placeholder="搜索违规词或替换建议，例如：抗炎 / 舒缓">
+
+      <div class="lib-toolbar">
+        <button class="btn btn-sm btn-primary" id="btnAddRow">新增词条</button>
+        <button class="btn btn-sm" id="btnImportCsv">导入词库 CSV</button>
+        <button class="btn btn-sm" id="btnExportCsv">导出词库 CSV</button>
+        <span class="spacer"></span>
+        <button class="btn btn-sm btn-ghost" id="btnResetDict">恢复默认</button>
+      </div>
+
+      <div class="addrow hidden" id="addRow">
+        <input class="field" id="nwWord" placeholder="违规词（如：秘制配方）" style="width:150px">
+        <span style="color:var(--muted)">→</span>
+        <input class="field grow" id="nwAlt" placeholder="合规替换建议（如：专属配方）">
+        <select class="cat-sel" id="nwCat" style="width:120px"></select>
+        <button class="btn btn-sm btn-primary" id="nwSave">添加</button>
+        <button class="btn btn-sm" id="nwCancel">取消</button>
+      </div>
+
+      <div class="note">直接点击表格中的<b>违规词 / 替换建议 / 类别</b>即可修改，失焦后即时生效；右侧「删除」可移除词条。</div>
+
+      <div id="libBox"></div>
+
+      <div class="sec-head" style="margin-top:18px;">白名单（审核时自动忽略）<span class="count" id="wlTotal"></span>
+        <span class="right">
+          <button class="btn btn-sm" id="btnImportWl">导入白名单 CSV</button>
+          <button class="btn btn-sm" id="btnExportWl">导出白名单 CSV</button>
+          <button class="btn btn-sm btn-ghost" id="btnClearWL">清空白名单</button>
+        </span>
+      </div>
+      <div class="wl-list" id="wlBox"></div>
+    </div>
+
+  </section>
+</main>
+
+<input type="file" id="fileDoc" accept=".txt,.docx,.md,.csv" multiple hidden>
+<input type="file" id="fileCsv" accept=".csv,.txt" hidden>
+<input type="file" id="fileCsvWl" accept=".csv,.txt" hidden>
+<div class="draft-tip hidden" id="draftTip"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   诗芮澜合规文案审核器
+   纯本地单文件工具 · 无任何网络请求 · 数据仅存于 localStorage
+   ============================================================ */
+
+/* ---------- 1. 内置违禁词库（词 / 分类 / 合规替换建议） ---------- */
+var CATS = {
+  medical:   { name:'医疗术语',   weight:3 },
+  absolute:  { name:'绝对化用语', weight:3 },
+  exaggerate:{ name:'虚假夸大',   weight:2 },
+  speed:     { name:'时限承诺',   weight:2 },
+  claim:     { name:'违规宣称',   weight:2 }
+};
+
+// 风险分级：用于「文案合规分」扣分（高 5 / 中 3 / 低 1）
+var RISK = {
+  medical:   { lv:'高', deduct:5 },
+  absolute:  { lv:'高', deduct:5 },
+  exaggerate:{ lv:'中', deduct:3 },
+  speed:     { lv:'中', deduct:3 },
+  claim:     { lv:'低', deduct:1 }
+};
+
+var RAW = [
+  // ===== 医疗术语 =====
+  ['抗炎','medical','舒缓'],
+  ['消炎','medical','舒缓'],
+  ['杀菌','medical','抑制细菌'],
+  ['灭菌','medical','减少细菌'],
+  ['抗菌','medical','抑制细菌'],
+  ['抑菌','medical','抑制细菌'],
+  ['消毒','medical','清洁'],
+  ['杀菌消炎','medical','清洁'],
+  ['消炎杀菌','medical','清洁'],
+  ['治疗','medical','护理'],
+  ['治愈','medical','改善'],
+  ['根治','medical','改善'],
+  ['疗效','medical','使用感受'],
+  ['药效','medical','作用'],
+  ['药用','medical','护理用途'],
+  ['药物','medical','成分'],
+  ['药品','medical','化妆品'],
+  ['医药','medical','护理'],
+  ['药理','medical','作用机理'],
+  ['药用价值','medical','护理价值'],
+  ['处方','medical','专属配方'],
+  ['止痛','medical','舒缓'],
+  ['镇痛','medical','舒缓'],
+  ['止痒','medical','舒缓'],
+  ['生肌','medical','修护'],
+  ['消肿','medical','舒缓'],
+  ['退热','medical','降温'],
+  ['抗过敏','medical','舒缓敏感'],
+  ['防过敏','medical','舒缓敏感'],
+  ['脱敏','medical','舒缓敏感'],
+  ['活血','medical','舒缓'],
+  ['化瘀','medical','舒缓'],
+  ['舒筋','medical','舒缓'],
+  ['排毒','medical','帮助代谢'],
+  ['解毒','medical','净化'],
+  ['防癌','medical','建议删除'],
+  ['抗癌','medical','建议删除'],
+  ['抗病毒','medical','建议删除'],
+  ['促进血液循环','medical','帮助肌肤微循环'],
+  ['增强免疫力','medical','提升肌肤自身防护力'],
+  ['调节内分泌','medical','帮助维持肌肤状态'],
+  ['消除炎症','medical','舒缓不适'],
+  ['修复受损细胞','medical','修护肌肤'],
+  ['除螨','medical','清洁'],
+  ['灭螨','medical','清洁'],
+  ['祛痘','medical','帮助改善痘痘（须附功效评价依据）'],
+  ['去痘','medical','帮助改善痘痘（须附功效评价依据）'],
+  ['治痘','medical','帮助改善痘痘（须附功效评价依据）'],
+  ['去除皱纹','medical','帮助淡化细纹'],
+  ['去皱','medical','帮助淡化细纹'],
+  ['药到病除','medical','建议删除'],
+  ['手到病除','medical','建议删除'],
+  ['包治百病','medical','建议删除'],
+  ['药妆','medical','功效性护肤品'],
+  ['医用','medical','护理用途'],
+  ['医学级','medical','温和配方'],
+  ['医药级','medical','化妆品级'],
+
+  // ===== 绝对化用语 =====
+  ['绝对','absolute','较为'],
+  ['绝对安全','absolute','温和配方'],
+  ['完全安全','absolute','温和配方'],
+  ['100%安全','absolute','经皮肤刺激性测试'],
+  ['百分之百安全','absolute','经皮肤刺激性测试'],
+  ['100%','absolute','经测试'],
+  ['百分之百','absolute','多数'],
+  ['纯天然','absolute','植物来源'],
+  ['纯植物','absolute','植物萃取'],
+  ['纯中药','absolute','植物萃取'],
+  ['无添加','absolute','未额外添加 XX'],
+  ['零添加','absolute','未额外添加 XX'],
+  ['0添加','absolute','未额外添加 XX'],
+  ['无任何添加','absolute','未额外添加 XX'],
+  ['不含化学成分','absolute','配方精简'],
+  ['不含任何化学成分','absolute','配方精简'],
+  ['无任何副作用','absolute','性质温和'],
+  ['无副作用','absolute','性质温和'],
+  ['零风险','absolute','风险较低'],
+  ['无风险','absolute','风险较低'],
+  ['最安全','absolute','温和'],
+  ['最好','absolute','更好'],
+  ['最佳','absolute','更优'],
+  ['最优','absolute','更优'],
+  ['最强','absolute','较强'],
+  ['最新','absolute','新一代'],
+  ['最先进','absolute','较先进'],
+  ['最高效','absolute','较为高效'],
+  ['最专业','absolute','专业'],
+  ['最权威','absolute','具备资质'],
+  ['最高级','absolute','较高等级'],
+  ['最受欢迎','absolute','广受喜爱'],
+  ['第一品牌','absolute','知名品牌'],
+  ['中国第一','absolute','行业知名'],
+  ['世界第一','absolute','行业知名'],
+  ['全球第一','absolute','行业知名'],
+  ['销量第一','absolute','销量表现良好'],
+  ['行业第一','absolute','行业前列'],
+  ['排名第一','absolute','排名靠前'],
+  ['顶级','absolute','优质'],
+  ['极品','absolute','优质'],
+  ['国家级','absolute','符合国家标准'],
+  ['世界级','absolute','符合国际标准'],
+  ['唯一','absolute','少数'],
+  ['独家','absolute','特色'],
+  ['独一无二','absolute','别具特色'],
+  ['史无前例','absolute','少见'],
+  ['绝无仅有','absolute','少见'],
+  ['首选','absolute','优选'],
+  ['万能','absolute','多场景适用'],
+  ['全能','absolute','多效'],
+  ['永久','absolute','长期'],
+  ['永远','absolute','持续'],
+  ['终身','absolute','长期'],
+  ['绝对有效','absolute','多数使用者反馈有效'],
+  ['100%有效','absolute','多数使用者反馈有效'],
+  ['百分之百有效','absolute','多数使用者反馈有效'],
+  ['绝不含','absolute','未添加'],
+  ['无刺激','absolute','亲肤温和'],
+  ['完全无刺激','absolute','亲肤温和'],
+
+  // ===== 虚假夸大 =====
+  ['换肤','exaggerate','更新肌肤状态'],
+  ['去根','exaggerate','改善'],
+  ['除根','exaggerate','改善'],
+  ['根除','exaggerate','改善'],
+  ['永葆青春','exaggerate','保持良好状态'],
+  ['返老还童','exaggerate','改善肌肤状态'],
+  ['逆龄','exaggerate','改善肌肤状态'],
+  ['逆生长','exaggerate','改善肌肤状态'],
+  ['青春永驻','exaggerate','保持良好状态'],
+  ['一劳永逸','exaggerate','持续护理'],
+  ['神奇','exaggerate','出色'],
+  ['奇迹','exaggerate','良好效果'],
+  ['神效','exaggerate','良好效果'],
+  ['特效','exaggerate','良好效果'],
+  ['奇效','exaggerate','良好效果'],
+  ['立竿见影','exaggerate','使用后有感'],
+  ['瞬间见效','exaggerate','使用后有感'],
+  ['瞬间美白','exaggerate','逐步提亮'],
+  ['立即变白','exaggerate','逐步提亮'],
+  ['一抹就白','exaggerate','持续使用逐步提亮'],
+  ['一洗就白','exaggerate','持续使用逐步提亮'],
+  ['七天美白','exaggerate','持续使用逐步提亮'],
+  ['七天见效','exaggerate','持续使用后改善'],
+  ['三天见效','exaggerate','持续使用后改善'],
+  ['一周见效','exaggerate','持续使用后改善'],
+  ['彻底去除','exaggerate','明显减少'],
+  ['彻底消除','exaggerate','明显减少'],
+  ['彻底解决','exaggerate','明显改善'],
+  ['彻底改善','exaggerate','明显改善'],
+  ['彻底改变','exaggerate','明显改善'],
+  ['保证有效','exaggerate','使用者反馈良好'],
+  ['保证治愈','exaggerate','建议删除'],
+  ['无效退款','exaggerate','建议删除'],
+  ['显著疗效','exaggerate','使用者反馈良好'],
+  ['快速治愈','exaggerate','建议删除'],
+  ['瘦身','exaggerate','身形管理'],
+  ['减肥','exaggerate','身形管理'],
+  ['燃脂','exaggerate','身形管理'],
+  ['溶脂','exaggerate','身形管理'],
+  ['减脂','exaggerate','身形管理'],
+  ['丰胸','exaggerate','建议删除'],
+  ['增高','exaggerate','建议删除'],
+  ['变白','exaggerate','提亮肤色'],
+  ['蜕变','exaggerate','改善'],
+  ['重生','exaggerate','改善'],
+
+  // ===== 时限承诺 =====
+  ['立即见效','speed','持续使用后改善'],
+  ['立刻见效','speed','持续使用后改善'],
+  ['马上见效','speed','持续使用后改善'],
+  ['即刻见效','speed','持续使用后改善'],
+  ['当天见效','speed','持续使用后改善'],
+  ['一次见效','speed','持续使用后改善'],
+  ['一次解决','speed','持续护理改善'],
+  ['当天变白','speed','持续使用逐步提亮'],
+  ['即刻变白','speed','持续使用逐步提亮'],
+  ['秒变白','speed','持续使用逐步提亮'],
+  ['一秒变白','speed','持续使用逐步提亮'],
+  ['立见奇效','speed','持续使用后改善'],
+
+  // ===== 违规宣称 =====
+  ['药字号','claim','妆字号'],
+  ['械字号','claim','妆字号'],
+  ['国药准字','claim','化妆品备案号'],
+  ['药品批准文号','claim','化妆品备案号'],
+  ['OTC','claim','建议删除'],
+  ['医学证明','claim','第三方检测报告'],
+  ['临床验证','claim','消费者使用测试'],
+  ['临床试验','claim','消费者使用测试'],
+  ['权威认证','claim','第三方检测'],
+  ['国家认证','claim','已完成备案'],
+  ['国际认证','claim','第三方检测'],
+  ['全球认证','claim','第三方检测'],
+  ['药监局认证','claim','已完成产品备案'],
+  ['食药监认证','claim','已完成产品备案'],
+  ['国家免检','claim','已完成备案'],
+  ['免检产品','claim','已完成备案'],
+  ['驰名商标','claim','注册商标'],
+  ['中国驰名商标','claim','注册商标'],
+  ['专家推荐','claim','消费者反馈良好'],
+  ['医师推荐','claim','消费者反馈良好'],
+  ['医生推荐','claim','消费者反馈良好'],
+  ['医院推荐','claim','消费者反馈良好'],
+  ['三甲医院','claim','建议删除'],
+  ['特供','claim','建议删除'],
+  ['国宴专用','claim','建议删除'],
+  ['祖传秘方','claim','专属配方'],
+  ['秘方','claim','配方'],
+  ['食品级','claim','化妆品原料级'],
+  ['可食用','claim','建议删除'],
+  ['无毒无害','claim','性质温和'],
+  ['纯天然无添加','claim','植物来源配方']
+];
+
+/* ---------- 2. 词库：内置基准 + 本地覆盖层 ---------- */
+var BASE = [];
+(function buildBase(){
+  var seen = {};
+  for(var i=0;i<RAW.length;i++){
+    var w = RAW[i][0];
+    if(seen[w]) continue;
+    seen[w] = 1;
+    BASE.push({ id:'b'+i, w:w, cat:RAW[i][1], alt:RAW[i][2], custom:false });
+  }
+})();
+
+var DICT = [];   // 生效词库（内置 + 自定义 - 已删除）
+var INDEX = {};  // 首字索引
+
+// 全角 → 半角，保持 1:1 字符映射以对齐下标
+function norm(str){
+  var out = '', i, code;
+  for(i=0;i<str.length;i++){
+    code = str.charCodeAt(i);
+    if(code >= 0xFF01 && code <= 0xFF5E){
+      out += String.fromCharCode(code - 0xFEE0);
+    } else if(code === 0x3000){
+      out += ' ';
+    } else {
+      out += str.charAt(i);
+    }
+  }
+  return out.toLowerCase();
+}
+
+/* ---------- 3. 本地存储 ---------- */
+var HIST_KEY = 'shiruilan_compliance_history_v1';
+var WL_KEY   = 'shiruilan_compliance_whitelist_v1';
+var DICT_KEY = 'shiruilan_compliance_dict_v1';
+var DRAFT_KEY = 'shiruilan_compliance_draft_v1';
+var MAX_KEEP = 50;
+
+var lastResult = null;
+var history    = loadJSON(HIST_KEY, []);
+var whitelist  = loadJSON(WL_KEY, []);
+syncWl();
+var customSeq  = 0;
+var overrides  = normalizeOverrides(loadJSON(DICT_KEY, null));
+
+function loadJSON(key, def){
+  try{
+    var raw = localStorage.getItem(key);
+    if(!raw) return def;
+    var v = JSON.parse(raw);
+    return v == null ? def : v;
+  }catch(e){ return def; }
+}
+function saveJSON(key, val){
+  try{ localStorage.setItem(key, JSON.stringify(val)); return true; }
+  catch(e){ toast('本地存储失败：' + e.message); return false; }
+}
+function normalizeOverrides(o){
+  if(!o) return { dels:[], edits:{}, adds:[], seq:0 };
+  return {
+    dels:  Array.isArray(o.dels) ? o.dels : [],
+    edits: (o.edits && typeof o.edits === 'object') ? o.edits : {},
+    adds:  Array.isArray(o.adds) ? o.adds : [],
+    seq:   typeof o.seq === 'number' ? o.seq : 0
+  };
+}
+function persistDict(){ saveJSON(DICT_KEY, overrides); }
+
+// 由「内置基准 + 覆盖层」重建生效词库
+function rebuildDict(){
+  var arr = [];
+  BASE.forEach(function(d){
+    if(overrides.dels.indexOf(d.id) > -1) return;
+    var e = overrides.edits[d.id];
+    arr.push({
+      id: d.id, w: d.w, custom: false,
+      cat: e ? e.cat : d.cat,
+      alt: e ? e.alt : d.alt
+    });
+  });
+  overrides.adds.forEach(function(a){
+    arr.push({ id:a.id, w:a.w, cat:a.cat, alt:a.alt, custom:true });
+  });
+  // 长词优先，保证「药到病除」优先于短词
+  arr.forEach(function(d){ d.key = norm(d.w); });
+  arr.sort(function(a,b){ return b.key.length - a.key.length; });
+  DICT = arr;
+  INDEX = {};
+  // 两级索引：两字及以上按「前两字」分桶，单词按「首字」分桶（桶内长词在前）
+  INDEX = { one:{}, two:{} };
+  DICT.forEach(function(d){
+    if(d.key.length > 1){
+      var k2 = d.key.slice(0, 2);
+      if(!INDEX.two[k2]) INDEX.two[k2] = [];
+      INDEX.two[k2].push(d);
+    } else {
+      var k1 = d.key.charAt(0);
+      if(!INDEX.one[k1]) INDEX.one[k1] = [];
+      INDEX.one[k1].push(d);
+    }
+  });
+}
+
+function findEntry(id){
+  for(var i=0;i<DICT.length;i++) if(DICT[i].id === id) return DICT[i];
+  return null;
+}
+function findByWord(w){
+  var k = norm(w);
+  for(var i=0;i<DICT.length;i++) if(DICT[i].key === k) return DICT[i];
+  return null;
+}
+// 写入覆盖层：修改内置词或自定义词的 类别/建议
+function setEntryFields(id, cat, alt){
+  var e = findEntry(id);
+  if(!e) return false;
+  if(e.custom){
+    overrides.adds.forEach(function(a){ if(a.id === id){ a.cat = cat; a.alt = alt; } });
+  } else {
+    overrides.edits[id] = { cat:cat, alt:alt };
+  }
+  return true;
+}
+// 新增 / 更新词条，返回 'added' | 'updated'
+function upsertWord(w, cat, alt){
+  var exist = findByWord(w);
+  if(exist){ setEntryFields(exist.id, cat, alt); return 'updated'; }
+  customSeq = ++overrides.seq;
+  overrides.adds.push({ id:'c' + customSeq, w:w, cat:cat, alt:alt });
+  return 'added';
+}
+function removeEntry(id){
+  var e = findEntry(id);
+  if(!e) return null;
+  if(e.custom){
+    overrides.adds = overrides.adds.filter(function(a){ return a.id !== id; });
+  } else {
+    if(overrides.dels.indexOf(id) === -1) overrides.dels.push(id);
+    if(overrides.edits[id]) delete overrides.edits[id];
+  }
+  return e;
+}
+// 字典发生变动后调用：重建 → 持久化 → 刷新界面 → 重审当前文案
+function dictChanged(msg){
+  rebuildDict();
+  persistDict();
+  renderLib();
+  renderWL();
+  if(msg) toast(msg);
+  if(input.value.trim()) audit();
+}
+
+function catOptions(sel){
+  var html = '', k;
+  for(k in CATS){
+    html += '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + CATS[k].name + '</option>';
+  }
+  return html;
+}
+function resolveCat(v){
+  var s = String(v || '').trim().toLowerCase();
+  if(CATS[s]) return s;
+  for(var k in CATS){
+    if(CATS[k].name === String(v || '').trim()) return k;
+    if(CATS[k].name.indexOf(s) === 0 && s) return k;
+  }
+  return '';
+}
+
+/* ---------- 4. 扫描匹配（审核核心逻辑，仅在审核时执行） ---------- */
+// 白名单哈希，避免每个候选词都做一次数组查找
+var WLSET = {};
+function syncWl(){
+  WLSET = {};
+  for(var i = 0; i < whitelist.length; i++) WLSET[whitelist[i]] = 1;
+}
+function pickHit(bucket, n, i){
+  for(var k = 0; k < bucket.length; k++){
+    var d = bucket[k];
+    if(WLSET[d.w] === 1) continue;                 // 白名单跳过
+    if(n.startsWith(d.key, i)) return d;           // 桶内长词在前，保证最长优先
+  }
+  return null;
+}
+function scan(text){
+  var n = norm(text);
+  var res = [];
+  var i = 0, len = n.length;
+  while(i < len){
+    var hit = null;
+    if(i + 1 < len){                               // 优先走「前两字」小桶
+      var b2 = INDEX.two[n.charAt(i) + n.charAt(i + 1)];
+      if(b2) hit = pickHit(b2, n, i);
+    }
+    if(!hit){
+      var b1 = INDEX.one[n.charAt(i)];
+      if(b1) hit = pickHit(b1, n, i);
+    }
+    if(hit){
+      res.push({ word: text.substr(i, hit.key.length), dict: hit, start: i, len: hit.key.length });
+      i += hit.key.length;
+    } else {
+      i++;
+    }
+  }
+  return res;
+}
+
+function levelOf(score){
+  if(score === 0) return { name:'无', cls:'risk-none', label:'未发现问题' };
+  if(score >= 9)  return { name:'高', cls:'risk-high', label:'高风险' };
+  if(score >= 4)  return { name:'中', cls:'risk-mid',  label:'中风险' };
+  return { name:'低', cls:'risk-low', label:'低风险' };
+}
+
+/* ---------- 文案合规分：满分 100，高 -5 / 中 -3 / 低 -1 ---------- */
+function computeScore(hits){
+  var hi = 0, mid = 0, low = 0;
+  hits.forEach(function(h){
+    var r = RISK[h.cat];
+    if(!r) return;
+    if(r.lv === '高') hi++;
+    else if(r.lv === '中') mid++;
+    else low++;
+  });
+  var deduct = hi * 5 + mid * 3 + low * 1;
+  return { score: Math.max(0, 100 - deduct), deduct:deduct, hi:hi, mid:mid, low:low };
+}
+function renderScore(sc){
+  var tag = $('scoreTag');
+  tag.classList.remove('none','good','ok','warn','bad');
+  if(!sc){
+    tag.classList.add('none');
+    $('scoreVal').textContent = '—';
+    $('scoreSub').textContent = '待审核';
+    return;
+  }
+  $('scoreVal').textContent = sc.score;
+  if(sc.score >= 90) tag.classList.add('good');
+  else if(sc.score >= 75) tag.classList.add('ok');
+  else if(sc.score >= 60) tag.classList.add('warn');
+  else tag.classList.add('bad');
+  var grade = sc.score >= 90 ? '优秀' : sc.score >= 75 ? '良好' : sc.score >= 60 ? '待优化' : '高风险';
+  $('scoreSub').textContent = grade + ' · 高 ' + sc.hi + ' / 中 ' + sc.mid + ' / 低 ' + sc.low +
+    ' 处，共扣 ' + sc.deduct + ' 分';
+}
+
+/* ---------- 5. 审核主流程 ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var input = $('input');
+
+// 扫描结果 → 纯数据行（可序列化，用于渲染与持久化）
+function toRows(raw){
+  return raw.map(function(h){
+    return { word:h.word, cat:h.dict.cat, catName:CATS[h.dict.cat].name, alt:h.dict.alt, start:h.start };
+  });
+}
+// 对指定文本执行一次完整审核：扫描 → 统计 → 渲染（全量匹配只在这里发生）
+function renderScan(text){
+  var hits = toRows(scan(text));
+  var score = 0, catSet = {}, uniq = {}, n = 0;
+  hits.forEach(function(h){
+    score += CATS[h.cat] ? CATS[h.cat].weight : 0;
+    catSet[h.cat] = 1;
+    if(!uniq[h.word]){ uniq[h.word] = 1; n++; }
+  });
+  var lv = levelOf(score);
+  lastResult = { text:text, hits:hits, score:score, level:lv.name, time:now() };
+  renderResult(text, hits, score, lv, n, Object.keys(catSet).length);
+  return lastResult;
+}
+
+function audit(){
+  if(!input.value.trim()){
+    toast('请先输入需要审核的文案');
+    input.focus();
+    return;
+  }
+  renderScan(input.value);
+  saveDraft();          // 审核结果随草稿一并落地，刷新后可直接还原
+}
+
+/* 一键替换：按建议替换所有命中词，随后自动重新审核 */
+function autoFix(){
+  var text = input.value;
+  if(!text.trim()){ toast('请先输入需要审核的文案'); input.focus(); return; }
+  var hits = scan(text);
+  if(!hits.length){ toast('未检测到可替换的违规词'); return; }
+
+  var out = text, reps = 0, dels = 0;
+  for(var i = hits.length - 1; i >= 0; i--){     // 从后往前，避免下标位移
+    var h = hits[i];
+    var alt = h.dict.alt;
+    if(alt === '建议删除'){
+      out = out.slice(0, h.start) + out.slice(h.start + h.len);
+      dels++;
+    } else {
+      out = out.slice(0, h.start) + alt + out.slice(h.start + h.len);
+      reps++;
+    }
+  }
+  input.value = out;
+  $('charCount').textContent = out.length;
+  saveDraft();
+  toast('已替换 ' + reps + ' 处' + (dels ? '、删除 ' + dels + ' 处' : '') + '，正在重新审核');
+  audit();
+}
+
+function esc(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function escAttr(s){
+  return esc(s).replace(/"/g,'&quot;');
+}
+
+function renderResult(text, hits, score, lv, uniqCount, catCount){
+  $('resultEmpty').classList.add('hidden');
+  $('resultBody').classList.remove('hidden');
+  renderScore(computeScore(hits));
+
+  $('stats').innerHTML =
+    '<div class="stat"><div class="k">命中次数</div><div class="v">' + hits.length + '</div></div>' +
+    '<div class="stat"><div class="k">涉及词数</div><div class="v">' + uniqCount + '</div></div>' +
+    '<div class="stat"><div class="k">涉及类别</div><div class="v">' + catCount + '</div></div>' +
+    '<div class="stat ' + lv.cls + '"><div class="k">风险等级</div><div class="v">' + lv.label + '</div></div>';
+
+  $('passBox').innerHTML = hits.length === 0
+    ? '<div class="pass-box">未检测到违禁词汇，文案通过初检（建议仍结合功效宣称依据复核）。</div>'
+    : '';
+
+  // 高亮预览
+  var html = '', pos = 0, showSug = $('showSug').checked;
+  hits.forEach(function(h, idx){
+    html += esc(text.slice(pos, h.start));
+    html += '<mark class="hit cat-' + h.cat + '" id="mk' + idx + '" title="' + CATS[h.cat].name + ' · 建议替换为「' + h.alt + '」">' +
+              esc(h.word) +
+              (showSug ? '<span class="sug">→ ' + esc(h.alt) + '</span>' : '') +
+            '</mark>';
+    pos = h.start + h.word.length;
+  });
+  html += esc(text.slice(pos));
+  $('preview').innerHTML = html || '<span style="color:#7A848B">（空）</span>';
+  $('pvCount').textContent = hits.length ? '共 ' + hits.length + ' 处' : '';
+
+  // 明细表
+  $('hitCount').textContent = hits.length ? '共 ' + hits.length + ' 条' : '';
+  if(hits.length === 0){
+    $('hitsBox').innerHTML = '<div class="empty"><div class="big">无命中记录</div><div>当前词库未匹配到违规表述</div></div>';
+    return;
+  }
+  var rows = '';
+  hits.forEach(function(h, idx){
+    rows += '<tr>' +
+      '<td class="idx-cell">' + (idx + 1) + '</td>' +
+      '<td class="word-cell"><a href="javascript:;" data-idx="' + idx + '" class="jump">' + esc(h.word) + '</a></td>' +
+      '<td><span class="chip ' + h.cat + '">' + CATS[h.cat].name + '</span></td>' +
+      '<td><span style="color:#7A848B">' + esc(h.word) + '</span><span class="arrow">→</span><span class="alt-cell">' + esc(h.alt) + '</span></td>' +
+      '<td class="idx-cell">' + (h.start + 1) + '</td>' +
+      '<td style="white-space:nowrap"><button class="btn btn-sm btn-ghost" data-wl="' + escAttr(h.word) + '">加入白名单</button></td>' +
+    '</tr>';
+  });
+  $('hitsBox').innerHTML =
+    '<table class="hits"><thead><tr>' +
+    '<th style="width:34px">#</th><th style="width:96px">命中词</th><th style="width:92px">类别</th>' +
+    '<th>合规替换建议</th><th style="width:60px">位置</th><th style="width:92px">操作</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table>';
+
+  $('hitsBox').querySelectorAll('.jump').forEach(function(a){
+    a.addEventListener('click', function(){
+      var mk = $('mk' + this.getAttribute('data-idx'));
+      if(mk){
+        mk.scrollIntoView({ block:'center', behavior:'smooth' });
+        mk.classList.remove('flash');
+        void mk.offsetWidth;
+        mk.classList.add('flash');
+      }
+    });
+  });
+  $('hitsBox').querySelectorAll('[data-wl]').forEach(function(b){
+    b.addEventListener('click', function(){
+      addWhitelist(this.getAttribute('data-wl'));
+    });
+  });
+}
+
+/* ---------- 6. 历史记录 ---------- */
+function now(){
+  var d = new Date(), p = function(x){ return x < 10 ? '0' + x : '' + x; };
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) +
+         ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+
+function saveRecord(){
+  if(!lastResult){
+    toast('请先执行一次审核');
+    return;
+  }
+  history.unshift(lastResult);
+  if(history.length > MAX_KEEP) history = history.slice(0, MAX_KEEP);
+  if(saveJSON(HIST_KEY, history)){
+    toast('已保存到本地记录（共 ' + history.length + ' 条）');
+    $('saveTip').textContent = '已保存 · ' + lastResult.time;
+    renderHistory();
+  }
+}
+
+/* ---------- 草稿：防抖自动保存 / 刷新自动恢复 ---------- */
+var draftTimer = null;
+
+function renderDraftTip(t){
+  var e = $('draftTip');
+  if(!t){ e.textContent = ''; e.classList.add('hidden'); return; }
+  var hhmm = String(t).length >= 16 ? String(t).slice(11, 16) : String(t);
+  e.textContent = '草稿已自动保存于 ' + hhmm;
+  e.classList.remove('hidden');
+}
+function saveDraft(){
+  var t = input.value;
+  if(!t.trim()){ clearDraft(); return; }               // 空内容不留存
+  // 只存文本 + 上次审核结果（纯数据），不存大数组 / DOM
+  var rec = { text:t, time:now() };
+  if(lastResult) rec.result = lastResult;
+  if(saveJSON(DRAFT_KEY, rec)) renderDraftTip(rec.time);
+}
+function scheduleDraft(){                              // 2 秒防抖
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraft, 2000);
+}
+// 关页 / 刷新前立即落盘，保证最新内容不丢
+function flushDraft(){
+  clearTimeout(draftTimer);
+  if(input.value.trim()) saveDraft();
+}
+function clearDraft(){
+  clearTimeout(draftTimer);
+  try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+  renderDraftTip(null);
+}
+
+function renderHistory(){
+  var box = $('histBox');
+  if(!history.length){
+    box.innerHTML = '<div class="empty"><div class="big">暂无记录</div><div>审核后点击右上「保存记录」即可留存</div></div>';
+    return;
+  }
+  var html = '';
+  history.forEach(function(r, i){
+    var preview = r.text.length > 120 ? r.text.slice(0,120) + '……' : r.text;
+    var cats = {}, list = [];
+    r.hits.forEach(function(h){ cats[h.catName] = (cats[h.catName]||0) + 1; });
+    for(var k in cats) list.push(k + ' ×' + cats[k]);
+    html += '<div class="hist-item">' +
+      '<div class="hist-top">' +
+        '<span class="hist-level ' + r.level + '">' + r.level + '风险</span>' +
+        '<span class="hist-time">' + r.time + '</span>' +
+        '<div class="hist-actions">' +
+          '<button class="btn btn-sm" data-load="' + i + '">载入</button>' +
+          '<button class="btn btn-sm btn-ghost" data-del="' + i + '">删除</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="hist-text">' + esc(preview) + '</div>' +
+      '<div class="hist-meta">命中 <b>' + r.hits.length + '</b> 处' +
+        (list.length ? ' · ' + list.join('，') : ' · 未发现问题') + '</div>' +
+    '</div>';
+  });
+  box.innerHTML = html;
+
+  box.querySelectorAll('[data-load]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var r = history[+this.getAttribute('data-load')];
+      input.value = r.text;
+      $('charCount').textContent = r.text.length;
+      saveDraft();
+      $('saveTip').textContent = '';
+      switchTab('result');
+      renderScan(r.text);
+      toast('已载入历史文案');
+    });
+  });
+  box.querySelectorAll('[data-del]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var i = +this.getAttribute('data-del');
+      history.splice(i, 1);
+      saveJSON(HIST_KEY, history);
+      renderHistory();
+      toast('已删除该记录');
+    });
+  });
+}
+
+/* ---------- 7. 词库：可编辑表格 ---------- */
+var libFilter = '';
+var libDirty = true;
+
+function renderLib(){
+  var f = String(libFilter || '').trim().toLowerCase();
+  var groups = {}, shown = 0, builtin = 0, customs = 0;
+  DICT.forEach(function(d){
+    if(d.custom) customs++; else builtin++;
+    if(f && d.w.toLowerCase().indexOf(f) === -1 && d.alt.toLowerCase().indexOf(f) === -1) return;
+    if(!groups[d.cat]) groups[d.cat] = [];
+    groups[d.cat].push(d);
+    shown++;
+  });
+  $('libTotal').textContent = '共 ' + DICT.length + ' 条 · 当前显示 ' + shown + ' 条';
+  $('libFrom').textContent = '内置 ' + builtin + ' 条 / 自定义 ' + customs + ' 条';
+
+  // 词库标签未激活时只占位，不展开渲染（大词库下可省去上万 DOM 节点，保证输入流畅）
+  libDirty = true;
+  if($('tab-lib').classList.contains('hidden')){
+    $('libBox').innerHTML = '<div class="empty"><div class="big">共 ' + DICT.length + ' 条词条</div>' +
+      '<div>切换到「词库」标签查看与编辑（按需渲染，避免影响输入流畅度）</div></div>';
+    return;
+  }
+  libDirty = false;
+
+  var html = '';
+  ['medical','absolute','exaggerate','speed','claim'].forEach(function(c){
+    var arr = groups[c];
+    if(!arr || !arr.length) return;
+    html += '<div class="lib-group"><h4><span class="chip ' + c + '">' + CATS[c].name + '</span><span class="n">' + arr.length + ' 条</span></h4>';
+    html += '<table class="hits lib-tbl"><thead><tr>' +
+      '<th style="width:30%">违规词</th><th style="width:36%">替换建议</th><th style="width:22%">类别</th><th style="width:12%">操作</th>' +
+      '</tr></thead><tbody>';
+    arr.forEach(function(d){
+      html += '<tr data-row="' + d.id + '">' +
+        '<td><input class="cell-in' + (d.custom ? ' changed' : '') + '" data-f="w" value="' + escAttr(d.w) + '" spellcheck="false"></td>' +
+        '<td><input class="cell-in" data-f="a" value="' + escAttr(d.alt) + '" spellcheck="false"></td>' +
+        '<td><select class="cat-sel" data-f="c">' + catOptions(d.cat) + '</select></td>' +
+        '<td style="white-space:nowrap"><button class="btn btn-sm btn-ghost btn-danger" data-act="del">删除</button></td>' +
+      '</tr>';
+    });
+    html += '</tbody></table></div>';
+  });
+  $('libBox').innerHTML = html || '<div class="empty"><div class="big">未找到匹配词条</div></div>';
+
+  // 单元格编辑（失焦即生效）
+  $('libBox').querySelectorAll('[data-f]').forEach(function(elm){
+    elm.addEventListener('change', function(){
+      onCellChange(this);
+    });
+    elm.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); this.blur(); }
+    });
+  });
+  $('libBox').querySelectorAll('[data-act="del"]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = this.closest('tr').getAttribute('data-row');
+      var e = findEntry(id);
+      if(!e) return;
+      if(!confirm('确定删除词条「' + e.w + '」？')) return;
+      removeEntry(id);
+      var i = whitelist.indexOf(e.w);
+      if(i > -1){ whitelist.splice(i, 1); saveJSON(WL_KEY, whitelist); }
+      dictChanged('已删除词条：' + e.w);
+    });
+  });
+}
+
+function onCellChange(elm){
+  var tr = elm.closest('tr');
+  var id = tr.getAttribute('data-row');
+  var field = elm.getAttribute('data-f');
+  var entry = findEntry(id);
+  if(!entry) return;
+
+  if(field === 'c'){
+    var nc = elm.value;
+    if(nc === entry.cat){ return; }
+    setEntryFields(id, nc, entry.alt);
+    dictChanged('类别已更新为「' + CATS[nc].name + '」');
+    return;
+  }
+
+  if(field === 'a'){
+    var na = String(elm.value || '').trim();
+    if(!na){ toast('替换建议不能为空'); renderLib(); return; }
+    if(na === entry.alt){ return; }
+    setEntryFields(id, entry.cat, na);
+    dictChanged('「' + entry.w + '」的建议已更新为「' + na + '」');
+    return;
+  }
+
+  // field === 'w'：改词 —— 原词条作废，写入新词
+  var nw = String(elm.value || '').trim();
+  if(!nw){ toast('违规词不能为空'); renderLib(); return; }
+  if(nw === entry.w){ return; }
+  var exist = findByWord(nw);
+  removeEntry(id);
+  if(exist){
+    setEntryFields(exist.id, entry.cat, entry.alt);
+    dictChanged('「' + nw + '」已存在，已合并更新其建议');
+  } else {
+    upsertWord(nw, entry.cat, entry.alt);
+    dictChanged('词条已修改为「' + nw + '」');
+  }
+}
+
+/* ---------- 8. 词库 CSV：导入 / 导出 ---------- */
+function parseCSV(text){
+  text = String(text || '').replace(/^\uFEFF/, '');
+  var rows = [], row = [], cur = '', q = false;
+  for(var i=0;i<text.length;i++){
+    var ch = text.charAt(i);
+    if(q){
+      if(ch === '"'){
+        if(text.charAt(i+1) === '"'){ cur += '"'; i++; }
+        else q = false;
+      } else cur += ch;
+    } else {
+      if(ch === '"') q = true;
+      else if(ch === ','){ row.push(cur); cur = ''; }
+      else if(ch === '\r'){ /* skip */ }
+      else if(ch === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += ch;
+    }
+  }
+  if(cur !== '' || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function csvCell(v){
+  var s = String(v == null ? '' : v);
+  if(/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+function exportDictCSV(){
+  var lines = ['违规词,类别,替换建议'];
+  DICT.forEach(function(d){
+    lines.push(csvCell(d.w) + ',' + csvCell(CATS[d.cat].name) + ',' + csvCell(d.alt));
+  });
+  download('词库备份_' + now().replace(/[-: ]/g,'') + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast('已导出 ' + DICT.length + ' 条词库');
+}
+
+function importDictCSV(text){
+  var rows = parseCSV(text);
+  if(!rows.length){ toast('CSV 内容为空'); return; }
+  var added = 0, updated = 0, skipped = 0, badCat = 0;
+  rows.forEach(function(r, idx){
+    if(!r.length) return;
+    var w   = String(r[0] || '').trim();
+    var cat = resolveCat(r[1]);
+    var alt = String(r[2] == null ? '' : r[2]).trim();
+    if(!w) { skipped++; return; }
+    // 跳过表头行（允许任意列序）
+    if(idx === 0 && (w === '违规词' || w === '词汇' || w === '违禁词')){ skipped++; return; }
+    if(!cat){ cat = 'claim'; badCat++; }
+    if(!alt) alt = '建议删除';
+    var r2 = upsertWord(w, cat, alt);
+    if(r2 === 'added') added++; else updated++;
+  });
+  dictChanged('导入完成：新增 ' + added + ' 条，更新 ' + updated + ' 条' +
+    (badCat ? '，' + badCat + ' 条类别未识别已归入「违规宣称」' : '') +
+    (skipped ? '，跳过 ' + skipped + ' 行' : ''));
+}
+
+/* 白名单 CSV：导出 / 导入（单列） */
+function exportWhitelistCSV(){
+  if(!whitelist.length){ toast('白名单为空'); return; }
+  var lines = ['白名单词汇'];
+  whitelist.forEach(function(w){ lines.push(csvCell(w)); });
+  download('白名单_' + now().replace(/[-: ]/g,'') + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast('已导出 ' + whitelist.length + ' 个白名单词');
+}
+function importWhitelistCSV(text){
+  var rows = parseCSV(text), added = 0, skipped = 0;
+  rows.forEach(function(r, idx){
+    if(!r.length) return;
+    var w = String(r[0] || '').trim();
+    if(!w){ skipped++; return; }
+    if(idx === 0 && (w === '白名单词汇' || w === '白名单' || w === '违规词')){ skipped++; return; }
+    if(whitelist.indexOf(w) > -1){ skipped++; return; }
+    whitelist.push(w); added++;
+  });
+  saveJSON(WL_KEY, whitelist);
+  renderWL();
+  if(input.value.trim()) audit();
+  toast('白名单导入完成：新增 ' + added + ' 个' + (skipped ? '，跳过 ' + skipped + ' 行' : ''));
+}
+
+/* ---------- 9. 文档导入：TXT / DOCX ---------- */
+function detectReadText(file, cb){
+  var name = (file.name || '').toLowerCase();
+  if(/\.docx$/.test(name)){
+    var fr = new FileReader();
+    fr.onload = function(){ cb(null, extractDocx(fr.result)); };
+    fr.onerror = function(){ cb('读取失败'); };
+    fr.readAsArrayBuffer(file);
+    return;
+  }
+  if(/\.doc$/.test(name)){
+    cb('不支持旧的 .doc 格式，请在 Word 中另存为 .docx 后重试');
+    return;
+  }
+  // TXT / MD / CSV 等纯文本：优先 UTF-8，失败回落 GBK
+  var fr2 = new FileReader();
+  fr2.onload = function(){
+    var buf = fr2.result, txt = null;
+    try{ txt = new TextDecoder('utf-8', { fatal:true }).decode(buf); }
+    catch(e){ try{ txt = new TextDecoder('gbk').decode(buf); } catch(e2){ txt = new TextDecoder('utf-8').decode(buf); } }
+    cb(null, txt);
+  };
+  fr2.onerror = function(){ cb('读取失败'); };
+  fr2.readAsArrayBuffer(file);
+}
+
+/* --- 极简 ZIP 读取：定位并解压 word/document.xml --- */
+function extractDocx(arrayBuffer){
+  var dv = new DataView(arrayBuffer);
+  var u8 = new Uint8Array(arrayBuffer);
+  var eocd = -1, i;
+  for(i = u8.length - 22; i >= 0 && i > u8.length - 66000; i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error('不是有效的 docx 文件');
+  var cdCount = dv.getUint16(eocd + 10, true);
+  var cdOff   = dv.getUint32(eocd + 16, true);
+  var p = cdOff, target = null;
+  for(i = 0; i < cdCount; i++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    var nLen   = dv.getUint16(p + 28, true);
+    var eLen   = dv.getUint16(p + 30, true);
+    var cLen   = dv.getUint16(p + 32, true);
+    var method = dv.getUint16(p + 10, true);
+    var cSize  = dv.getUint32(p + 20, true);
+    var uSize  = dv.getUint32(p + 24, true);
+    var lOff   = dv.getUint32(p + 42, true);
+    var nm     = utf8FromBytes(u8, p + 46, nLen);
+    if(nm === 'word/document.xml'){
+      target = { method:method, cSize:cSize, uSize:uSize, lOff:lOff };
+      break;
+    }
+    p += 46 + nLen + eLen + cLen;
+  }
+  if(!target) throw new Error('未找到 word/document.xml');
+
+  var lnLen = dv.getUint16(target.lOff + 26, true);
+  var leLen = dv.getUint16(target.lOff + 28, true);
+  var dataStart = target.lOff + 30 + lnLen + leLen;
+
+  var xmlBytes;
+  if(target.method === 0){
+    xmlBytes = u8.subarray(dataStart, dataStart + target.cSize);
+  } else if(target.method === 8){
+    var inflated = inflateRaw(u8, dataStart, target.cSize);
+    xmlBytes = inflated;
+  } else {
+    throw new Error('不支持的压缩方式');
+  }
+  var decoder = new TextDecoder('utf-8');
+  return docxXmlToText(decoder.decode(xmlBytes));
+}
+
+function utf8FromBytes(bytes, off, len){
+  var s = '';
+  for(var i = 0; i < len; i++) s += String.fromCharCode(bytes[off + i]);
+  return decodeURIComponent(escape(s));
+}
+
+function docxXmlToText(xml){
+  var t = xml;
+  t = t.replace(/<w:tab[^>]*\/>/g, '\t');
+  t = t.replace(/<w:br[^>]*\/>/g, '\n');
+  t = t.replace(/<\/w:p>/g, '\n');
+  t = t.replace(/<[^>]+>/g, '');
+  t = t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+       .replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+  t = t.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+  return t.replace(/[ \t]+\n/g, '\n').trim();
+}
+
+/* --- 纯 JS DEFLATE 解压（无需外部依赖） --- */
+var LBASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+var LEXT  = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+var DBASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+var DEXT  = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+var CLORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+
+function inflateRaw(src, offset, length){
+  var pos = offset || 0;
+  var bb = 0, bc = 0, last = 0;
+  var out = new Uint8Array(4096), op = 0;
+
+  function bits(n){
+    while(bc < n){
+      if(pos >= src.length) throw new Error('压缩数据不完整');
+      bb |= src[pos++] << bc;
+      bc += 8;
+    }
+    var v = bb & ((1 << n) - 1);
+    bb >>>= n; bc -= n;
+    return v;
+  }
+  function push(b){
+    if(op >= out.length){
+      var nb = new Uint8Array(out.length * 2);
+      nb.set(out); out = nb;
+    }
+    out[op++] = b;
+  }
+  function buildTree(lens, n){
+    var counts = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    var i;
+    for(i = 0; i < n; i++) counts[lens[i]]++;
+    counts[0] = 0;
+    var offs = [], total = 0;
+    for(i = 1; i <= 15; i++){ offs[i] = total; total += counts[i]; }
+    var symbols = new Array(total);
+    var o = offs.slice();
+    for(i = 0; i < n; i++){ var L = lens[i]; if(L){ symbols[o[L]++] = i; } }
+    return { counts:counts, symbols:symbols };
+  }
+  function decode(tree){
+    var code = 0, first = 0, index = 0, len, count;
+    for(len = 1; len <= 15; len++){
+      code |= bits(1);
+      count = tree.counts[len];
+      if(code - first < count) return tree.symbols[index + (code - first)];
+      index += count;
+      first = (first + count) << 1;
+      code <<= 1;
+    }
+    throw new Error('Huffman 解码失败');
+  }
+  function fixedTrees(){
+    var i, l = [];
+    for(i = 0; i < 144; i++) l.push(8);
+    for(i = 144; i < 256; i++) l.push(9);
+    for(i = 256; i < 280; i++) l.push(7);
+    for(i = 280; i < 288; i++) l.push(8);
+    return buildTree(l, 288);
+  }
+  function fixedDist(){
+    var i, l = [];
+    for(i = 0; i < 30; i++) l.push(5);
+    return buildTree(l, 30);
+  }
+
+  var litTree, distTree, sym, i, lenI, dist;
+  do{
+    last = bits(1);
+    var type = bits(2);
+    if(type === 0){
+      var full = bc >> 3;
+      pos -= full; bb = 0; bc = 0;                 // 字节对齐
+      var LEN = src[pos] | (src[pos+1] << 8); pos += 2;
+      var NLEN = src[pos] | (src[pos+1] << 8); pos += 2;
+      if (((~LEN) & 0xFFFF) !== (NLEN & 0xFFFF)) throw new Error('未压缩块校验失败');
+      for(i = 0; i < LEN; i++) push(src[pos++]);
+    } else if(type === 1){
+      litTree = fixedTrees(); distTree = fixedDist();
+      runBlock();
+    } else if(type === 2){
+      var hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+      var clLens = new Array(19);
+      for(i = 0; i < 19; i++) clLens[i] = 0;
+      for(i = 0; i < hclen; i++) clLens[CLORDER[i]] = bits(3);
+      var clTree = buildTree(clLens, 19);
+      var lens = [];
+      while(lens.length < hlit + hdist){
+        sym = decode(clTree);
+        if(sym < 16) lens.push(sym);
+        else if(sym === 16){ var prev = lens[lens.length-1] || 0, r16 = bits(2) + 3; while(r16-- > 0) lens.push(prev); }
+        else if(sym === 17){ var r17 = bits(3) + 3; while(r17-- > 0) lens.push(0); }
+        else { var r18 = bits(7) + 11; while(r18-- > 0) lens.push(0); }
+      }
+      litTree  = buildTree(lens.slice(0, hlit), hlit);
+      distTree = buildTree(lens.slice(hlit), hdist);
+      runBlock();
+    } else {
+      throw new Error('未知的压缩块类型');
+    }
+  } while(!last);
+
+  function runBlock(){
+    for(;;){
+      sym = decode(litTree);
+      if(sym < 256){ push(sym); }
+      else if(sym === 256){ return; }
+      else {
+        sym -= 257;
+        if(sym >= 29) throw new Error('非法长度码');
+        lenI = LBASE[sym] + bits(LEXT[sym]);
+        var ds = decode(distTree);
+        dist = DBASE[ds] + bits(DEXT[ds]);
+        if(dist > op) throw new Error('非法距离');
+        for(i = 0; i < lenI; i++) push(out[op - dist]);
+      }
+    }
+  }
+
+  return new Uint8Array(out.subarray(0, op));
+}
+
+/* ---------- 10. 报告：TXT / Word ---------- */
+function buildReport(){
+  if(!lastResult) return '';
+  var r = lastResult;
+  var lines = [];
+  lines.push('诗芮澜合规文案审核报告');
+  lines.push('审核时间：' + r.time);
+  lines.push('风险等级：' + r.level + '风险');
+  lines.push('命中数量：' + r.hits.length + ' 处');
+  lines.push('----------------------------------------');
+  if(r.hits.length){
+    r.hits.forEach(function(h, i){
+      lines.push((i+1) + '. [' + h.catName + '] ' + h.word + ' → 建议替换为：' + h.alt + '（位置：第 ' + (h.start+1) + ' 字）');
+    });
+  } else {
+    lines.push('未检测到违禁词汇。');
+  }
+  lines.push('----------------------------------------');
+  lines.push('【原文】');
+  lines.push(r.text);
+  lines.push('');
+  lines.push('说明：本报告由本地工具生成，仅作初筛参考，最终以监管口径与产品备案信息为准。');
+  return lines.join('\n');
+}
+
+function xmlEsc(s){
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+function cleanXmlText(s){
+  return String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+}
+function wRuns(pieces){
+  return pieces.map(function(p){
+    var t = cleanXmlText(p.t);
+    if(!t) return '';
+    var rpr = '';
+    if(p.b || p.color || p.highlight){
+      rpr = '<w:rPr>' + (p.b ? '<w:b/>' : '') +
+            (p.color ? '<w:color w:val="' + p.color + '"/>' : '') +
+            (p.highlight ? '<w:highlight w:val="' + p.highlight + '"/>' : '') + '</w:rPr>';
+    }
+    return '<w:r>' + rpr + '<w:t xml:space="preserve">' + xmlEsc(t) + '</w:t></w:r>';
+  }).join('');
+}
+function wPara(pieces, opts){
+  opts = opts || {};
+  var ppr = '';
+  if(opts.style || opts.jc || opts.before){
+    ppr = '<w:pPr>' +
+      (opts.style ? '<w:pStyle w:val="' + opts.style + '"/>' : '') +
+      (opts.jc ? '<w:jc w:val="' + opts.jc + '"/>' : '') +
+      (opts.before ? '<w:spacing w:before="' + opts.before + '"/>' : '') +
+      '</w:pPr>';
+  }
+  return '<w:p>' + ppr + wRuns(Array.isArray(pieces) ? pieces : [{ t:pieces }]) + '</w:p>';
+}
+function wCell(pieces, width, opts){
+  opts = opts || {};
+  var shd = opts.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + opts.fill + '"/>' : '';
+  return '<w:tc><w:tcPr><w:tcW w:w="' + width + '" w:type="dxa"/>' + shd +
+    '<w:vAlign w:val="center"/></w:tcPr>' + wPara(pieces, { jc:opts.jc }) + '</w:tc>';
+}
+
+function buildDocxXML(){
+  var r = lastResult;
+  var body = '';
+
+  body += wPara('诗芮澜合规文案审核报告', { style:'Title' });
+  body += wPara([
+    { t:'审核时间：' , b:true }, { t:r.time + '　' },
+    { t:'风险等级：', b:true }, { t:(r.level === '无' ? '未发现问题' : r.level + '风险') + '　' },
+    { t:'命中数量：', b:true }, { t:r.hits.length + ' 处' }
+  ], { jc:'center' });
+  body += wPara('依据《化妆品监督管理条例》《广告法》《化妆品标签管理办法》生成，数据全程本地处理。', { jc:'center' });
+
+  body += wPara('一、修改建议明细', { style:'Heading1' });
+  if(r.hits.length){
+    var cols = [800, 1500, 1600, 4126, 1000];
+    var tbl = '<w:tbl>' +
+      '<w:tblPr>' +
+        '<w:tblW w:w="9026" w:type="dxa"/>' +
+        '<w:jc w:val="center"/>' +
+        '<w:tblBorders>' +
+          '<w:top w:val="single" w:sz="4" w:space="0" w:color="BFDCD4"/>' +
+          '<w:left w:val="single" w:sz="4" w:space="0" w:color="BFDCD4"/>' +
+          '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="BFDCD4"/>' +
+          '<w:right w:val="single" w:sz="4" w:space="0" w:color="BFDCD4"/>' +
+          '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="DCE7E4"/>' +
+          '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="DCE7E4"/>' +
+        '</w:tblBorders>' +
+        '<w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="110" w:type="dxa"/>' +
+        '<w:bottom w:w="80" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar>' +
+      '</w:tblPr>' +
+      '<w:tblGrid>' + cols.map(function(c){ return '<w:gridCol w:w="' + c + '"/>'; }).join('') + '</w:tblGrid>';
+
+    tbl += '<w:tr><w:trPr><w:tblHeader/></w:trPr>' +
+      wCell([{ t:'序号', b:true, color:'FFFFFF' }], cols[0], { fill:'0F6E56', jc:'center' }) +
+      wCell([{ t:'违规词', b:true, color:'FFFFFF' }], cols[1], { fill:'0F6E56' }) +
+      wCell([{ t:'类别', b:true, color:'FFFFFF' }], cols[2], { fill:'0F6E56' }) +
+      wCell([{ t:'合规替换建议', b:true, color:'FFFFFF' }], cols[3], { fill:'0F6E56' }) +
+      wCell([{ t:'位置', b:true, color:'FFFFFF' }], cols[4], { fill:'0F6E56', jc:'center' }) +
+      '</w:tr>';
+    r.hits.forEach(function(h, i){
+      var fill = (i % 2 === 1) ? 'F4F8F7' : '';
+      tbl += '<w:tr>' +
+        wCell([{ t:String(i + 1) }], cols[0], { fill:fill, jc:'center' }) +
+        wCell([{ t:h.word, b:true }], cols[1], { fill:fill }) +
+        wCell([{ t:h.catName }], cols[2], { fill:fill }) +
+        wCell([{ t:h.alt }], cols[3], { fill:fill }) +
+        wCell([{ t:'第 ' + (h.start + 1) + ' 字' }], cols[4], { fill:fill, jc:'center' }) +
+      '</w:tr>';
+    });
+    tbl += '</w:tbl>';
+    body += tbl;
+    body += wPara('');
+    body += wPara('注：以上替换建议依据现行合规口径给出，实际发布前请结合产品备案信息与功效评价依据复核。', { jc:'left' });
+  } else {
+    body += wPara('未检测到违禁词汇，文案通过初检（建议仍结合功效宣称依据复核）。');
+  }
+
+  body += wPara('二、受检原文（违规处已加粗标红）', { style:'Heading1' });
+
+  // 按命中位置切分原文，生成带加粗标红的段落
+  var lines = r.text.split('\n');
+  var pos = 0;
+  lines.forEach(function(line){
+    var lineStart = pos;
+    pos += line.length + 1;                       // +1 为换行符
+    var inner = [];
+    r.hits.forEach(function(h){
+      if(h.start >= lineStart && h.start < lineStart + line.length){
+        inner.push({ start:h.start - lineStart, len:h.word.length, alt:h.alt });
+      }
+    });
+    inner.sort(function(a,b){ return a.start - b.start; });
+    var lp = 0, run = [];
+    inner.forEach(function(it){
+      if(it.start < lp) return;                   // 跨重叠容错
+      if(it.start > lp) run.push({ t: line.slice(lp, it.start) });
+      run.push({ t: line.slice(it.start, it.start + it.len), b:true, color:'9B2226' });
+      run.push({ t:'［→ ' + it.alt + '］', color:'0F6E56' });
+      lp = it.start + it.len;
+    });
+    if(lp < line.length) run.push({ t: line.slice(lp) });
+    body += wPara(run.length ? run : '');
+  });
+
+  body += wPara('');
+  body += wPara('说明：本报告由「诗芮澜合规文案审核器」本地生成，仅作机检初筛参考，最终以监管口径为准。');
+
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
+    body +
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
+    '<w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="851" w:footer="992" w:gutter="0"/>' +
+    '</w:sectPr></w:body></w:document>';
+}
+
+var DOCX_STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+'<w:docDefaults><w:rPrDefault><w:rPr>' +
+'<w:rFonts w:ascii="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:cs="Microsoft YaHei"/>' +
+'<w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr></w:rPrDefault>' +
+'<w:pPrDefault><w:pPr><w:spacing w:line="320" w:lineRule="auto" w:after="60"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+'<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+'<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:qFormat/>' +
+'<w:pPr><w:jc w:val="center"/><w:spacing w:after="120"/></w:pPr>' +
+'<w:rPr><w:b/><w:sz w:val="40"/><w:szCs w:val="40"/><w:color w:val="0F6E56"/></w:rPr></w:style>' +
+'<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:qFormat/>' +
+'<w:pPr><w:keepNext/><w:spacing w:before="280" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr>' +
+'<w:rPr><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/><w:color w:val="0B5442"/></w:rPr></w:style>' +
+'</w:styles>';
+
+/* --- 极简 ZIP 写出（STORE 模式） --- */
+function crc32(u8){
+  var c, table = crc32.table;
+  if(!table){
+    table = crc32.table = [];
+    for(var n = 0; n < 256; n++){
+      c = n;
+      for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+  }
+  var crc = 0 ^ (-1);
+  for(var i = 0; i < u8.length; i++) crc = (crc >>> 8) ^ table[(crc ^ u8[i]) & 0xFF];
+  return (crc ^ (-1)) >>> 0;
+}
+function strToU8(s){ return new TextEncoder().encode(s); }
+function dosDateTime(d){
+  var y = Math.max(1980, d.getFullYear());
+  return {
+    time: ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF,
+    date: (((y - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF
+  };
+}
+function zipStore(files){
+  var parts = [], central = [], offset = 0;
+  var dt = dosDateTime(new Date());
+  var enc = new TextEncoder();
+  files.forEach(function(f){
+    var nameBytes = enc.encode(f.name);
+    var data = f.data;
+    var crc = crc32(data);
+    var local = new Uint8Array(30 + nameBytes.length);
+    var dv = new DataView(local.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true);
+    dv.setUint16(6, 0x0800, true);           // UTF-8 文件名标记
+    dv.setUint16(8, 0, true);                // STORE
+    dv.setUint16(10, dt.time, true);
+    dv.setUint16(12, dt.date, true);
+    dv.setUint32(14, crc, true);
+    dv.setUint32(18, data.length, true);
+    dv.setUint32(22, data.length, true);
+    dv.setUint16(26, nameBytes.length, true);
+    dv.setUint16(28, 0, true);
+    local.set(nameBytes, 30);
+    parts.push(local, data);
+
+    var cd = new Uint8Array(46 + nameBytes.length);
+    var dv2 = new DataView(cd.buffer);
+    dv2.setUint32(0, 0x02014b50, true);
+    dv2.setUint16(4, 20, true);
+    dv2.setUint16(6, 20, true);
+    dv2.setUint16(8, 0x0800, true);
+    dv2.setUint16(10, 0, true);
+    dv2.setUint16(12, dt.time, true);
+    dv2.setUint16(14, dt.date, true);
+    dv2.setUint32(16, crc, true);
+    dv2.setUint32(20, data.length, true);
+    dv2.setUint32(24, data.length, true);
+    dv2.setUint16(28, nameBytes.length, true);
+    dv2.setUint16(30, 0, true);
+    dv2.setUint16(32, 0, true);
+    dv2.setUint16(34, 0, true);
+    dv2.setUint16(36, 0, true);
+    dv2.setUint32(38, 0, true);
+    dv2.setUint32(42, offset, true);
+    cd.set(nameBytes, 46);
+    central.push(cd);
+
+    offset += local.length + data.length;
+  });
+
+  var cdSize = central.reduce(function(a, b){ return a + b.length; }, 0);
+  var eocd = new Uint8Array(22);
+  var dv3 = new DataView(eocd.buffer);
+  dv3.setUint32(0, 0x06054b50, true);
+  dv3.setUint16(8, files.length, true);
+  dv3.setUint16(10, files.length, true);
+  dv3.setUint32(12, cdSize, true);
+  dv3.setUint32(16, offset, true);
+
+  var total = offset + cdSize + 22;
+  var all = new Uint8Array(total), p = 0;
+  parts.forEach(function(u){ all.set(u, p); p += u.length; });
+  central.forEach(function(u){ all.set(u, p); p += u.length; });
+  all.set(eocd, p);
+  return all;
+}
+
+var CONTENT_TYPES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+  '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+  '<Default Extension="xml" ContentType="application/xml"/>' +
+  '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+  '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+  '</Types>';
+
+var ROOT_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+  '</Relationships>';
+
+var DOC_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+  '</Relationships>';
+
+function buildDocxBlob(){
+  var parts = [
+    { name:'[Content_Types].xml',      data: strToU8(CONTENT_TYPES) },
+    { name:'_rels/.rels',              data: strToU8(ROOT_RELS) },
+    { name:'word/_rels/document.xml.rels', data: strToU8(DOC_RELS) },
+    { name:'word/document.xml',        data: strToU8(buildDocxXML()) },
+    { name:'word/styles.xml',          data: strToU8(DOCX_STYLES) }
+  ];
+  return zipStore(parts);
+}
+
+function download(name, content, type){
+  var blob;
+  if(content instanceof Uint8Array){
+    blob = new Blob([content], { type: type || 'application/octet-stream' });
+  } else {
+    blob = new Blob([content], { type: type || 'text/plain;charset=utf-8' });
+  }
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+}
+
+/* ---------- 11. 白名单 ---------- */
+function renderWL(){
+  syncWl();
+  $('wlTotal').textContent = whitelist.length ? '共 ' + whitelist.length + ' 个' : '暂无';
+  $('wlBox').innerHTML = whitelist.length
+    ? whitelist.map(function(w){
+        return '<span class="wl-item">' + esc(w) + '<button data-rm="' + escAttr(w) + '" title="移除">×</button></span>';
+      }).join('')
+    : '<span style="color:#7A848B;font-size:12px">在命中明细中点击「加入白名单」可将确认可用的词汇加入忽略列表</span>';
+  $('wlBox').querySelectorAll('[data-rm]').forEach(function(b){
+    b.addEventListener('click', function(){ removeWhitelist(this.getAttribute('data-rm')); });
+  });
+}
+function addWhitelist(w){
+  if(whitelist.indexOf(w) === -1){
+    whitelist.push(w);
+    saveJSON(WL_KEY, whitelist);
+  }
+  renderWL();
+  toast('已加入白名单：' + w);
+  if(input.value.trim()) audit();
+}
+function removeWhitelist(w){
+  whitelist = whitelist.filter(function(x){ return x !== w; });
+  saveJSON(WL_KEY, whitelist);
+  renderWL();
+  if(input.value.trim()) audit();
+}
+
+/* ---------- 12. 交互绑定 ---------- */
+var toastTimer;
+function toast(msg, ms){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, ms || 2400);
+}
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-tab') === name);
+  });
+  ['result','history','lib'].forEach(function(n){
+    $('tab-' + n).classList.toggle('hidden', n !== name);
+  });
+  if(name === 'lib' && libDirty) renderLib();   // 切到词库页时才展开大表格
+}
+document.querySelectorAll('.tab').forEach(function(b){
+  b.addEventListener('click', function(){ switchTab(this.getAttribute('data-tab')); });
+});
+
+$('btnAudit').addEventListener('click', audit);
+$('btnAutoFix').addEventListener('click', autoFix);
+$('btnSave').addEventListener('click', saveRecord);
+$('btnClear').addEventListener('click', function(){
+  input.value = '';
+  $('charCount').textContent = '0';
+  $('saveTip').textContent = '';
+  $('resultBody').classList.add('hidden');
+  $('resultEmpty').classList.remove('hidden');
+  renderScore(null);
+  clearDraft();          // 主动清空时同步删除本地草稿
+  lastResult = null;
+  input.focus();
+});
+$('btnSample').addEventListener('click', function(){
+  input.value = '诗芮澜修护精华液，纯天然植物配方，绝对安全，无添加，100%有效。\n' +
+    '深层杀菌消炎，快速抗炎，对痘痘、过敏有显著疗效，七天美白，立竿见影。\n' +
+    '经权威认证、医学证明，专家推荐，医院推荐，械字号产品，可放心使用。';
+  $('charCount').textContent = input.value.length;
+  saveDraft();           // 覆盖旧草稿，避免新旧内容混合
+  input.focus();
+});
+
+/* --- 导入文档（TXT / DOCX） --- */
+$('btnImportDoc').addEventListener('click', function(){ $('fileDoc').click(); });
+$('fileDoc').addEventListener('change', function(){
+  var files = Array.prototype.slice.call(this.files || []);
+  this.value = '';
+  if(files.length) loadDocFiles(files);
+});
+
+// 拖拽导入
+['dragenter','dragover'].forEach(function(ev){
+  $('input').addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); input.classList.add('drop-active'); });
+});
+['dragleave','drop'].forEach(function(ev){
+  $('input').addEventListener(ev, function(e){
+    e.preventDefault(); e.stopPropagation();
+    if(ev === 'dragleave' && e.relatedTarget === input) return;
+    input.classList.remove('drop-active');
+  });
+});
+$('input').addEventListener('drop', function(e){
+  var files = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []);
+  if(files.length) loadDocFiles(files);
+});
+
+function loadDocFiles(files){
+  var txts = [], errs = [], i = 0;
+  function step(){
+    if(i >= files.length){
+      if(errs.length){ toast(errs.join(' / ')); }
+      if(txts.length){
+        input.value = txts.join('\n\n').trim();
+        $('charCount').textContent = input.value.length;
+        saveDraft();     // 导入内容覆盖旧草稿
+        $('saveTip').textContent = '';
+        switchTab('result');
+        toast('已导入 ' + txts.length + ' 份文档，自动审核中');
+        audit();
+      } else if(!errs.length){
+        toast('文档内容为空');
+      }
+      return;
+    }
+    var f = files[i++];
+    detectReadText(f, function(err, txt){
+      if(err) errs.push(err);
+      else if(String(txt || '').trim()) txts.push(String(txt).trim());
+      else errs.push((f.name || '文档') + ' 未提取到文本');
+      step();
+    });
+  }
+  toast('正在读取文档…');
+  step();
+}
+
+/* --- 词库：新增 / CSV / 重置 --- */
+$('btnAddRow').addEventListener('click', function(){
+  var row = $('addRow');
+  row.classList.toggle('hidden');
+  if(!row.classList.contains('hidden')){
+    $('nwWord').value = ''; $('nwAlt').value = ''; $('nwCat').value = 'claim';
+    $('nwWord').focus();
+  }
+});
+$('nwCancel').addEventListener('click', function(){ $('addRow').classList.add('hidden'); });
+$('nwSave').addEventListener('click', function(){
+  var w = $('nwWord').value.trim();
+  var a = $('nwAlt').value.trim();
+  var c = $('nwCat').value;
+  if(!w){ toast('请填写违规词'); $('nwWord').focus(); return; }
+  if(!a){ toast('请填写替换建议'); $('nwAlt').focus(); return; }
+  var r = upsertWord(w, c, a);
+  $('nwWord').value = ''; $('nwAlt').value = '';
+  dictChanged(r === 'added' ? '已新增词条：' + w : '「' + w + '」已存在，建议已更新');
+  $('nwWord').focus();
+});
+
+$('btnExportCsv').addEventListener('click', exportDictCSV);
+$('btnImportCsv').addEventListener('click', function(){ $('fileCsv').click(); });
+$('fileCsv').addEventListener('change', function(){
+  var f = this.files && this.files[0];
+  this.value = '';
+  if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    try{
+      var txt = null;
+      try{ txt = new TextDecoder('utf-8', { fatal:true }).decode(rd.result); }
+      catch(e){ txt = new TextDecoder('gbk').decode(rd.result); }
+      importDictCSV(txt);
+    }catch(err){ toast('CSV 解析失败：' + err.message); }
+  };
+  rd.onerror = function(){ toast('CSV 读取失败'); };
+  rd.readAsArrayBuffer(f);
+});
+
+$('btnResetDict').addEventListener('click', function(){
+  if(!confirm('恢复默认将清除你新增、修改和删除的全部词条（含自定义词库），确定继续？')) return;
+  overrides = { dels:[], edits:{}, adds:[], seq:0 };
+  dictChanged('词库已恢复为默认 205 条');
+});
+
+/* --- 白名单 CSV --- */
+$('btnExportWl').addEventListener('click', exportWhitelistCSV);
+$('btnImportWl').addEventListener('click', function(){ $('fileCsvWl').click(); });
+$('fileCsvWl').addEventListener('change', function(){
+  var f = this.files && this.files[0];
+  this.value = '';
+  if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    try{
+      var txt = null;
+      try{ txt = new TextDecoder('utf-8', { fatal:true }).decode(rd.result); }
+      catch(e){ txt = new TextDecoder('gbk').decode(rd.result); }
+      importWhitelistCSV(txt);
+    }catch(err){ toast('CSV 解析失败：' + err.message); }
+  };
+  rd.onerror = function(){ toast('CSV 读取失败'); };
+  rd.readAsArrayBuffer(f);
+});
+
+$('btnClearWL').addEventListener('click', function(){
+  if(!whitelist.length){ toast('白名单为空'); return; }
+  whitelist = [];
+  saveJSON(WL_KEY, whitelist);
+  renderWL();
+  if(input.value.trim()) audit();
+  toast('白名单已清空');
+});
+
+$('libSearch').addEventListener('input', function(){ libFilter = this.value; renderLib(); });
+
+/* --- 导出报告 --- */
+$('btnCopy').addEventListener('click', function(){
+  var rep = buildReport();
+  if(!rep){ toast('请先执行审核'); return; }
+  copyText(rep, '报告已复制到剪贴板');
+});
+/* --- AI 语义深度审查提示词 --- */
+var AI_PROMPT_PREFIX = '你是一位极其严苛的化妆品合规专家。请审查以下文案是否存在《广告法》和《化妆品监督管理条例》禁止的隐性违规，尤其是：医疗术语暗示、绝对化用语、虚假夸大功效、无法证实的承诺。请逐句指出风险，并给出可以直接使用的合规改写建议。受审文案如下：\n\n';
+var AI_OK_MSG = '提示词已复制！请打开 Cherry Studio，粘贴给 DeepSeek 进行深度审查。';
+
+function buildAiPrompt(){
+  return AI_PROMPT_PREFIX + input.value.trim();
+}
+$('btnAiPrompt').addEventListener('click', function(){
+  var text = input.value.trim();
+  if(!text){ toast('请先在左侧输入需要审查的文案'); input.focus(); return; }
+  copyText(buildAiPrompt(), AI_OK_MSG);
+});
+
+function copyText(text, okMsg){
+  var done = function(){ toast(okMsg, 3600); };
+  if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done, function(){ legacyCopy(text, okMsg); });
+  } else {
+    legacyCopy(text, okMsg);
+  }
+}
+function legacyCopy(text, okMsg){
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;top:0;left:0;width:2px;height:2px;opacity:0;';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  var ok = false;
+  try{ ok = document.execCommand('copy'); } catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  if(ok) toast(okMsg, 3600);
+  else manualCopy(text, okMsg);
+}
+// 浏览器完全禁止自动复制时的兜底：弹出已全选的文本框
+function manualCopy(text, okMsg){
+  var wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(31,36,40,.28);display:flex;align-items:center;justify-content:center;';
+  var box = document.createElement('textarea');
+  box.value = text;
+  box.readOnly = true;
+  box.spellcheck = false;
+  box.style.cssText = 'width:min(640px,88vw);height:min(420px,70vh);padding:14px 16px;font-size:13px;line-height:1.8;color:#1F2428;background:#fff;border:1px solid #0F6E56;border-radius:8px;outline:none;resize:none;box-shadow:0 8px 28px rgba(0,0,0,.18);';
+  var tip = document.createElement('div');
+  tip.textContent = '浏览器阻止了自动复制 · 内容已全选，请按 Ctrl + C 复制（Esc 关闭）';
+  tip.style.cssText = 'position:absolute;top:calc(50% - min(420px,70vh)/2 - 34px);left:50%;transform:translateX(-50%);font-size:12px;color:#fff;background:#1F2428;padding:6px 14px;border-radius:6px;white-space:nowrap;';
+  wrap.appendChild(tip); wrap.appendChild(box);
+  document.body.appendChild(wrap);
+
+  function close(){
+    if(document.body.contains(wrap)) document.body.removeChild(wrap);
+    document.removeEventListener('keydown', onKey, true);
+  }
+  function onKey(e){ if(e.key === 'Escape'){ e.preventDefault(); close(); } }
+  box.addEventListener('copy', function(){ toast(okMsg, 3600); setTimeout(close, 150); });
+  document.addEventListener('keydown', onKey, true);
+  wrap.addEventListener('click', function(e){ if(e.target === wrap) close(); });
+  box.focus(); box.select();
+}
+
+$('btnExport').addEventListener('click', function(){
+  var rep = buildReport();
+  if(!rep){ toast('请先执行审核'); return; }
+  download('合规审核报告_' + now().replace(/[-: ]/g,'') + '.txt', rep);
+  toast('TXT 报告已导出');
+});
+$('btnExportDoc').addEventListener('click', function(){
+  if(!lastResult){ toast('请先执行审核'); return; }
+  try{
+    var blobBytes = buildDocxBlob();
+    download('合规审核报告_' + now().replace(/[-: ]/g,'') + '.docx',
+      blobBytes,
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    toast('Word 报告已导出');
+  }catch(e){
+    toast('Word 导出失败：' + e.message);
+  }
+});
+
+$('btnExportJson').addEventListener('click', function(){
+  if(!history.length){ toast('暂无历史记录'); return; }
+  download('合规审核历史_' + now().replace(/[-: ]/g,'') + '.json', JSON.stringify(history, null, 2), 'application/json;charset=utf-8');
+});
+$('btnClearHist').addEventListener('click', function(){
+  if(!history.length){ toast('暂无历史记录'); return; }
+  if(!confirm('确定清空全部 ' + history.length + ' 条本地审核记录？该操作不可撤销。')) return;
+  history = [];
+  saveJSON(HIST_KEY, history);
+  renderHistory();
+  toast('历史记录已清空');
+});
+
+$('showSug').addEventListener('change', function(){
+  if(lastResult && input.value.trim()){
+    renderScan(input.value);
+    saveDraft();
+  }
+});
+
+input.addEventListener('input', function(){
+  $('charCount').textContent = input.value.length;
+  scheduleDraft();
+});
+input.addEventListener('keydown', function(e){
+  if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); audit(); }
+});
+document.addEventListener('keydown', function(e){
+  if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); audit(); }
+});
+
+/* ---------- 13. 初始化 ---------- */
+rebuildDict();
+customSeq = overrides.seq;
+$('nwCat').innerHTML = catOptions('claim');
+
+// 恢复上次草稿 + 上次审核结果（无需重新扫描词库）
+var draft = loadJSON(DRAFT_KEY, null);
+if(draft && typeof draft.text === 'string' && draft.text.length){
+  input.value = draft.text;
+  $('charCount').textContent = draft.text.length;
+  renderDraftTip(draft.time);
+  var snap = draft.result;
+  try{
+    if(snap && snap.hits && snap.text === draft.text){
+      lastResult = snap;
+      var rs = 0, cs = {}, uq = {}, un = 0;
+      snap.hits.forEach(function(h){
+        if(CATS[h.cat]) rs += CATS[h.cat].weight;
+        cs[h.cat] = 1;
+        if(!uq[h.word]){ uq[h.word] = 1; un++; }
+      });
+      renderResult(snap.text, snap.hits, snap.score, levelOf(snap.score), un, Object.keys(cs).length);
+    } else {
+      audit();                       // 文本与结果不一致（如又改过字），重新审一次
+    }
+  }catch(e){
+    try{ audit(); }catch(e2){}       // 极端情况兜底，绝不阻塞页面
+  }
+}
+
+renderHistory();
+renderLib();
+renderWL();
+input.focus();
+
+// 离开页面前强制保存最新内容
+if(window.addEventListener){
+  window.addEventListener('beforeunload', flushDraft);
+  window.addEventListener('pagehide', flushDraft);
+}
+</script>
+</body>
+</html>

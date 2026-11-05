@@ -6250,5 +6250,6 @@
   "webview.navigation.invalid_address": "Introduza um URL HTTP, HTTPS ou de ficheiro válido",
   "webview.navigation.load_failed": "Falha ao carregar a página",
   "webview.navigation.open_external": "Abrir no navegador externo",
-  "webview.navigation.reload": "Recarregar"
+  "webview.navigation.reload": "Recarregar",
+  "workbench.title": "Workbench"
 }

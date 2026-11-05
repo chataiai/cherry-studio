@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>诗芮澜客户肌肤档案管家（私域CRM）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23EAF6F0'/%3E%3Cpath d='M24 9c5.6 6.9 11.8 10.5 11.8 18.4A11.8 11.8 0 0 1 12.2 27.4C12.2 19.5 18.4 15.9 24 9z' fill='%233D9A6C'/%3E%3Cpath d='M24 30.5V37' stroke='%23EAF6F0' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#F7F7F9;
+    --card:#FFFFFF;
+    --text:#1D1D1F;
+    --text-2:#5C6068;
+    --sub:#8A8F98;
+    --line:#F0F0F3;
+    --accent:#B08D7A;
+    --accent-2:#8E6C58;
+    --accent-soft:#F5EEE9;
+    --danger:#E0484D;
+    --danger-soft:#FDECEC;
+    --green:#3D9A6C;
+    --green-soft:#EAF6F0;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 10px 30px rgba(16,24,40,.05);
+    --shadow-sm:0 1px 2px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.04);
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,"Roboto Mono","Courier New",monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+    font-size:14px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.2px;}
+  input,textarea,button,select{font-family:inherit;font-size:inherit;color:inherit;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:#E3E3E8;border-radius:8px;}
+  ::-webkit-scrollbar-thumb:hover{background:#D3D3DA;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  .app{height:100%;display:flex;flex-direction:column;padding:20px 22px 14px;gap:14px;}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex:0 0 auto;
+    background:var(--card);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);
+    transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s ease;
+  }
+  .topbar:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(16,24,40,.05), 0 18px 42px rgba(16,24,40,.09);}
+  .topbar .btn:not(.primary){background:#F4F4F7;}
+  .topbar-right{display:flex;align-items:center;gap:10px;}
+  .save-hint{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:5px;margin-right:2px;}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    height:36px;padding:0 14px;border-radius:11px;border:0;cursor:pointer;
+    background:#fff;color:var(--text-2);font-size:13px;font-weight:500;
+    box-shadow:var(--shadow-sm);transition:.16s ease;white-space:nowrap;
+  }
+  .btn:hover{color:var(--text);transform:translateY(-1px);box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 20px rgba(16,24,40,.08);}
+  .btn:active{transform:translateY(0);}
+  .btn.primary{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(176,141,122,.32);}
+  .btn.primary:hover{background:var(--accent-2);color:#fff;}
+  .btn.ghost{background:#F2F2F5;box-shadow:none;color:var(--text-2);}
+  .btn.ghost:hover{background:#EAEAEF;}
+  .btn.sm{height:30px;padding:0 11px;font-size:12.5px;border-radius:9px;}
+  .icon-btn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:9px;color:var(--sub);cursor:pointer;transition:.15s;}
+  .icon-btn:hover{background:#F4F4F7;color:var(--danger);}
+
+  /* ---------- stats ---------- */
+  .stats{display:flex;gap:12px;flex:0 0 auto;}
+  .stat{flex:1;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
+  .stat .k{font-size:12.5px;color:var(--sub);}
+  .stat .v{font-size:20px;font-weight:700;letter-spacing:-.4px;}
+  .stat .v.warn{color:var(--danger);}
+
+  /* ---------- layout ---------- */
+  .layout{flex:1 1 auto;min-height:0;display:flex;gap:16px;}
+  .panel{background:var(--card);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;}
+  .list-panel{flex:0 0 30%;min-width:290px;max-width:420px;}
+  .detail-panel{flex:1 1 70%;min-width:0;}
+
+  /* ---------- left list ---------- */
+  .list-head{padding:16px 16px 12px;display:flex;flex-direction:column;gap:11px;flex:0 0 auto;}
+  .search{position:relative;display:flex;align-items:center;}
+  .search svg{position:absolute;left:12px;color:var(--sub);pointer-events:none;}
+  .search input{
+    width:100%;height:38px;padding:0 34px 0 34px;border:0;outline:0;
+    background:#F4F4F7;border-radius:11px;font-size:13.5px;transition:.16s;
+  }
+  .search input:focus{background:#fff;box-shadow:0 0 0 2px var(--accent-soft),0 0 0 1px rgba(176,141,122,.45) inset;}
+  .search .clear{position:absolute;right:8px;}
+  .list{flex:1 1 auto;overflow-y:auto;padding:0 10px 12px;}
+  .cust{
+    position:relative;padding:12px 13px;border-radius:13px;cursor:pointer;
+    transition:background .14s ease,transform .14s ease;margin-bottom:4px;
+  }
+  .cust:hover{background:#F4F4F7;}
+  .cust.on{background:var(--accent-soft);}
+  .cust.on::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--accent);}
+  .cust-top{display:flex;align-items:center;gap:8px;}
+  .cust-name{font-size:15px;font-weight:600;letter-spacing:-.2px;}
+  .cust-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+  .cust-meta{margin-top:7px;font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;}
+  .badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:20px;font-size:11.5px;font-weight:600;letter-spacing:.1px;}
+  .badge.danger{background:var(--danger-soft);color:var(--danger);}
+  .badge.skin{background:#F1F0F4;color:#6A6F79;font-weight:500;}
+  .badge.accent{background:var(--accent-soft);color:var(--accent-2);}
+  .badge.green{background:var(--green-soft);color:var(--green);}
+  .empty-list{padding:36px 20px;text-align:center;color:var(--sub);font-size:13px;}
+  .empty-list svg{opacity:.35;margin-bottom:8px;}
+
+  /* ---------- detail ---------- */
+  .detail-head{padding:18px 22px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex:0 0 auto;}
+  .name-input{
+    border:0;outline:0;background:transparent;font-size:24px;font-weight:700;letter-spacing:-.4px;
+    padding:0;width:100%;max-width:420px;color:var(--text);
+  }
+  .name-input:focus{background:#F7F7F9;border-radius:8px;padding:0 8px;margin:0 -8px;}
+  .dh-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .dh-right{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+  .detail-body{flex:1 1 auto;overflow-y:auto;padding:0 22px 24px;}
+  .sec{margin-bottom:18px;}
+  .sec-head{display:flex;align-items:center;gap:8px;margin:0 0 11px;}
+  .sec-head h3{margin:0;font-size:14px;font-weight:600;letter-spacing:-.1px;}
+  .sec-head .ic{color:var(--accent);display:flex;}
+  .sec-head .cnt{font-size:12px;color:var(--sub);}
+  .box{background:#FCFCFD;border-radius:14px;padding:14px 16px;}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;}
+  .f label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px;}
+  .f input,.f textarea{
+    width:100%;border:0;outline:0;background:#fff;border-radius:10px;padding:9px 11px;font-size:13.5px;
+    box-shadow:0 0 0 1px #EDEDF1 inset;transition:.16s;
+  }
+  .f input:focus,.f textarea:focus{box-shadow:0 0 0 1px var(--accent) inset,0 0 0 3px var(--accent-soft);}
+  .f textarea{resize:vertical;min-height:64px;line-height:1.6;}
+  .f.full{grid-column:1 / -1;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center;}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 11px;border-radius:20px;
+    background:#F2F2F5;color:#6A6F79;font-size:12.5px;cursor:pointer;border:0;transition:.14s;
+  }
+  .chip:hover{background:#EAEAEF;}
+  .chip.on{background:var(--accent-soft);color:var(--accent-2);font-weight:600;}
+  .chip .x{opacity:.5;display:flex;}
+  .chip .x:hover{opacity:1;}
+  .chip-add{
+    height:29px;padding:0 10px;border-radius:20px;border:0;background:transparent;color:var(--sub);
+    font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+    box-shadow:0 0 0 1px #E6E6EC inset;transition:.14s;
+  }
+  .chip-add:hover{color:var(--accent-2);box-shadow:0 0 0 1px var(--accent) inset;}
+  .chip-input{
+    height:29px;width:110px;border:0;outline:0;border-radius:20px;padding:0 12px;font-size:12.5px;
+    background:#fff;box-shadow:0 0 0 1px var(--accent) inset;
+  }
+
+  /* purchase table */
+  .tbl{width:100%;border-collapse:collapse;}
+  .tbl th{text-align:left;font-size:12px;color:var(--sub);font-weight:500;padding:0 10px 8px;}
+  .tbl th:first-child{padding-left:0;}
+  .tbl td{padding:10px 10px;font-size:13.5px;border-top:1px solid var(--line);}
+  .tbl td:first-child{padding-left:0;font-weight:500;}
+  .tbl tr td:last-child{text-align:right;padding-right:0;}
+  .tbl .del{opacity:0;width:26px;height:26px;border:0;background:transparent;border-radius:7px;color:var(--sub);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+  .tbl tr:hover .del{opacity:1;}
+  .tbl .del:hover{background:var(--danger-soft);color:var(--danger);}
+  .add-row{display:flex;gap:9px;align-items:center;margin-top:12px;flex-wrap:wrap;}
+  .add-row input,.add-row select{
+    height:34px;border:0;outline:0;background:#fff;border-radius:10px;padding:0 11px;font-size:13px;
+    box-shadow:0 0 0 1px #EDEDF1 inset;transition:.16s;
+  }
+  .add-row input:focus,.add-row select:focus{box-shadow:0 0 0 1px var(--accent) inset,0 0 0 3px var(--accent-soft);}
+  .add-row .grow{flex:1 1 190px;min-width:150px;}
+
+  /* timeline */
+  .tl{position:relative;padding-left:20px;}
+  .tl::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1.5px;background:#EDEDF1;border-radius:2px;}
+  .tl-item{
+    position:relative;padding:7px 10px 15px;margin-left:-10px;border-radius:11px;
+    transition:background .14s ease;
+  }
+  .tl-item:hover{background:#F5F5F8;}
+  .tl-item:last-child{padding-bottom:5px;}
+  .tl-item::before{
+    content:"";position:absolute;left:-10px;top:13px;width:11px;height:11px;border-radius:50%;
+    background:#fff;box-shadow:0 0 0 2.5px var(--accent);
+  }
+  .tl-item.new::before{box-shadow:0 0 0 2.5px var(--danger);}
+  .tl-top{display:flex;align-items:baseline;gap:9px;}
+  .tl-date{font-size:12.5px;font-weight:600;color:var(--accent-2);}
+  .tl-rel{font-size:11.5px;color:var(--sub);}
+  .tl-body{margin-top:4px;font-size:13.5px;color:#3A3E46;line-height:1.65;white-space:pre-wrap;word-break:break-word;}
+  .tl-item .del{position:absolute;right:6px;top:6px;opacity:0;}
+  .tl-item:hover .del{opacity:1;}
+  .log-form{margin-top:6px;background:#FCFCFD;border-radius:14px;padding:12px 14px;}
+  .log-form textarea{
+    width:100%;border:0;outline:0;background:#fff;border-radius:10px;padding:10px 11px;font-size:13.5px;
+    min-height:62px;resize:vertical;line-height:1.6;box-shadow:0 0 0 1px #EDEDF1 inset;transition:.16s;
+  }
+  .log-form textarea:focus{box-shadow:0 0 0 1px var(--accent) inset,0 0 0 3px var(--accent-soft);}
+  .log-form .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;flex-wrap:wrap;}
+  .log-form input[type=date]{
+    height:32px;border:0;outline:0;background:#fff;border-radius:9px;padding:0 10px;font-size:13px;
+    box-shadow:0 0 0 1px #EDEDF1 inset;color:var(--text-2);transition:.16s;
+  }
+  .log-form input[type=date]:focus,.add-row input[type=date]:focus,.diag-form input:focus,.diag-form select:focus,.diag-form textarea:focus{
+    box-shadow:0 0 0 1px var(--accent) inset,0 0 0 3px var(--accent-soft);
+  }
+  .chip-input:focus{box-shadow:0 0 0 1px var(--accent) inset,0 0 0 3px var(--accent-soft);}
+
+  /* ---------- 快速筛选胶囊 ---------- */
+  .filters{display:flex;gap:6px;flex:0 0 auto;}
+  .fchip{
+    flex:1 1 auto;height:30px;padding:0 10px;border:0;border-radius:20px;cursor:pointer;
+    background:#F4F4F7;color:#6A6F79;font-size:12.5px;font-weight:500;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:.15s;
+  }
+  .fchip:hover{background:#EAEAEF;color:var(--text);}
+  .fchip.on{background:var(--accent-soft);color:var(--accent-2);font-weight:600;}
+  .fchip .n{font-family:var(--mono);font-variant-numeric:tabular-nums;opacity:.75;font-size:11.5px;}
+  .fchip.on .n{opacity:1;}
+
+  /* ---------- 折叠面板（AI 诊断历史） ---------- */
+  .fold{background:#FCFCFD;border-radius:14px;overflow:hidden;}
+  .fold-head{
+    display:flex;align-items:center;gap:9px;width:100%;padding:12px 15px;cursor:pointer;
+    background:transparent;border:0;text-align:left;transition:background .14s;
+  }
+  .fold-head:hover{background:#F7F7F9;}
+  .fold-head .ic{color:var(--accent);display:flex;}
+  .fold-head .fold-title{margin:0;font-size:14px;font-weight:600;letter-spacing:-.1px;}
+  .fold-head .cnt{font-size:12px;color:var(--sub);}
+  .fold-head .caret{margin-left:auto;color:var(--sub);display:flex;transition:transform .18s ease;}
+  .fold.open .fold-head .caret{transform:rotate(90deg);}
+  .fold-body{display:none;padding:0 15px 14px;}
+  .fold.open .fold-body{display:block;}
+  .ai-banner{
+    display:flex;gap:9px;align-items:flex-start;background:#EEF6FC;color:#2C5B7A;
+    border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:12px;
+  }
+  .ai-banner svg{flex:0 0 auto;margin-top:1px;color:#4C8CBB;}
+  .diag-form{display:flex;flex-direction:column;gap:9px;margin-top:10px;}
+  .diag-form textarea{
+    width:100%;border:0;outline:0;background:#fff;border-radius:10px;padding:10px 11px;font-size:13.5px;
+    min-height:62px;resize:vertical;line-height:1.65;box-shadow:0 0 0 1px #EDEDF1 inset;transition:.16s;
+  }
+  .diag-form .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;}
+  .diag-form input[type=date],.diag-form select{
+    height:34px;border:0;outline:0;background:#fff;border-radius:10px;padding:0 11px;font-size:13px;
+    box-shadow:0 0 0 1px #EDEDF1 inset;transition:.16s;color:var(--text-2);
+  }
+  .diag-list{margin-top:4px;}
+  .diag-item{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:11px;transition:background .14s;border-top:1px solid var(--line);}
+  .diag-item:first-child{border-top:0;}
+  .diag-item:hover{background:#F5F5F8;}
+  .diag-item .main{flex:1 1 auto;min-width:0;}
+  .diag-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .diag-date{font-size:12.5px;font-weight:600;color:var(--accent-2);}
+  .diag-src{font-size:11.5px;color:var(--sub);background:#F2F2F5;padding:1px 8px;border-radius:20px;}
+  .diag-text{margin-top:3px;font-size:13.5px;color:#3A3E46;line-height:1.65;white-space:pre-wrap;word-break:break-word;}
+  .diag-item .del{opacity:0;}
+  .diag-item:hover .del{opacity:1;}
+
+  /* ---------- AI 话术按钮 ---------- */
+  .ai-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+  .btn-ai{
+    display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:0;border-radius:20px;
+    cursor:pointer;font-size:12.5px;font-weight:600;color:#2C5B7A;background:#EEF6FC;transition:.15s;
+  }
+  .btn-ai:hover{background:#E1EFF9;transform:translateY(-1px);}
+  .btn-ai:active{transform:translateY(0);}
+  .btn-ai[disabled]{opacity:.55;cursor:default;transform:none;}
+  .ai-tip{font-size:11.5px;color:var(--sub);}
+
+  .empty-detail{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--sub);gap:10px;}
+  .empty-detail .big{font-size:15px;color:#6A6F79;font-weight:500;}
+  .empty-inline{font-size:13px;color:var(--sub);padding:6px 0 2px;}
+
+  .foot{flex:0 0 auto;text-align:center;font-size:11.5px;color:#B0B4BC;padding-top:2px;}
+
+  /* ---------- modal ---------- */
+  .mask{position:fixed;inset:0;background:rgba(24,24,28,.32);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+  .mask.show{display:flex;animation:fade .16s ease;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  .modal{width:100%;max-width:520px;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(16,24,40,.22);animation:pop .2s cubic-bezier(.2,.8,.3,1);max-height:88vh;display:flex;flex-direction:column;}
+  .modal h3{margin:0;font-size:18px;font-weight:700;letter-spacing:-.3px;}
+  .modal-head{padding:18px 20px 12px;display:flex;align-items:center;justify-content:space-between;}
+  .modal-body{padding:0 20px 4px;overflow-y:auto;}
+  .modal-foot{padding:14px 20px 18px;display:flex;justify-content:flex-end;gap:9px;}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);
+    background:#1D1D1F;color:#fff;font-size:13px;padding:9px 16px;border-radius:11px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.22s cubic-bezier(.2,.8,.3,1);z-index:99;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:900px){
+    body{overflow:auto;}
+    .app{height:auto;padding:16px;}
+    .layout{flex-direction:column;}
+    .list-panel,.detail-panel{flex:1 1 auto;max-width:none;width:100%;}
+    .list-panel{max-height:380px;}
+    .detail-panel{min-height:420px;}
+    .topbar{flex-wrap:wrap;}
+    .stats{flex-wrap:wrap;}
+    .stat{flex:1 1 140px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-right">
+      <div class="save-hint"><span class="dot"></span>已保存 <span class="num" id="saveTime">--:--:--</span></div>
+      <button class="btn" id="btnExport">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        导出客户档案 JSON
+      </button>
+      <button class="btn" id="btnImport">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        导入客户档案 JSON
+      </button>
+      <input type="file" id="fileInput" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <main class="layout">
+    <section class="panel list-panel">
+      <div class="list-head">
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+          <input id="q" type="text" placeholder="搜索姓名 / 手机号" autocomplete="off">
+          <button class="icon-btn clear" id="qClear" style="display:none" title="清空">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="filters" id="filters"></div>
+        <button class="btn primary" id="btnAdd">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          新增客户
+        </button>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+
+    <section class="panel detail-panel" id="detail"></section>
+  </main>
+
+  <div class="foot">诗芮澜 CHIRILÉANE · 本工具由 以颜为本 提供技术支持</div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="mTitle">新增客户</h3>
+      <button class="icon-btn" id="mClose" style="color:var(--sub)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="grid">
+        <div class="f"><label>客户姓名 *</label><input id="m_name" type="text" placeholder="如：王女士"></div>
+        <div class="f"><label>手机号</label><input id="m_phone" type="text" placeholder="11 位手机号"></div>
+        <div class="f"><label>微信号</label><input id="m_wechat" type="text" placeholder="选填"></div>
+        <div class="f"><label>年龄</label><input id="m_age" class="num" type="text" placeholder="选填"></div>
+        <div class="f full"><label>肤质标签</label><div class="chips" id="m_skin"></div></div>
+        <div class="f full"><label>核心诉求</label><div class="chips" id="m_need"></div></div>
+        <div class="f full"><label>过敏史 / 耐受说明</label><textarea id="m_allergy" placeholder="如：酒精类成分不耐受，曾因高浓度酸类出现泛红"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="mCancel">取消</button>
+      <button class="btn primary" id="mOk">保存客户</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     常量
+  ============================================================ */
+  var LS_KEY = "shiruilan_crm_v1";
+  var LS_KEY_SAVED_AT = "shiruilan_crm_saved_at";   // 最后一次保存时间戳
+  var LS_KEY_CURRENT_ID = "shiruilan_crm_current_id"; // 当前选中客户 ID
+  var REPURCHASE_DAYS = 60;
+
+  var SKIN_PRESETS = ["油敏肌","干皮","混合皮","油皮","中性皮","敏感肌","痘肌","熟龄肌","暗沉肌"];
+  var NEED_PRESETS = ["祛斑","抗衰","补水保湿","舒缓修护","提亮肤色","控油祛痘","紧致","改善干燥","收缩毛孔"];
+  var CYCLES = ["1个月","2个月","3个月","6个月","单次体验"];
+  var DIAG_SOURCES = ["测肤小程序","皮肤镜检测","问卷自评","门店面诊"];
+
+  var ICON = {
+    trash:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+    user:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>',
+    drop:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.6 3.2 5.5 4.9 5.5 8.6A5.5 5.5 0 0 1 12 17a5.5 5.5 0 0 1-5.5-5.4C6.5 7.9 9.4 6.2 12 3z"/></svg>',
+    bag:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    clock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    plus:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    x:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    alert:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 21 20H3l9-15.5z"/><path d="M12 10v4M12 17.2v.1"/></svg>',
+    empty:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M8 10h8M8 14h5"/></svg>',
+    scan:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.5A1.5 1.5 0 0 1 4.5 4H8"/><path d="M16 4h3.5A1.5 1.5 0 0 1 21 5.5V8"/><path d="M21 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16"/><path d="M8 20H4.5A1.5 1.5 0 0 1 3 18.5V16"/><circle cx="12" cy="12" r="3.2"/></svg>',
+    caret:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+    info:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.9v.1"/></svg>',
+    sparkle:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 13.8 9 19 10.8 13.8 12.6 12 18 10.2 12.6 5 10.8 10.2 9 12 3.5z"/><path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg>'
+  };
+
+  /* ============================================================
+     工具函数
+  ============================================================ */
+  function uid(){ return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+  function daysAgo(n){ var d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+  function parseDate(s){
+    if(!s) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s));
+    if(!m) return null;
+    var d = new Date(+m[1], +m[2]-1, +m[3]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function diffDays(s){
+    var d = parseDate(s); if(!d) return null;
+    var n = new Date(); n.setHours(0,0,0,0);
+    return Math.round((n - d) / 86400000);
+  }
+  function relTime(s){
+    var n = diffDays(s);
+    if(n === null) return "—";
+    if(n === 0) return "今天";
+    if(n === 1) return "昨天";
+    if(n > 0){
+      if(n < 30) return n + " 天前";
+      if(n < 365) return Math.floor(n/30) + " 个月前";
+      return Math.floor(n/365) + " 年前";
+    }
+    return Math.abs(n) + " 天后";
+  }
+  function money(n){ return n; }
+
+  function lastPurchase(c){
+    if(!c.purchases || !c.purchases.length) return null;
+    var best = null;
+    c.purchases.forEach(function(p){ if(!best || String(p.date) > String(best.date)) best = p; });
+    return best;
+  }
+  function daysSinceLastPurchase(c){
+    var p = lastPurchase(c);
+    return p ? diffDays(p.date) : null;
+  }
+  function needRepurchase(c){
+    var d = daysSinceLastPurchase(c);
+    return d !== null && d > REPURCHASE_DAYS;
+  }
+  function lastLog(c){
+    if(!c.logs || !c.logs.length) return null;
+    var best = null;
+    c.logs.forEach(function(l){ if(!best || String(l.date) > String(best.date)) best = l; });
+    return best;
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+  }
+
+  /* ============================================================
+     预置测试数据
+  ============================================================ */
+  function seed(){
+    return [
+      {
+        id: uid(),
+        name: "王女士",
+        phone: "13800138000",
+        wechat: "wang_nana88",
+        age: "34",
+        skin: ["油敏肌","痘肌"],
+        needs: ["祛斑","提亮肤色"],
+        allergy: "酒精类成分不耐受，曾因高浓度酸类产品出现泛红、刺痛。",
+        purchases: [
+          { id: uid(), product: "诗芮澜净颜修护凝胶", date: daysAgo(70), cycle: "2个月" },
+          { id: uid(), product: "诗芮澜舒缓保湿水", date: daysAgo(152), cycle: "3个月" }
+        ],
+        logs: [
+          { id: uid(), date: daysAgo(70), content: "首单成交：净颜修护凝胶 1 支。已嘱咐前两周隔天使用，注意补水保湿与防晒。" },
+          { id: uid(), date: daysAgo(31), content: "回访：客户反馈斑点颜色略有减淡，下巴闭口减少；提醒按 2 个月周期坚持用完。" },
+          { id: uid(), date: daysAgo(5), content: "客户反馈用了祛斑精华有点泛红，已建议停用并搭配修护面霜，三天后再回访确认。" }
+        ],
+        diagnoses: [
+          { id: uid(), date: daysAgo(70), source: "测肤小程序", text: "水分 38%、油分 52%，T 区偏油、两颊偏干；斑点区色沉中度，屏障耐受偏弱。" },
+          { id: uid(), date: daysAgo(6), source: "皮肤镜检测", text: "泛红区血丝可见，角质层偏薄；建议暂停功效型产品 3–5 天，先做舒缓补水修护。" }
+        ],
+        createdAt: daysAgo(152),
+        updatedAt: daysAgo(5)
+      },
+      {
+        id: uid(),
+        name: "李小姐",
+        phone: "13900139000",
+        wechat: "li_1990beauty",
+        age: "41",
+        skin: ["干皮","熟龄肌"],
+        needs: ["抗衰","补水保湿"],
+        allergy: "暂无已知过敏史。",
+        purchases: [
+          { id: uid(), product: "诗芮澜紧致赋活霜", date: daysAgo(20), cycle: "2个月" },
+          { id: uid(), product: "诗芮澜水漾保湿精华", date: daysAgo(45), cycle: "2个月" }
+        ],
+        logs: [
+          { id: uid(), date: daysAgo(45), content: "首次到店体验后成交水漾保湿精华，已做居家按摩手法教学。" },
+          { id: uid(), date: daysAgo(20), content: "复购紧致赋活霜，客户认可吸收度和肤感；提醒晚间用量可略加。" },
+          { id: uid(), date: daysAgo(3), content: "微信回访：上妆更服帖，眼周干纹有改善；已预约下周到店做第二次护理。" }
+        ],
+        diagnoses: [
+          { id: uid(), date: daysAgo(45), source: "门店面诊", text: "干纹集中在眼周与法令区，角质含水量偏低；建议精华 + 面霜叠加，晚间用量略加。" }
+        ],
+        createdAt: daysAgo(45),
+        updatedAt: daysAgo(3)
+      }
+    ];
+  }
+
+  /* ============================================================
+     状态
+  ============================================================ */
+  var state = { customers: [], selectedId: null, query: "", filter: "all" };
+  var ui = { diagOpen: {} }; // 折叠面板展开状态（仅内存，不影响数据结构）
+
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+
+  function load(){
+    var raw = lsGet(LS_KEY);
+    if(raw){
+      try{
+        var arr = JSON.parse(raw);
+        if(Object.prototype.toString.call(arr) === "[object Array]"){
+          state.customers = arr.map(normalize);
+        } else { state.customers = seed(); }
+      }catch(e){ state.customers = seed(); }
+    } else {
+      state.customers = seed();
+      save(true);
+    }
+    // 记住上次选中的客户：优先用 localStorage 里的 ID，找不到再回落第一条
+    var remembered = lsGet(LS_KEY_CURRENT_ID);
+    var hit = null;
+    if(remembered){
+      for(var i=0;i<state.customers.length;i++){
+        if(state.customers[i].id === remembered){ hit = remembered; break; }
+      }
+    }
+    state.selectedId = hit || (state.customers.length ? state.customers[0].id : null);
+    rememberCurrent();
+    // 恢复上次保存的时间戳
+    renderSavedAt(lsGet(LS_KEY_SAVED_AT));
+  }
+
+  function renderSavedAt(iso){
+    var el = document.getElementById("saveTime");
+    if(!el) return;
+    if(!iso){ el.textContent = "--:--:--"; return; }
+    var d = new Date(iso);
+    if(isNaN(d.getTime())){
+      // 兼容早期直接存 HH:MM:SS 的情况
+      el.textContent = iso; return;
+    }
+    var now = new Date();
+    var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    el.textContent = sameDay
+      ? pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds())
+      : pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    el.title = "最后保存：" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " +
+               pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+
+  function rememberCurrent(){
+    if(state.selectedId) lsSet(LS_KEY_CURRENT_ID, state.selectedId);
+    else lsSet(LS_KEY_CURRENT_ID, "");
+  }
+  function normalize(c){
+    c = c || {};
+    return {
+      id: c.id || uid(),
+      name: c.name || "未命名客户",
+      phone: c.phone || "",
+      wechat: c.wechat || "",
+      age: c.age == null ? "" : String(c.age),
+      skin: Array.isArray(c.skin) ? c.skin : [],
+      needs: Array.isArray(c.needs) ? c.needs : [],
+      allergy: c.allergy || "",
+      purchases: (Array.isArray(c.purchases) ? c.purchases : []).map(function(p){
+        return { id: p && p.id || uid(), product: p && p.product || "", date: p && p.date || today(), cycle: p && p.cycle || "" };
+      }),
+      logs: (Array.isArray(c.logs) ? c.logs : []).map(function(l){
+        return { id: l && l.id || uid(), date: l && l.date || today(), content: l && l.content || "" };
+      }),
+      // 新增模块：AI 诊断历史（可选字段，老档案自动补空数组，不影响原有结构）
+      diagnoses: (Array.isArray(c.diagnoses) ? c.diagnoses : []).map(function(d){
+        return { id: d && d.id || uid(), date: d && d.date || today(), source: d && d.source || DIAG_SOURCES[0], text: d && d.text || "" };
+      }),
+      createdAt: c.createdAt || today(),
+      updatedAt: c.updatedAt || today()
+    };
+  }
+  function save(){
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify(state.customers));
+    }catch(e){
+      toast("本地存储写入失败：" + e.message);
+      return;
+    }
+    var iso = new Date().toISOString();
+    lsSet(LS_KEY_SAVED_AT, iso);
+    rememberCurrent();
+    renderSavedAt(iso); // 每次写入后同步刷新右上角时间戳
+  }
+  function getSelected(){
+    for(var i=0;i<state.customers.length;i++){
+      if(state.customers[i].id === state.selectedId) return state.customers[i];
+    }
+    return null;
+  }
+  function sortedCustomers(){
+    return state.customers.slice().sort(function(a,b){
+      var la = lastLog(a), lb = lastLog(b);
+      return String(lb && lb.date || "") .localeCompare(String(la && la.date || ""));
+    });
+  }
+
+  /* ============================================================
+     渲染：统计条
+  ============================================================ */
+  function renderStats(){
+    var total = state.customers.length;
+    var wait = 0, month = 0;
+    state.customers.forEach(function(c){
+      if(needRepurchase(c)) wait++;
+      var l = lastLog(c), d = l ? diffDays(l.date) : null;
+      if(d !== null && d <= 30) month++;
+    });
+    document.getElementById("stats").innerHTML =
+      '<div class="stat"><span class="k">客户总数</span><span class="v num">' + total + '</span></div>' +
+      '<div class="stat"><span class="k">待复购（超 ' + REPURCHASE_DAYS + ' 天）</span><span class="v num' + (wait?' warn':'') + '">' + wait + '</span></div>' +
+      '<div class="stat"><span class="k">30 天内有跟进</span><span class="v num">' + month + '</span></div>' +
+      '<div class="stat"><span class="k">复购率（有 2 次以上购买）</span><span class="v num">' +
+        (function(){
+          var n = state.customers.filter(function(c){ return (c.purchases||[]).length >= 2; }).length;
+          return total ? n + " / " + total : "0";
+        })() +
+      '</span></div>';
+  }
+
+  /* ============================================================
+     渲染：左侧列表 + 快速筛选
+  ============================================================ */
+  function matchFilter(c){
+    if(state.filter === "wait") return needRepurchase(c);
+    if(state.filter === "recent7"){
+      var l = lastLog(c);
+      if(!l) return false;
+      var d = diffDays(l.date);
+      return d !== null && d >= 0 && d <= 7;
+    }
+    return true;
+  }
+  function renderFilters(){
+    var nAll = state.customers.length, nWait = 0, nRecent = 0;
+    state.customers.forEach(function(c){
+      if(needRepurchase(c)) nWait++;
+      var l = lastLog(c), d = l ? diffDays(l.date) : null;
+      if(d !== null && d >= 0 && d <= 7) nRecent++;
+    });
+    var defs = [
+      { k: "all", t: "全部", n: nAll },
+      { k: "wait", t: "待复购", n: nWait },
+      { k: "recent7", t: "近 7 天跟进", n: nRecent }
+    ];
+    document.getElementById("filters").innerHTML = defs.map(function(x){
+      return '<button type="button" class="fchip' + (state.filter === x.k ? ' on' : '') + '" data-act="filter" data-val="' + x.k + '">' +
+        x.t + '<span class="n">' + x.n + '</span></button>';
+    }).join("");
+  }
+  function renderList(){
+    var q = state.query.trim().toLowerCase();
+    var list = sortedCustomers().filter(function(c){
+      if(!matchFilter(c)) return false;
+      if(!q) return true;
+      return (c.name || "").toLowerCase().indexOf(q) > -1 || (c.phone || "").indexOf(q) > -1;
+    });
+    var box = document.getElementById("list");
+    if(!list.length){
+      var tip = state.filter === "wait" ? "没有待复购客户"
+              : state.filter === "recent7" ? "近 7 天没有跟进记录"
+              : "没有匹配的客户";
+      box.innerHTML = '<div class="empty-list">' + ICON.empty + '<div>' + tip + '</div></div>';
+      return;
+    }
+    box.innerHTML = list.map(function(c){
+      var warn = needRepurchase(c);
+      var d = daysSinceLastPurchase(c);
+      var l = lastLog(c);
+      var tags = (c.skin || []).slice(0,3).map(function(s){ return '<span class="badge skin">' + esc(s) + '</span>'; }).join("");
+      return '<div class="cust' + (c.id === state.selectedId ? ' on' : '') + '" data-act="select" data-id="' + c.id + '">' +
+        '<div class="cust-top">' +
+          '<span class="cust-name">' + esc(c.name) + '</span>' +
+          (warn ? '<span class="badge danger">' + ICON.alert + '待复购</span>' : '') +
+        '</div>' +
+        (tags ? '<div class="cust-tags">' + tags + '</div>' : '') +
+        '<div class="cust-meta">' +
+          '<span>最近跟进</span>' +
+          '<span class="num">' + (l ? esc(l.date) : '—') + '</span>' +
+          (l ? '<span>· ' + esc(relTime(l.date)) + '</span>' : '<span>· 暂无记录</span>') +
+          (d !== null ? '<span style="margin-left:auto">上次购买 <span class="num">' + d + '</span> 天前</span>' : '') +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  /* ============================================================
+     渲染：右侧详情
+  ============================================================ */
+  function renderDetail(){
+    var el = document.getElementById("detail");
+    var c = getSelected();
+    if(!c){
+      el.innerHTML =
+        '<div class="empty-detail">' +
+          '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#C9CDD4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20.2a7.4 7.4 0 0 1 14.8 0"/></svg>' +
+          '<div class="big">选择左侧客户，查看完整肌肤档案</div>' +
+          '<div>姓名 · 肤质 · 诉求 · 购买周期 · 跟进时间轴</div>' +
+        '</div>';
+      return;
+    }
+    var d = daysSinceLastPurchase(c);
+    var warn = needRepurchase(c);
+
+    el.innerHTML =
+      '<div class="detail-head">' +
+        '<div style="min-width:0;flex:1 1 auto">' +
+          '<input class="name-input" data-field="name" value="' + esc(c.name) + '" placeholder="客户姓名" spellcheck="false">' +
+          '<div class="dh-tags">' +
+            (c.skin||[]).map(function(s){ return '<span class="badge skin">' + esc(s) + '</span>'; }).join("") +
+            (c.needs||[]).map(function(s){ return '<span class="badge accent">' + esc(s) + '</span>'; }).join("") +
+          '</div>' +
+        '</div>' +
+        '<div class="dh-right">' +
+          (warn ? '<span class="badge danger">' + ICON.alert + '待复购 · 已 <span class="num">' + d + '</span> 天</span>'
+                : (d !== null ? '<span class="badge green">上次购买 <span class="num">' + d + '</span> 天前</span>' : '')) +
+          '<span class="save-hint" style="margin-right:2px">建档 <span class="num">' + esc(c.createdAt) + '</span></span>' +
+          '<button class="icon-btn" data-act="del-customer" title="删除客户">' + ICON.trash + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="detail-body">' +
+
+        /* 基本信息 */
+        '<div class="sec">' +
+          '<div class="sec-head"><span class="ic">' + ICON.user + '</span><h3>基本信息</h3></div>' +
+          '<div class="box">' +
+            '<div class="grid">' +
+              '<div class="f"><label>姓名</label><input data-field="name" value="' + esc(c.name) + '" placeholder="客户姓名"></div>' +
+              '<div class="f"><label>手机号</label><input class="num" data-field="phone" value="' + esc(c.phone) + '" placeholder="11 位手机号"></div>' +
+              '<div class="f"><label>微信号</label><input data-field="wechat" value="' + esc(c.wechat) + '" placeholder="选填"></div>' +
+              '<div class="f"><label>年龄</label><input class="num" data-field="age" value="' + esc(c.age) + '" placeholder="选填"></div>' +
+              '<div class="f full"><label>肤质标签（点击切换 · 可自定义）</label>' + chipsHtml(c, "skin", SKIN_PRESETS) + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        /* 肌肤状态与诉求 */
+        '<div class="sec">' +
+          '<div class="sec-head"><span class="ic">' + ICON.drop + '</span><h3>肌肤状态与诉求</h3></div>' +
+          '<div class="box">' +
+            '<div class="grid">' +
+              '<div class="f full"><label>核心诉求</label>' + chipsHtml(c, "needs", NEED_PRESETS) + '</div>' +
+              '<div class="f full"><label>过敏史 / 耐受说明</label><textarea data-field="allergy" placeholder="如：酒精类成分不耐受，曾因高浓度酸类出现泛红">' + esc(c.allergy) + '</textarea></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        /* 购买与复购 */
+        '<div class="sec">' +
+          '<div class="sec-head"><span class="ic">' + ICON.bag + '</span><h3>购买与复购记录</h3><span class="cnt num">' + c.purchases.length + ' 条</span>' +
+            (warn ? '<span class="badge danger" style="margin-left:4px">' + ICON.alert + '待复购</span>' : '') + '</div>' +
+          '<div class="box">' +
+            purchaseTable(c) +
+            '<form class="add-row" id="formPurchase" autocomplete="off">' +
+              '<input class="grow" id="p_product" type="text" placeholder="产品名称，如：诗芮澜净颜修护凝胶" required>' +
+              '<input id="p_date" type="date" value="' + today() + '">' +
+              '<select id="p_cycle">' + CYCLES.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join("") + '</select>' +
+              '<button class="btn primary sm" type="submit">' + ICON.plus + '添加购买</button>' +
+            '</form>' +
+          '</div>' +
+        '</div>' +
+
+        /* AI 诊断历史（折叠） */
+        '<div class="sec">' +
+          '<div class="fold' + (ui.diagOpen[c.id] ? ' open' : '') + '">' +
+            '<button type="button" class="fold-head" data-act="toggle-diag">' +
+              '<span class="ic">' + ICON.scan + '</span>' +
+              '<span class="fold-title">AI 诊断历史</span>' +
+              '<span class="cnt num">' + (c.diagnoses || []).length + ' 条</span>' +
+              '<span class="caret">' + ICON.caret + '</span>' +
+            '</button>' +
+            '<div class="fold-body">' +
+              '<div class="ai-banner">' + ICON.info +
+                '<div>此处为测肤数据预留区。未来测肤小程序回传的肤质检测结果将自动写入下方记录。</div>' +
+              '</div>' +
+              diagList(c) +
+              '<form class="diag-form" id="formDiag" autocomplete="off">' +
+                '<textarea id="d_text" placeholder="诊断结论（支持多行），如：水分 38%、油分 52%，两颊偏干、T 区偏油，屏障耐受偏弱"></textarea>' +
+                '<div class="row">' +
+                  '<input id="d_date" type="date" value="' + today() + '">' +
+                  '<select id="d_source">' + DIAG_SOURCES.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join("") + '</select>' +
+                  '<button class="btn primary sm" type="submit">' + ICON.plus + '添加记录</button>' +
+                '</div>' +
+              '</form>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        /* 跟进日志 */
+        '<div class="sec">' +
+          '<div class="sec-head"><span class="ic">' + ICON.clock + '</span><h3>跟进日志</h3><span class="cnt num">' + c.logs.length + ' 条</span></div>' +
+          '<div class="box">' +
+            timeline(c) +
+            '<form class="log-form" id="formLog" autocomplete="off">' +
+              '<div class="ai-row">' +
+                '<button type="button" class="btn-ai" data-act="ai-script">' + ICON.sparkle + 'AI 建议话术</button>' +
+                '<span class="ai-tip">结合核心诉求与最近一条跟进记录，一键生成可直接发送的专业关怀话术</span>' +
+              '</div>' +
+              '<textarea id="l_content" placeholder="记录本次沟通：客户反馈、使用建议、下一步动作…"></textarea>' +
+              '<div class="row">' +
+                '<input id="l_date" type="date" value="' + today() + '">' +
+                '<button class="btn primary sm" type="submit">' + ICON.plus + '添加跟进记录</button>' +
+              '</div>' +
+            '</form>' +
+          '</div>' +
+        '</div>' +
+
+      '</div>';
+  }
+
+  function chipsHtml(c, field, presets){
+    var arr = c[field] || [];
+    var shown = presets.concat(arr.filter(function(x){ return presets.indexOf(x) < 0; }));
+    return '<div class="chips">' +
+      shown.map(function(v){
+        var on = arr.indexOf(v) > -1;
+        return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="toggle" data-field="' + field + '" data-val="' + esc(v) + '">' +
+          esc(v) + (on ? '' : '') + '</button>';
+      }).join("") +
+      '<button type="button" class="chip-add" data-act="chip-add" data-field="' + field + '">' + ICON.plus + '自定义</button>' +
+      '<input type="hidden" data-chip-field="' + field + '">' +
+    '</div>';
+  }
+
+  function purchaseTable(c){
+    if(!c.purchases.length){
+      return '<div class="empty-inline">还没有购买记录，在下方添加第一条。</div>';
+    }
+    var rows = c.purchases.slice().sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); }).map(function(p){
+      var n = diffDays(p.date);
+      var over = n !== null && n > REPURCHASE_DAYS;
+      return '<tr>' +
+        '<td>' + esc(p.product) + '</td>' +
+        '<td class="num">' + esc(p.date) + '</td>' +
+        '<td>' + esc(p.cycle || '—') + '</td>' +
+        '<td style="text-align:right">' +
+          (n !== null ? '<span class="badge ' + (over ? 'danger' : 'skin') + '" style="margin-right:6px">' + (over ? '待复购 · ' : '已用 ') + '<span class="num">' + n + '</span> 天</span>' : '') +
+          '<button type="button" class="del" data-act="del-purchase" data-id="' + p.id + '" title="删除">' + ICON.trash + '</button>' +
+        '</td>' +
+      '</tr>';
+    }).join("");
+    return '<table class="tbl"><thead><tr><th>产品名称</th><th>购买日期</th><th>用量周期</th><th style="text-align:right">复购提醒</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function timeline(c){
+    if(!c.logs.length){
+      return '<div class="empty-inline">还没有跟进记录，写下第一条沟通内容。</div>';
+    }
+    return '<div class="tl">' + c.logs.slice().sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); }).map(function(l){
+      var n = diffDays(l.date);
+      return '<div class="tl-item' + (n !== null && n <= 7 ? ' new' : '') + '">' +
+        '<button type="button" class="del" data-act="del-log" data-id="' + l.id + '" title="删除">' + ICON.trash + '</button>' +
+        '<div class="tl-top"><span class="tl-date num">' + esc(l.date) + '</span><span class="tl-rel">' + esc(relTime(l.date)) + '</span></div>' +
+        '<div class="tl-body">' + esc(l.content) + '</div>' +
+      '</div>';
+    }).join("") + '</div>';
+  }
+
+  function diagList(c){
+    var arr = c.diagnoses || [];
+    if(!arr.length){
+      return '<div class="empty-inline">暂无诊断记录，在下方添加第一条。</div>';
+    }
+    return '<div class="diag-list">' + arr.slice().sort(function(a,b){
+      return String(b.date).localeCompare(String(a.date));
+    }).map(function(d){
+      return '<div class="diag-item">' +
+        '<div class="main">' +
+          '<div class="diag-top">' +
+            '<span class="diag-date num">' + esc(d.date) + '</span>' +
+            '<span class="diag-src">' + esc(d.source) + '</span>' +
+            '<span class="tl-rel">' + esc(relTime(d.date)) + '</span>' +
+          '</div>' +
+          '<div class="diag-text">' + esc(d.text) + '</div>' +
+        '</div>' +
+        '<button type="button" class="del" data-act="del-diag" data-id="' + d.id + '" title="删除">' + ICON.trash + '</button>' +
+      '</div>';
+    }).join("") + '</div>';
+  }
+
+  function refreshSide(){ renderStats(); renderFilters(); renderList(); }
+  function renderAll(){ refreshSide(); renderDetail(); }
+
+  /* ============================================================
+     AI 建议话术生成（纯本地规则引擎，不联网、不调任何外部接口）
+     依据：核心诉求 + 肤质标签 + 最近一条跟进日志 + 最近一次购买
+     合规：仅化妆品级表述，不含疾病治疗、疗效保证、绝对化用语
+  ============================================================ */
+  var NEED_TIPS = {
+    "祛斑":"这段时间紫外线还是比较强的，淡斑类的产品记得白天一定做好防晒，搭配温和补水，按周期坚持用会更稳妥一些～",
+    "抗衰":"抗老这件事重在坚持，晚间用量可以稍微加一点，配合由内向外、由下往上的提拉手法，吸收感会更好～",
+    "补水保湿":"最近空气偏干，精华之后一定记得用面霜把水分锁住；觉得干的时候可以补一层保湿水再上精华～",
+    "舒缓修护":"修护期建议精简护肤，只保留清洁 + 保湿 + 修护三步，先暂停酸类和去角质类产品～",
+    "提亮肤色":"提亮是一个循序渐进的过程，除了按时使用，作息和防晒这两件事影响也很大，我们一起慢慢调～",
+    "控油祛痘":"清洁不要过度，一天两次就够；T 区出油多的时候可以用清爽型的水做二次清洁，再薄涂后续产品～",
+    "紧致":"紧致类的产品配合按摩手法体感会更明显，建议每天早晚各花两分钟，沿着轮廓由下往上带～",
+    "改善干燥":"干燥感明显的时候，可以在精华前加一步保湿水打底，面霜厚一点也没关系，先让皮肤喝饱水～",
+    "收缩毛孔":"毛孔护理先把清洁和补水做好，水油平衡了视觉上会更细腻；记得不要频繁用撕拉类产品哦～"
+  };
+  var OPENERS = [
+    "{name}您好呀～我是诗芮澜的小顾问，今天特意来问问您的使用情况。",
+    "{name}好～这边做个小小的使用回访，看看您最近的皮肤状态怎么样啦。",
+    "{name}您好～最近天气变化挺大的，想着来关心一下您的皮肤状态。"
+  ];
+  var CLOSERS = [
+    "有任何不舒服或者拿不准的地方，随时拍照发我，我帮您一起看～",
+    "过两天我再回访您一次，有任何变化随时跟我说就好～",
+    "使用方法上有不确定的地方随时问我，我给您录段小视频也行～"
+  ];
+  function pickOne(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function buildAIScript(c){
+    var name = String(c.name || "").trim() || "亲爱的";
+    var needs = c.needs || [];
+    var skins = c.skin || [];
+    var last = lastLog(c);
+    var lp = lastPurchase(c);
+    var days = daysSinceLastPurchase(c);
+    var lines = [];
+
+    lines.push(pickOne(OPENERS).replace("{name}", name));
+
+    // 1) 承接最近一条跟进记录
+    var lastText = last ? String(last.content) : "";
+    if(/泛红|刺痛|发红|过敏|不适|痒|干痒/.test(lastText)){
+      lines.push("上次您提到用后有一点泛红不适，这几天我们先停一停功效型的产品，只做清洁 + 保湿 + 修护，等不适感完全退掉，再一周两次慢慢加回来，会更稳妥。");
+    } else if(/改善|好转|变淡|服帖|满意|不错|认可|干纹/.test(lastText)){
+      lines.push("上次您反馈状态有在往好的方向走，这个节奏就挺好的，我们继续保持，不要突然加量或更换产品。");
+    } else if(last){
+      lines.push("上次沟通之后我一直惦记您这边的情况，今天想听听您最新的使用感受～");
+    } else {
+      lines.push("刚开始使用的时候，建议前两周隔天用一次，让皮肤先适应，之后再根据感受调整频率。");
+    }
+
+    // 2) 核心诉求关怀（最多两条）
+    var used = [];
+    for(var i=0;i<needs.length && used.length<2;i++){
+      var tip = NEED_TIPS[needs[i]];
+      if(tip && used.indexOf(tip) < 0){ used.push(tip); lines.push(tip); }
+    }
+    if(!used.length) lines.push("日常护理上，把清洁 + 补水 + 锁水这三步做扎实，皮肤状态会稳定很多～");
+
+    // 3) 肤质提醒
+    var sensitive = skins.filter(function(s){ return /敏感|敏肌|痘肌/.test(s); });
+    if(sensitive.length){
+      lines.push("您本身是" + sensitive.join("、") + "，新产品建议先在耳后或下颌小范围试 48 小时，没有不适再全脸使用，这样更安全。");
+    } else if(skins.length){
+      lines.push("结合您" + skins.join("、") + "的肤质，用量以薄涂、好吸收为主，不需要涂太厚～");
+    }
+
+    // 4) 复购提醒
+    if(days !== null && days > REPURCHASE_DAYS && lp){
+      lines.push("另外您上次入手的「" + lp.product + "」，按 " + (lp.cycle || "一个") + " 的用量周期算差不多也该补货了，需要的话我先帮您留一支，或者您到店我再给您做一次皮肤状态对比？");
+    } else if(lp){
+      lines.push("您目前在用的「" + lp.product + "」记得按周期坚持，中间断断续续的话体感会打折扣哦～");
+    }
+
+    lines.push(pickOne(CLOSERS));
+    return lines.join("\n");
+  }
+
+  /* ============================================================
+     交互
+  ============================================================ */
+  document.addEventListener("input", function(e){
+    var t = e.target;
+    if(t.id === "q"){
+      state.query = t.value;
+      document.getElementById("qClear").style.display = t.value ? "flex" : "none";
+      renderList();
+      return;
+    }
+    var f = t.getAttribute("data-field");
+    if(!f) return;
+    var c = getSelected();
+    if(!c) return;
+    c[f] = t.value;
+    c.updatedAt = today();
+    save();
+    // 同步同一字段的其他输入框（如头部大标题与基本信息里的姓名），但不打断当前输入
+    var peers = document.querySelectorAll('[data-field="' + f + '"]');
+    for(var i=0;i<peers.length;i++){ if(peers[i] !== t) peers[i].value = t.value; }
+    refreshSide();
+  });
+
+  document.getElementById("qClear").addEventListener("click", function(){
+    var q = document.getElementById("q");
+    q.value = ""; state.query = ""; this.style.display = "none"; renderList(); q.focus();
+  });
+
+  document.addEventListener("click", function(e){
+    var el = e.target.closest ? e.target.closest("[data-act]") : null;
+    if(!el) return;
+    var act = el.getAttribute("data-act");
+    var c = getSelected();
+    if(act === "filter"){
+      state.filter = el.getAttribute("data-val");
+      renderFilters(); renderList();
+      return;
+    }
+    if(act === "select"){
+      state.selectedId = el.getAttribute("data-id");
+      rememberCurrent(); // 记住当前客户，刷新后仍停留在这位客户
+      renderList(); renderDetail();
+      return;
+    }
+    if(!c) return;
+
+    if(act === "toggle-diag"){
+      ui.diagOpen[c.id] = !ui.diagOpen[c.id];
+      renderDetail();
+      return;
+    }
+    if(act === "del-diag"){
+      var did = el.getAttribute("data-id");
+      c.diagnoses = (c.diagnoses || []).filter(function(d){ return d.id !== did; });
+      c.updatedAt = today(); save(); toast("已删除诊断记录");
+      refreshSide(); renderDetail();
+      return;
+    }
+    if(act === "ai-script"){
+      var ta = document.getElementById("l_content");
+      if(!ta) return;
+      var text = buildAIScript(c);
+      ta.value = ta.value.trim() ? ta.value.replace(/\s+$/,"") + "\n\n" + text : text;
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      ta.scrollTop = ta.scrollHeight;
+      toast("已生成话术，可编辑后复制发送（请保持化妆品级表述）");
+      return;
+    }
+
+    if(act === "toggle"){
+      var field = el.getAttribute("data-field");
+      var val = el.getAttribute("data-val");
+      var arr = c[field] || (c[field] = []);
+      var i = arr.indexOf(val);
+      if(i > -1) arr.splice(i,1); else arr.push(val);
+      c.updatedAt = today(); save();
+      refreshSide(); renderDetail();
+      return;
+    }
+    if(act === "chip-add"){
+      var field2 = el.getAttribute("data-field");
+      var input = document.createElement("input");
+      input.className = "chip-input";
+      input.placeholder = "输入后回车";
+      el.parentNode.insertBefore(input, el);
+      input.focus();
+      function finish(commit){
+        var v = input.value.trim();
+        input.remove();
+        if(commit && v && (c[field2] || []).indexOf(v) < 0){
+          (c[field2] = c[field2] || []).push(v);
+          c.updatedAt = today(); save();
+          refreshSide(); renderDetail();
+        }
+      }
+      input.addEventListener("keydown", function(ev){
+        if(ev.key === "Enter"){ ev.preventDefault(); finish(true); }
+        if(ev.key === "Escape"){ finish(false); }
+      });
+      input.addEventListener("blur", function(){ finish(true); });
+      return;
+    }
+    if(act === "del-purchase"){
+      var pid = el.getAttribute("data-id");
+      c.purchases = c.purchases.filter(function(p){ return p.id !== pid; });
+      c.updatedAt = today(); save(); toast("已删除购买记录");
+      refreshSide(); renderDetail();
+      return;
+    }
+    if(act === "del-log"){
+      var lid = el.getAttribute("data-id");
+      c.logs = c.logs.filter(function(l){ return l.id !== lid; });
+      c.updatedAt = today(); save(); toast("已删除跟进记录");
+      refreshSide(); renderDetail();
+      return;
+    }
+    if(act === "del-customer"){
+      if(!confirm("确定删除客户「" + c.name + "」及其全部档案？此操作不可恢复。")) return;
+      state.customers = state.customers.filter(function(x){ return x.id !== c.id; });
+      state.selectedId = state.customers.length ? state.customers[0].id : null;
+      save(); toast("客户已删除");
+      renderAll();
+      return;
+    }
+  });
+
+  document.addEventListener("submit", function(e){
+    var f = e.target;
+    if(f.id === "formPurchase"){
+      e.preventDefault();
+      var c = getSelected(); if(!c) return;
+      var product = document.getElementById("p_product").value.trim();
+      if(!product){ toast("请填写产品名称"); document.getElementById("p_product").focus(); return; }
+      c.purchases.push({
+        id: uid(),
+        product: product,
+        date: document.getElementById("p_date").value || today(),
+        cycle: document.getElementById("p_cycle").value
+      });
+      c.updatedAt = today(); save(); toast("已添加购买记录");
+      refreshSide(); renderDetail();
+      setTimeout(function(){ var el = document.getElementById("p_product"); if(el) el.focus(); }, 30);
+      return;
+    }
+    if(f.id === "formLog"){
+      e.preventDefault();
+      var c2 = getSelected(); if(!c2) return;
+      var content = document.getElementById("l_content").value.trim();
+      if(!content){ toast("请填写跟进内容"); document.getElementById("l_content").focus(); return; }
+      c2.logs.push({
+        id: uid(),
+        date: document.getElementById("l_date").value || today(),
+        content: content
+      });
+      c2.updatedAt = today(); save(); toast("已添加跟进记录");
+      refreshSide(); renderDetail();
+      setTimeout(function(){ var el = document.getElementById("l_content"); if(el) el.focus(); }, 30);
+      return;
+    }
+    if(f.id === "formDiag"){
+      e.preventDefault();
+      var c3 = getSelected(); if(!c3) return;
+      var text = document.getElementById("d_text").value.trim();
+      if(!text){ toast("请填写诊断结论"); document.getElementById("d_text").focus(); return; }
+      c3.diagnoses = c3.diagnoses || [];
+      c3.diagnoses.push({
+        id: uid(),
+        date: document.getElementById("d_date").value || today(),
+        source: document.getElementById("d_source").value,
+        text: text
+      });
+      c3.updatedAt = today(); save(); toast("已添加诊断记录");
+      ui.diagOpen[c3.id] = true;
+      refreshSide(); renderDetail();
+      setTimeout(function(){ var el = document.getElementById("d_text"); if(el) el.focus(); }, 30);
+      return;
+    }
+  });
+
+  /* ---------- 新增客户弹窗 ---------- */
+  var mask = document.getElementById("mask");
+  var draft = { skin: [], needs: [] };
+
+  function renderModalChips(){
+    function html(list, arr, field){
+      return arr.map(function(v){
+        var on = list.indexOf(v) > -1;
+        return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-mchip="' + field + '" data-val="' + esc(v) + '">' + esc(v) + '</button>';
+      }).join("");
+    }
+    document.getElementById("m_skin").innerHTML = html(draft.skin, SKIN_PRESETS.concat(draft.skin.filter(function(x){ return SKIN_PRESETS.indexOf(x) < 0; })), "skin");
+    document.getElementById("m_need").innerHTML = html(draft.needs, NEED_PRESETS.concat(draft.needs.filter(function(x){ return NEED_PRESETS.indexOf(x) < 0; })), "needs");
+  }
+  document.addEventListener("click", function(e){
+    var el = e.target.closest ? e.target.closest("[data-mchip]") : null;
+    if(!el) return;
+    var field = el.getAttribute("data-mchip");
+    var val = el.getAttribute("data-val");
+    var arr = draft[field];
+    var i = arr.indexOf(val);
+    if(i > -1) arr.splice(i,1); else arr.push(val);
+    renderModalChips();
+  });
+
+  function openModal(){
+    draft = { skin: [], needs: [] };
+    ["m_name","m_phone","m_wechat","m_age","m_allergy"].forEach(function(id){ document.getElementById(id).value = ""; });
+    renderModalChips();
+    mask.classList.add("show");
+    setTimeout(function(){ document.getElementById("m_name").focus(); }, 40);
+  }
+  function closeModal(){ mask.classList.remove("show"); }
+
+  document.getElementById("btnAdd").addEventListener("click", openModal);
+  document.getElementById("mClose").addEventListener("click", closeModal);
+  document.getElementById("mCancel").addEventListener("click", closeModal);
+  mask.addEventListener("click", function(e){ if(e.target === mask) closeModal(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && mask.classList.contains("show")) closeModal();
+    if(e.key === "Enter" && mask.classList.contains("show") && e.target.tagName !== "TEXTAREA"){
+      e.preventDefault(); document.getElementById("mOk").click();
+    }
+  });
+  document.getElementById("mOk").addEventListener("click", function(){
+    var name = document.getElementById("m_name").value.trim();
+    if(!name){ toast("请填写客户姓名"); document.getElementById("m_name").focus(); return; }
+    var c = normalize({
+      name: name,
+      phone: document.getElementById("m_phone").value.trim(),
+      wechat: document.getElementById("m_wechat").value.trim(),
+      age: document.getElementById("m_age").value.trim(),
+      skin: draft.skin.slice(),
+      needs: draft.needs.slice(),
+      allergy: document.getElementById("m_allergy").value.trim(),
+      purchases: [],
+      logs: [],
+      createdAt: today()
+    });
+    state.customers.unshift(c);
+    state.selectedId = c.id;
+    state.query = "";
+    document.getElementById("q").value = "";
+    document.getElementById("qClear").style.display = "none";
+    save(); closeModal(); renderAll(); toast("已新增客户「" + name + "」");
+  });
+
+  /* ---------- 导出 / 导入 ---------- */
+  document.getElementById("btnExport").addEventListener("click", function(){
+    var payload = {
+      app: "诗芮澜客户肌肤档案管家",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      customers: state.customers
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "诗芮澜客户档案_" + today() + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+    toast("已导出 " + state.customers.length + " 位客户档案");
+  });
+
+  document.getElementById("btnImport").addEventListener("click", function(){
+    document.getElementById("fileInput").click();
+  });
+  document.getElementById("fileInput").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var data = JSON.parse(String(reader.result));
+        var arr = Object.prototype.toString.call(data) === "[object Array]" ? data : data.customers;
+        if(!Array.isArray(arr)) throw new Error("文件里没有客户数组");
+        var incoming = arr.map(normalize);
+        var replace = confirm(
+          "共读取 " + incoming.length + " 位客户。\n\n" +
+          "【确定】= 覆盖现有数据（现有 " + state.customers.length + " 位）\n" +
+          "【取消】= 合并导入（保留现有客户，按手机号去重）"
+        );
+        if(replace){
+          state.customers = incoming;
+        } else {
+          var byKey = {};
+          state.customers.forEach(function(c){ if(c.phone) byKey[c.phone] = c; });
+          incoming.forEach(function(c){
+            if(c.phone && byKey[c.phone]){
+              var old = byKey[c.phone];
+              old.skin = unique(old.skin.concat(c.skin));
+              old.needs = unique(old.needs.concat(c.needs));
+              old.purchases = old.purchases.concat(c.purchases);
+              old.logs = old.logs.concat(c.logs);
+            } else {
+              state.customers.push(c);
+            }
+          });
+        }
+        state.selectedId = state.customers.length ? state.customers[0].id : null;
+        state.query = "";
+        document.getElementById("q").value = "";
+        document.getElementById("qClear").style.display = "none";
+        save(); renderAll();
+        toast("导入完成，当前共 " + state.customers.length + " 位客户");
+      }catch(err){
+        toast("导入失败：" + err.message);
+      }
+      e.target.value = "";
+    };
+    reader.onerror = function(){ toast("文件读取失败"); e.target.value = ""; };
+    reader.readAsText(file, "utf-8");
+  });
+  function unique(a){ return a.filter(function(x,i){ return x && a.indexOf(x) === i; }); }
+
+  /* ---------- 启动 ---------- */
+  load();
+  renderAll();
+})();
+</script>
+</body>
+</html>

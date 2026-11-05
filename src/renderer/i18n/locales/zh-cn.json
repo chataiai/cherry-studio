@@ -6272,6 +6272,7 @@
   "webview.navigation.load_failed": "页面加载失败",
   "webview.navigation.open_external": "在外部浏览器中打开",
   "webview.navigation.reload": "刷新",
+  "workbench.title": "工作台",
   "lock.password_placeholder": "请输入启动密码",
   "lock.enter": "进入",
   "lock.error": "密码错误，请重试",

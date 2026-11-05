@@ -6250,5 +6250,6 @@
   "webview.navigation.invalid_address": "ป้อน URL ที่ถูกต้องแบบ HTTP, HTTPS หรือ file",
   "webview.navigation.load_failed": "โหลดหน้าไม่สำเร็จ",
   "webview.navigation.open_external": "เปิดในเบราว์เซอร์ภายนอก",
-  "webview.navigation.reload": "โหลดใหม่"
+  "webview.navigation.reload": "โหลดใหม่",
+  "workbench.title": "Workbench"
 }

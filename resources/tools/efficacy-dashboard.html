@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="功效评价数据分析看板 — 纯本地运行的配对样本统计分析工具">
+<title>功效评价数据分析看板</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6E56'/%3E%3Cpath d='M12 7h8v6l5.2 10.4A2.2 2.2 0 0 1 23.2 27H8.8a2.2 2.2 0 0 1-2-3.6L12 13z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --brand:#0F6E56; --brand-d:#0A5443; --brand-tint:#E9F3F0; --brand-tint2:#F4F9F7;
+  --ink:#20302B; --ink2:#54645D; --ink3:#8B978F;
+  --line:#DFE7E4; --line2:#ECF1EF;
+  --bg:#F5F8F6; --card:#FFFFFF;
+  --good:#0F6E56; --bad:#B4231F;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,"Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:14px; line-height:1.65;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.hidden{display:none!important}
+
+/* ---------- 卡片与节标题 ---------- */
+main{padding-bottom:36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin-top:20px;box-shadow:0 1px 2px rgba(31,45,41,.03)}
+.sec-head{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line2);padding-bottom:12px;margin-bottom:18px;flex-wrap:wrap}
+.sec-no{font-family:var(--mono);color:var(--brand);font-size:13px;font-weight:700;letter-spacing:.1em}
+.sec-title{font-size:16px;font-weight:700;color:var(--ink)}
+.sec-note{margin-left:auto;font-size:12px;color:var(--ink3);text-align:right}
+
+/* ---------- 按钮 ---------- */
+.btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:8px 16px;font-size:13px;cursor:pointer;font-family:inherit;transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.btn-primary:hover:not(:disabled){background:var(--brand-d);border-color:var(--brand-d);color:#fff}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+
+/* ---------- 拖拽上传区 ---------- */
+.dropzone{border:1.5px dashed #C4D2CC;border-radius:10px;background:var(--brand-tint2);padding:34px 20px;text-align:center;cursor:pointer;transition:all .15s;outline:none}
+.dropzone:hover,.dropzone.drag{border-color:var(--brand);background:var(--brand-tint)}
+.dropzone:focus-visible{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,110,86,.15)}
+.dz-icon{color:var(--brand);margin-bottom:6px}
+.dz-title{font-size:15px;font-weight:600;color:var(--ink)}
+.dz-sub{font-size:12.5px;color:var(--ink2);margin-top:6px}
+.dz-sub code{font-family:var(--mono);font-size:11.5px;background:#EDF3F1;border-radius:4px;padding:1px 5px;color:var(--brand-d)}
+
+/* ---------- 粘贴区 ---------- */
+.paste-box{margin-top:16px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:#FBFCFC}
+.paste-box summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:600;user-select:none}
+.paste-box summary:hover{color:var(--brand)}
+.paste-box textarea{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:6px;padding:9px 11px;font-family:var(--mono);font-size:12px;line-height:1.6;resize:vertical;background:#fff;color:var(--ink)}
+.paste-box textarea:focus{outline:none;border-color:var(--brand)}
+
+/* ---------- 消息条 ---------- */
+.msg{margin-top:14px;border-radius:8px;padding:10px 14px;font-size:13px;display:none}
+.msg.show{display:block}
+.msg.ok{background:var(--brand-tint2);border:1px solid #C9E2DA;color:var(--brand-d)}
+.msg.err{background:#FDF2F1;border:1px solid #F3D2CE;color:#9C1F1B}
+.msg.warn{background:#FBF6EA;border:1px solid #EFE0B8;color:#8A5E00}
+
+/* ---------- 数据表 ---------- */
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:420px}
+table.data{border-collapse:separate;border-spacing:0;width:100%;min-width:660px;table-layout:fixed;font-size:13px}
+.data th,.data td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.data thead th{background:#F2F6F4;color:var(--ink2);font-weight:600;font-size:12.5px;position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 var(--line)}
+.data tbody tr:nth-child(even){background:#FAFCFB}
+.data tbody tr:hover{background:#F0F7F4}
+.data tfoot td{background:#F2F6F4;font-weight:600;border-bottom:none;position:sticky;bottom:0;z-index:2;box-shadow:inset 0 1px 0 var(--line)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ---------- 统计卡片 ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:920px){.grid2{grid-template-columns:1fr}}
+.stat-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.sc-head{background:var(--brand-tint2);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sc-name{font-size:15px;font-weight:700;color:var(--brand-d)}
+.sc-n{font-size:12px;color:var(--ink3);font-family:var(--mono)}
+.badge{margin-left:auto;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge.sig{background:#E4F2EC;color:#0C5F4B;border:1px solid #BFE0D5}
+.badge.ns{background:#FBEDEC;color:#A93226;border:1px solid #F2D2CE}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line2)}
+@media(max-width:640px){.stat-grid{grid-template-columns:1fr 1fr}}
+.stat-cell{padding:12px 14px;border-right:1px solid var(--line2);min-width:0}
+.stat-cell:last-child{border-right:none}
+.sc-label{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-value{font-family:var(--mono);font-size:16px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.ttest-row{padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:13px;color:var(--ink2)}
+.ttest-row b{font-family:var(--mono);color:var(--ink)}
+.ttest-row .kv{white-space:nowrap}
+
+/* ---------- 图表 ---------- */
+.chart-card{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff;min-width:0}
+.chart-head{display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+.chart-title{font-size:14px;font-weight:700;color:var(--ink)}
+.chart-sub{font-size:12px;color:var(--ink3)}
+canvas.chart{width:100%;height:280px;display:block}
+
+/* ---------- 摘要与脚注 ---------- */
+.para{margin-bottom:10px;color:var(--ink2)}
+.para b{color:var(--brand-d)}
+.fine-print{margin-top:12px;font-size:12px;color:var(--ink3);line-height:1.75}
+.fine-print ul{margin:4px 0 0 18px}
+.foot{text-align:center;font-size:12px;color:var(--ink3);padding:22px 0 34px;line-height:1.8}
+
+@media print{
+  body{background:#fff}
+  .no-print{display:none!important}
+  .card{break-inside:avoid;box-shadow:none}
+  .scroll{max-height:none;overflow:visible}
+}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+
+  <!-- 01 数据导入 -->
+  <section class="card" id="secImport">
+    <div class="sec-head">
+      <span class="sec-no">01</span><span class="sec-title">数据导入</span>
+      <span class="sec-note">支持 .xlsx / .xls / .csv · 所有计算仅在本机内存中完成</span>
+    </div>
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="选择或拖拽数据文件">
+      <div class="dz-icon">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      </div>
+      <div class="dz-title">点击选择文件，或将文件拖拽到此处</div>
+      <div class="dz-sub">首行需包含表头：<code>受试者编号</code> <code>第0天水分值</code> <code>第28天水分值</code> <code>第0天黑色素值</code> <code>第28天黑色素值</code></div>
+    </div>
+    <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none">
+    <div class="btn-row no-print">
+      <button class="btn btn-primary" id="btnTemplate" type="button">下载数据模板</button>
+      <button class="btn" id="btnSample" type="button">载入示例数据</button>
+      <button class="btn" id="btnExportStats" type="button" disabled>导出统计结果 (CSV)</button>
+      <button class="btn" id="btnPrint" type="button">打印 / 导出 PDF</button>
+    </div>
+    <details class="paste-box no-print">
+      <summary>手头没有文件？也可以直接从 Excel 复制粘贴</summary>
+      <textarea id="pasteArea" rows="5" placeholder="从 Excel 中复制表格（含表头行）后粘贴到这里，支持逗号 / 制表符 / 分号分隔…"></textarea>
+      <div style="margin-top:8px"><button class="btn btn-sm btn-primary" id="btnParsePaste" type="button">解析粘贴数据</button></div>
+    </details>
+    <div class="msg" id="msgBox"></div>
+  </section>
+
+  <!-- 02 数据明细 -->
+  <section class="card hidden" id="secPreview">
+    <div class="sec-head">
+      <span class="sec-no">02</span><span class="sec-title">数据明细</span>
+      <span class="sec-note" id="previewNote"></span>
+    </div>
+    <div class="scroll">
+      <table class="data">
+        <colgroup>
+          <col style="width:96px"><col style="width:104px"><col style="width:104px"><col style="width:96px">
+          <col style="width:112px"><col style="width:112px"><col style="width:104px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>受试者编号</th><th>第0天水分值</th><th>第28天水分值</th><th>Δ 水分值</th>
+            <th>第0天黑色素值</th><th>第28天黑色素值</th><th>Δ 黑色素值</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+        <tfoot id="tfoot"></tfoot>
+      </table>
+    </div>
+    <div class="fine-print" id="dataNotes"></div>
+  </section>
+
+  <!-- 03 统计检验结果 -->
+  <section class="card hidden" id="secStats">
+    <div class="sec-head">
+      <span class="sec-no">03</span><span class="sec-title">统计检验结果</span>
+      <span class="sec-note">配对样本 t 检验（双侧）· 显著性水平 α = 0.05</span>
+    </div>
+    <div class="grid2" id="statCards"></div>
+    <div class="fine-print">
+      注：均值 ± 为标准差（SD，n−1 无偏估计）；「改善率」以 <b>水分值升高 / 黑色素值降低</b> 为改善方向计算；
+      p 值由 t 分布经不完全 β 函数精确求解；显著性标记：*** p&lt;0.001，** p&lt;0.01，* p&lt;0.05，ns 不显著。
+    </div>
+  </section>
+
+  <!-- 04 可视化分析 -->
+  <section class="card hidden" id="secCharts">
+    <div class="sec-head">
+      <span class="sec-no">04</span><span class="sec-title">可视化分析</span>
+      <span class="sec-note">第0天 vs 第28天 · 误差线为 ±1 SD · 图表由 Canvas 原生绘制</span>
+    </div>
+    <div class="grid2" id="chartCards"></div>
+  </section>
+
+  <!-- 05 结论摘要 -->
+  <section class="card hidden" id="secSummary">
+    <div class="sec-head">
+      <span class="sec-no">05</span><span class="sec-title">结论摘要</span>
+      <span class="sec-note">基于本次导入数据自动生成</span>
+    </div>
+    <div id="summaryBody"></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  功效评价数据分析看板 · 所有统计与绘图均在本机浏览器内完成，数据不会上传至任何服务器<br>
+  CSV 解析与图表绘制完全离线可用；仅在读取 Excel (.xlsx/.xls) 文件时按需加载解析组件，文件内容同样不会离开本机
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 基础工具 ================= */
+function $(id){ return document.getElementById(id); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmt(v, d){
+  if (v == null || !isFinite(v)) return '—';
+  return v.toFixed(d == null ? 2 : d);
+}
+function round(v, d){ var k = Math.pow(10, d || 2); return Math.round(v * k) / k; }
+function mean(a){
+  var s = 0;
+  for (var i = 0; i < a.length; i++) s += a[i];
+  return s / a.length;
+}
+function sd(a){ /* 样本标准差，n-1 */
+  var n = a.length;
+  if (n < 2) return 0;
+  var m = mean(a), s = 0;
+  for (var i = 0; i < n; i++){ var d = a[i] - m; s += d * d; }
+  return Math.sqrt(s / (n - 1));
+}
+var MONO = '"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace';
+var SANS = '-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+
+/* ================= 配对样本 T 检验 =================
+   双侧 p 值：p = I_x(df/2, 1/2)，x = df / (df + t^2)   */
+function lnGamma(z){
+  var g = [676.5203681218851, -1259.1392167224028, 771.32342877765313,
+           -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+           9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lnGamma(1 - z);
+  z -= 1;
+  var x = 0.99999999999980993;
+  for (var i = 0; i < g.length; i++) x += g[i] / (z + i + 1);
+  var t = z + g.length - 0.5;
+  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}
+function betacf(a, b, x){ /* 连分式展开（Lentz 算法） */
+  var MAXIT = 300, EPS = 3e-14, FPMIN = 1e-300;
+  var qab = a + b, qap = a + 1, qam = a - 1;
+  var c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d;
+  var h = d;
+  for (var m = 1; m <= MAXIT; m++){
+    var m2 = 2 * m;
+    var aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d;
+    var del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+function betai(a, b, x){ /* 正则化不完全 β 函数 I_x(a,b) */
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  var bt = Math.exp(lnGamma(a + b) - lnGamma(a) - lnGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+  return 1 - bt * betacf(b, a, 1 - x) / b;
+}
+function tTwoSidedP(t, df){
+  if (!isFinite(t)) return t > 0 ? 0 : 1;
+  if (df <= 0) return 1;
+  var x = df / (df + t * t);
+  return betai(df / 2, 0.5, x);
+}
+function stars(p){
+  if (p == null) return '';
+  if (p < 0.001) return '***';
+  if (p < 0.01) return '**';
+  if (p < 0.05) return '*';
+  return 'ns';
+}
+
+/* ================= 坐标轴刻度 ================= */
+function niceTicks(min, max, count){
+  if (!(max > min)){ min = (min || 0) - 1; max = (max || 0) + 1; }
+  var span = max - min;
+  var step0 = span / (count || 5);
+  var mag = Math.pow(10, Math.floor(Math.log(step0) / Math.LN10));
+  var norm = step0 / mag, step;
+  if (norm < 1.5) step = mag;
+  else if (norm < 3) step = 2 * mag;
+  else if (norm < 7) step = 5 * mag;
+  else step = 10 * mag;
+  var start = Math.floor(min / step) * step;
+  var out = [];
+  for (var i = 0; i < 2000; i++){
+    var v = start + i * step;
+    if (v > max + step * 1e-6) break;
+    if (v >= min - step * 1e-6) out.push(Math.abs(v) < step * 1e-9 ? 0 : round(v, 6));
+  }
+  return out.length ? out : [min, max];
+}
+function fmtTick(v){
+  if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+  return String(round(v, 2));
+}
+
+/* ================= 列识别 ================= */
+function norm(s){
+  return String(s == null ? '' : s)
+    .replace(/[\s\u3000]/g, '')
+    .replace(/[（）()：:、，,。.．\-—_/\\]/g, '')
+    .toLowerCase();
+}
+var ALIAS = {
+  id:  ['受试者编号','受试者','受试者号','受试者id','受试者序号','编号','序号','subjectid','subject','id','no'],
+  m0:  ['第0天水分值','0天水分值','水分第0天','水分0天','水分值第0天','d0水分','day0水分','初始水分值','水分初值','水分前','moistureday0','moisture0'],
+  m28: ['第28天水分值','28天水分值','水分第28天','水分28天','水分值第28天','d28水分','day28水分','第28天水分','末次水分值','水分末值','水分后','moistureday28','moisture28'],
+  g0:  ['第0天黑色素值','0天黑色素值','黑色素第0天','黑色素0天','黑色素值第0天','d0黑色素','day0黑色素','初始黑色素值','黑色素初值','黑色素前','melaninday0','melanin0'],
+  g28: ['第28天黑色素值','28天黑色素值','黑色素第28天','黑色素28天','黑色素值第28天','d28黑色素','day28黑色素','第28天黑色素','末次黑色素值','黑色素末值','黑色素后','melaninday28','melanin28']
+};
+function matchExact(cell){
+  for (var f in ALIAS){
+    for (var k = 0; k < ALIAS[f].length; k++){
+      if (cell === norm(ALIAS[f][k])) return f;
+    }
+  }
+  return null;
+}
+function detectColumns(grid){
+  var best = null;
+  for (var i = 0; i < Math.min(grid.length, 10); i++){
+    var row = grid[i] || [];
+    var score = 0;
+    for (var j = 0; j < row.length; j++){
+      var c = norm(row[j]);
+      if (!c) continue;
+      if (matchExact(c)) { score += 2; continue; }
+      if (c.indexOf('水分') >= 0 || c.indexOf('黑色素') >= 0 || c.indexOf('受试者') >= 0
+          || c === '编号' || c === '序号' || c.indexOf('subject') >= 0) score += 1;
+    }
+    if (score >= 2 && (!best || score > best.score)) best = { headerIdx: i, score: score };
+  }
+  if (!best) return null;
+  var map = { id: -1, m0: -1, m28: -1, g0: -1, g28: -1 };
+  var used = {};
+  var hr = grid[best.headerIdx] || [];
+  var j2, c2, f, k;
+  for (j2 = 0; j2 < hr.length; j2++){ /* 第一轮：精确匹配 */
+    c2 = norm(hr[j2]);
+    if (!c2 || used[c2]) continue;
+    for (f in ALIAS){
+      if (map[f] >= 0) continue;
+      for (k = 0; k < ALIAS[f].length; k++){
+        if (c2 === norm(ALIAS[f][k])){ map[f] = j2; used[c2] = true; break; }
+      }
+    }
+  }
+  for (var j3 = 0; j3 < hr.length; j3++){ /* 第二轮：模糊匹配 */
+    var c3 = norm(hr[j3]);
+    if (!c3) continue;
+    var isM = c3.indexOf('水分') >= 0, isG = c3.indexOf('黑色素') >= 0;
+    var is28 = c3.indexOf('28') >= 0 || c3.indexOf('后') >= 0 || c3.indexOf('末') >= 0;
+    var is0 = c3.indexOf('0') >= 0 || c3.indexOf('初') >= 0 || c3.indexOf('前') >= 0;
+    if (isM){ if (is28 && map.m28 < 0) map.m28 = j3; else if (is0 && map.m0 < 0) map.m0 = j3; }
+    if (isG){ if (is28 && map.g28 < 0) map.g28 = j3; else if (is0 && map.g0 < 0) map.g0 = j3; }
+    if ((c3.indexOf('受试者') >= 0 || c3 === '编号' || c3 === '序号' || c3.indexOf('subject') >= 0) && map.id < 0) map.id = j3;
+  }
+  if (map.m0 < 0 && map.m28 < 0 && map.g0 < 0 && map.g28 < 0) return null;
+  return { headerIdx: best.headerIdx, map: map };
+}
+
+/* ================= 数值与文件解析 ================= */
+function num(v){
+  if (v == null) return null;
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  var s = String(v).trim().replace(/,/g, '').replace(/%/g, '');
+  if (s === '' || s === '-' || s === '—' || s === '/') return null;
+  var f = parseFloat(s);
+  return isFinite(f) ? f : null;
+}
+function decodeBuffer(buf){ /* UTF-8 BOM → 严格 UTF-8 → GBK 兜底 */
+  var u8 = new Uint8Array(buf);
+  if (u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF){
+    return new TextDecoder('utf-8').decode(u8.subarray(3));
+  }
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); }
+  catch (e) {}
+  try { return new TextDecoder('gbk').decode(u8); }
+  catch (e2) { return new TextDecoder('utf-8').decode(u8); }
+}
+function parseDelimited(text){
+  if (!text) return [];
+  var firstLine = String(text).split(/\r?\n/)[0] || '';
+  var cands = [',', '\t', ';'];
+  var d = ',', best = -1;
+  for (var i = 0; i < cands.length; i++){
+    var n = firstLine.split(cands[i]).length - 1;
+    if (n > best){ best = n; d = cands[i]; }
+  }
+  var rows = [], row = [], field = '', inQ = false;
+  for (var j = 0; j < text.length; j++){
+    var c = text.charAt(j);
+    if (inQ){
+      if (c === '"'){
+        if (text.charAt(j + 1) === '"'){ field += '"'; j++; }
+        else inQ = false;
+      } else field += c;
+    } else {
+      if (c === '"') inQ = true;
+      else if (c === d){ row.push(field); field = ''; }
+      else if (c === '\n'){ row.push(field); rows.push(row); row = []; field = ''; }
+      else if (c !== '\r') field += c;
+    }
+  }
+  if (field !== '' || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(function(r){
+    return r.some(function(x){ return String(x).trim() !== ''; });
+  });
+}
+
+/* ---------- Excel 解析组件（按需从公共 CDN 加载，文件内容不上传） ---------- */
+var SHEETJS_LOADING = false, SHEETJS_QUEUE = [];
+function ensureSheetJS(cb){
+  if (window.XLSX){ cb(true); return; }
+  SHEETJS_QUEUE.push(cb);
+  if (SHEETJS_LOADING) return;
+  SHEETJS_LOADING = true;
+  function flush(){
+    var q = SHEETJS_QUEUE; SHEETJS_QUEUE = [];
+    for (var i = 0; i < q.length; i++) q[i](!!window.XLSX);
+  }
+  var s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  s.onload = flush;
+  s.onerror = function(){
+    var s2 = document.createElement('script');
+    s2.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/xlsx.full.min.js';
+    s2.onload = flush;
+    s2.onerror = flush;
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s);
+}
+function readXlsx(buf, cb){
+  ensureSheetJS(function(ok){
+    if (!ok || !window.XLSX){
+      toast('Excel 解析组件加载失败（需要一次联网加载）。请改用 CSV 格式，或使用下方「粘贴数据」功能。', 'err');
+      return;
+    }
+    try {
+      var wb = XLSX.read(buf, { type: 'array' });
+      var ws = wb.Sheets[wb.SheetNames[0]];
+      cb(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' }));
+    } catch (e){
+      toast('Excel 解析失败：' + e.message, 'err');
+    }
+  });
+}
+
+/* ---------- 下载 ---------- */
+function downloadBlob(blob, name){
+  var a = document.createElement('a');
+  var url = URL.createObjectURL(blob);
+  a.href = url; a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); if (a.remove) a.remove(); }, 900);
+}
+function downloadTemplate(){
+  var header = ['受试者编号', '第0天水分值', '第28天水分值', '第0天黑色素值', '第28天黑色素值'];
+  var rows = [header];
+  for (var i = 1; i <= 30; i++) rows.push(['S' + pad2(i), '', '', '', '']);
+  ensureSheetJS(function(ok){
+    if (ok && window.XLSX){
+      try {
+        var ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 16 }];
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '数据模板');
+        XLSX.writeFile(wb, '功效评价数据模板.xlsx');
+        return;
+      } catch (e) { /* 落到 CSV */ }
+    }
+    var csv = '\uFEFF' + rows.map(function(r){ return r.join(','); }).join('\r\n') + '\r\n';
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), '功效评价数据模板.csv');
+  });
+}
+
+/* ---------- 消息 ---------- */
+var toastTimer = null;
+function toast(text, type){
+  var box = $('msgBox');
+  if (!box) return;
+  box.innerHTML = esc(text);
+  box.className = 'msg show ' + (type || 'ok');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ box.className = 'msg'; }, 8000);
+}
+
+/* ================= 数据模型 ================= */
+var METRICS = [
+  { key: 'm', name: '水分值',   f0: 'm0',  f28: 'm28',  better: 'up'   },
+  { key: 'g', name: '黑色素值', f0: 'g0',  f28: 'g28',  better: 'down' }
+];
+var ROWS = [];      /* [{id, m0, m28, g0, g28}] */
+var NOTES = [];     /* 数据质量提示 */
+var STATS = {};     /* 指标统计结果 */
+var DRAWERS = [];   /* 图表重绘函数（resize 用） */
+
+/* ================= 导入 ================= */
+function checkNum(r, idx, label, rowNo, warns){
+  if (idx < 0) return;
+  var raw = String(r[idx] == null ? '' : r[idx]).trim();
+  if (raw !== '' && num(raw) == null){
+    warns.push('第 ' + rowNo + ' 行「' + label + '」的值 “' + raw + '” 无法识别为数字，已按缺失处理。');
+  }
+}
+function ingest(grid, sourceName){
+  if (!grid || !grid.length){ toast('文件为空或无法解析。', 'err'); return; }
+  var det = detectColumns(grid);
+  if (!det){
+    toast('未能识别表头行。请确保数据包含「受试者编号 / 第0天水分值 / 第28天水分值 / 第0天黑色素值 / 第28天黑色素值」等表头（可位于前 10 行内）。', 'err');
+    return;
+  }
+  var rows = [], warns = [], notes = [], autoId = 0;
+  var map = det.map;
+  for (var i = det.headerIdx + 1; i < grid.length; i++){
+    var r = grid[i] || [];
+    var rec = {
+      id:   map.id  >= 0 ? String(r[map.id]  == null ? '' : r[map.id]).trim() : '',
+      m0:   map.m0  >= 0 ? num(r[map.m0])  : null,
+      m28:  map.m28 >= 0 ? num(r[map.m28]) : null,
+      g0:   map.g0  >= 0 ? num(r[map.g0])  : null,
+      g28:  map.g28 >= 0 ? num(r[map.g28]) : null
+    };
+    var anyVal = (rec.m0 != null || rec.m28 != null || rec.g0 != null || rec.g28 != null);
+    if (!anyVal && !rec.id) continue;
+    if (!rec.id){ autoId++; rec.id = 'S' + pad2(autoId); }
+    var rowNo = i + 1;
+    checkNum(r, map.m0,  '第0天水分值',   rowNo, warns);
+    checkNum(r, map.m28, '第28天水分值',  rowNo, warns);
+    checkNum(r, map.g0,  '第0天黑色素值', rowNo, warns);
+    checkNum(r, map.g28, '第28天黑色素值', rowNo, warns);
+    rows.push(rec);
+  }
+  if (!rows.length){ toast('未读取到有效数据行，请检查文件内容。', 'err'); return; }
+  ROWS = rows;
+  NOTES = warns;
+  if (map.id < 0) notes.push('未识别到「受试者编号」列，已按顺序自动生成编号。');
+  if (map.m0 < 0 || map.m28 < 0) notes.push('未识别到水分值相关列，水分值统计已跳过。');
+  if (map.g0 < 0 || map.g28 < 0) notes.push('未识别到黑色素值相关列，黑色素值统计已跳过。');
+  renderAll();
+  var m = '已导入「' + sourceName + '」：共 ' + rows.length + ' 名受试者。';
+  if (notes.length) m += '注意：' + notes.join(' ');
+  toast(m, notes.length ? 'warn' : 'ok');
+}
+
+/* ================= 统计计算 ================= */
+function computeStat(mt){
+  var pairs = [];
+  for (var i = 0; i < ROWS.length; i++){
+    var a = ROWS[i][mt.f0], b = ROWS[i][mt.f28];
+    if (a != null && b != null) pairs.push({ a: a, b: b });
+  }
+  var n = pairs.length;
+  var A = [], B = [], D = [];
+  for (var j = 0; j < n; j++){ A.push(pairs[j].a); B.push(pairs[j].b); D.push(pairs[j].b - pairs[j].a); }
+  var st = {
+    n: n,
+    m0:  n ? mean(A) : null, sd0:  n ? sd(A) : null,
+    m28: n ? mean(B) : null, sd28: n ? sd(B) : null,
+    dbar: n ? mean(D) : null, sdd:  n ? sd(D) : null,
+    t: null, p: null, df: null
+  };
+  if (n >= 2){
+    st.df = n - 1;
+    if (st.sdd === 0){
+      st.t = st.dbar === 0 ? 0 : (st.dbar > 0 ? Infinity : -Infinity);
+      st.p = st.dbar === 0 ? 1 : 0;
+    } else {
+      st.t = st.dbar / (st.sdd / Math.sqrt(n));
+      st.p = tTwoSidedP(st.t, st.df);
+    }
+  }
+  st.changePct = (n && st.m0 !== 0) ? (st.dbar / st.m0 * 100) : null;
+  st.improvePct = st.changePct == null ? null : (mt.better === 'up' ? st.changePct : -st.changePct);
+  st.sig = (st.p != null && st.p < 0.05);
+  return st;
+}
+
+/* ================= 渲染：明细表 ================= */
+function renderAll(){
+  var has = ROWS.length > 0;
+  $('secPreview').classList.toggle('hidden', !has);
+  $('secStats').classList.toggle('hidden', !has);
+  $('secCharts').classList.toggle('hidden', !has);
+  $('secSummary').classList.toggle('hidden', !has);
+  $('btnExportStats').disabled = !has;
+  if (!has) return;
+  renderTable();
+  renderStats();
+  renderCharts();
+  renderSummary();
+}
+function cell(v){
+  if (v == null) return '<td class="num" style="color:#B9C4BF">—</td>';
+  return '<td class="num">' + fmt(v) + '</td>';
+}
+function deltaCell(b, a, better){
+  if (a == null || b == null) return '<td class="num" style="color:#B9C4BF">—</td>';
+  var d = b - a;
+  var good = better === 'up' ? d > 0 : d < 0;
+  var col = d === 0 ? 'var(--ink2)' : (good ? 'var(--good)' : 'var(--bad)');
+  var arrow = d > 0 ? '▲ +' : (d < 0 ? '▼ ' : '± ');
+  return '<td class="num" style="color:' + col + '" title="变化量 = 第28天 − 第0天">' + arrow + fmt(d) + '</td>';
+}
+function renderTable(){
+  var html = '';
+  for (var i = 0; i < ROWS.length; i++){
+    var r = ROWS[i];
+    html += '<tr><td class="num">' + esc(r.id) + '</td>'
+      + cell(r.m0) + cell(r.m28) + deltaCell(r.m28, r.m0, 'up')
+      + cell(r.g0) + cell(r.g28) + deltaCell(r.g28, r.g0, 'down')
+      + '</tr>';
+  }
+  $('tbody').innerHTML = html;
+  $('previewNote').textContent = '共 ' + ROWS.length + ' 名受试者 · Δ 列为第28天 − 第0天';
+  $('tfoot').innerHTML = '<tr><td>样本量 n = ' + ROWS.length + '</td>'
+    + '<td colspan="6" style="text-align:left;font-weight:400;font-size:12px;color:var(--ink3)">Δ 绿色表示朝改善方向变化（水分值升高 / 黑色素值降低），红色表示反向变化</td></tr>';
+  renderNotes();
+}
+function renderNotes(){
+  var box = $('dataNotes');
+  if (!NOTES.length){ box.innerHTML = ''; return; }
+  var h = '<b>数据质量提示：</b><ul>';
+  for (var i = 0; i < Math.min(NOTES.length, 8); i++) h += '<li>' + esc(NOTES[i]) + '</li>';
+  if (NOTES.length > 8) h += '<li>…另有 ' + (NOTES.length - 8) + ' 条类似提示</li>';
+  h += '</ul>';
+  box.innerHTML = h;
+}
+
+/* ================= 渲染：统计卡片 ================= */
+function statCell(label, v, opt){
+  opt = opt || {};
+  var txt = '—', color = '';
+  if (v != null){
+    if (opt.sd != null) txt = fmt(v) + ' ± ' + fmt(opt.sd);
+    else if (opt.pct) txt = (v > 0 ? '+' : '') + fmt(v) + '%';
+    else if (opt.sign) txt = (v > 0 ? '+' : '') + fmt(v);
+    else txt = fmt(v);
+    if ((opt.pct || opt.sign) && v !== 0){
+      var positive = v > 0;
+      var good = opt.good === 'down' ? !positive : positive;
+      color = good ? 'color:var(--good)' : 'color:var(--bad)';
+    }
+  }
+  return '<div class="stat-cell"><div class="sc-label" title="' + esc(label) + '">' + label + '</div>'
+    + '<div class="sc-value" style="' + color + '">' + txt + '</div></div>';
+}
+function statCardHTML(mt, st){
+  var badge;
+  if (st.p == null) badge = '<span class="badge ns">样本量不足 (n&lt;2)</span>';
+  else if (st.sig) badge = '<span class="badge sig">显著 ' + stars(st.p) + '</span>';
+  else badge = '<span class="badge ns">不显著 (ns)</span>';
+  var tTxt = '—', pTxt = '—';
+  if (st.t != null){
+    tTxt = st.t === Infinity ? '∞' : (st.t === -Infinity ? '-∞' : fmt(st.t));
+  }
+  if (st.p != null) pTxt = st.p < 0.001 ? 'p &lt; 0.001' : 'p = ' + st.p.toFixed(3);
+  var concl;
+  if (st.p == null) concl = '样本量不足（n &lt; 2），无法进行 t 检验';
+  else if (st.sig) concl = '第28天与第0天差异具有统计学意义（' + stars(st.p) + '）';
+  else concl = '第28天与第0天差异未达到统计学显著水平';
+  var h = '<div class="stat-card">';
+  h += '<div class="sc-head"><span class="sc-name">' + mt.name + '</span>'
+    + '<span class="sc-n">n = ' + st.n + '</span>' + badge + '</div>';
+  h += '<div class="stat-grid">';
+  h += statCell('第0天 均值 ± SD', st.m0, { sd: st.sd0 });
+  h += statCell('第28天 均值 ± SD', st.m28, { sd: st.sd28 });
+  h += statCell('平均差值 (28天−0天)', st.dbar, { sign: true, good: mt.better });
+  h += statCell(mt.better === 'up' ? '改善率（越高越好）' : '改善率（越低越好）', st.improvePct, { pct: true, good: 'up' });
+  h += '</div>';
+  h += '<div class="ttest-row">'
+    + '<span class="kv">配对样本 t 检验：<b>t(' + st.df + ') = ' + tTxt + '</b></span>'
+    + '<span class="kv"><b>' + pTxt + '</b></span>'
+    + '<span class="kv" style="color:var(--ink3)">' + concl + '</span>'
+    + '</div></div>';
+  return h;
+}
+function renderStats(){
+  STATS = {};
+  var html = '';
+  for (var i = 0; i < METRICS.length; i++){
+    var mt = METRICS[i];
+    var st = computeStat(mt);
+    STATS[mt.key] = st;
+    html += statCardHTML(mt, st);
+  }
+  $('statCards').innerHTML = html;
+}
+
+/* ================= 渲染：Canvas 图表 ================= */
+function setupCanvas(cv){
+  var w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return null;
+  var dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, w, h);
+  return { ctx: ctx, w: w, h: h };
+}
+function drawBar(ctx, x, y, w, h, color){
+  var r = Math.min(6, w / 2, h);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y + h);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h);
+  ctx.closePath();
+  ctx.fill();
+}
+function errBar(ctx, cx, y1, y2, color){
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(cx, y1); ctx.lineTo(cx, y2); ctx.stroke();
+  var cw = 12;
+  ctx.beginPath(); ctx.moveTo(cx - cw / 2, y1); ctx.lineTo(cx + cw / 2, y1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - cw / 2, y2); ctx.lineTo(cx + cw / 2, y2); ctx.stroke();
+}
+function labelVal(ctx, cx, y, main, sub){
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#20302B';
+  ctx.font = 'bold 13px ' + MONO;
+  ctx.fillText(main, cx, y);
+  ctx.fillStyle = '#8B978F';
+  ctx.font = '10.5px ' + MONO;
+  ctx.fillText(sub, cx, y + 14);
+}
+function drawBars(cv, st, mt){
+  var s = setupCanvas(cv);
+  if (!s) return;
+  var ctx = s.ctx, W = s.w, H = s.h;
+  var padL = 62, padR = 26, padT = 70, padB = 46;
+  var pw = W - padL - padR, ph = H - padT - padB;
+  if (pw <= 20 || ph <= 20) return;
+  var top = Math.max(st.m0 + st.sd0, st.m28 + st.sd28);
+  var ticks = niceTicks(0, top * 1.15, 5);
+  var maxV = ticks[ticks.length - 1];
+  function Y(v){ return padT + ph - (v / maxV) * ph; }
+  ctx.font = '11px ' + MONO;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.strokeStyle = '#E7EDEA';
+  ctx.lineWidth = 1;
+  for (var i = 0; i < ticks.length; i++){
+    var y = Y(ticks[i]);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = '#8B978F';
+    ctx.fillText(fmtTick(ticks[i]), padL - 10, y);
+  }
+  ctx.strokeStyle = '#C9D4CF';
+  ctx.beginPath(); ctx.moveTo(padL, padT + ph); ctx.lineTo(W - padR, padT + ph); ctx.stroke();
+  var cx0 = padL + pw * 0.27, cx1 = padL + pw * 0.73;
+  var bw = Math.min(86, pw * 0.24);
+  var yBase = padT + ph;
+  drawBar(ctx, cx0 - bw / 2, Y(st.m0), bw, yBase - Y(st.m0), '#C3D2CC');
+  drawBar(ctx, cx1 - bw / 2, Y(st.m28), bw, yBase - Y(st.m28), '#0F6E56');
+  errBar(ctx, cx0, Math.min(Y(st.m0 - st.sd0), yBase), Y(st.m0 + st.sd0), '#5E6E67');
+  errBar(ctx, cx1, Math.min(Y(st.m28 - st.sd28), yBase), Y(st.m28 + st.sd28), '#0A5443');
+  labelVal(ctx, cx0, Y(st.m0 + st.sd0) - 26, fmt(st.m0), '± ' + fmt(st.sd0));
+  labelVal(ctx, cx1, Y(st.m28 + st.sd28) - 26, fmt(st.m28), '± ' + fmt(st.sd28));
+  ctx.font = '12.5px ' + SANS;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#54645D';
+  ctx.fillText('第0天', cx0, yBase + 20);
+  ctx.fillText('第28天', cx1, yBase + 20);
+  if (st.p != null){
+    var topY = Math.min(Y(st.m0 + st.sd0), Y(st.m28 + st.sd28));
+    var by = Math.max(18, topY - 52);
+    var col = st.sig ? '#0F6E56' : '#97A39E';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx0, by + 6); ctx.lineTo(cx0, by);
+    ctx.lineTo(cx1, by); ctx.lineTo(cx1, by + 6);
+    ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.font = 'bold 12px ' + SANS;
+    ctx.textBaseline = 'alphabetic';
+    var lab = st.p < 0.001 ? 'p < 0.001' : 'p = ' + st.p.toFixed(3);
+    ctx.fillText(lab + '  ' + stars(st.p), (cx0 + cx1) / 2, by - 7);
+  }
+}
+function drawLines(cv, rows, mt, st){
+  var s = setupCanvas(cv);
+  if (!s) return;
+  var ctx = s.ctx, W = s.w, H = s.h;
+  var padL = 62, padR = 30, padT = 34, padB = 46;
+  var pw = W - padL - padR, ph = H - padT - padB;
+  if (pw <= 20 || ph <= 20) return;
+  var pairs = [];
+  for (var i = 0; i < rows.length; i++){
+    var a = rows[i][mt.f0], b = rows[i][mt.f28];
+    if (a != null && b != null) pairs.push({ a: a, b: b });
+  }
+  if (!pairs.length) return;
+  var lo = Infinity, hi = -Infinity;
+  for (var j = 0; j < pairs.length; j++){
+    if (pairs[j].a < lo) lo = pairs[j].a;
+    if (pairs[j].b > hi) hi = pairs[j].b;
+    if (pairs[j].b < lo) lo = pairs[j].b;
+    if (pairs[j].a > hi) hi = pairs[j].a;
+  }
+  var padV = (hi - lo) * 0.14 || 1;
+  var ticks = niceTicks(lo - padV, hi + padV, 5);
+  var yMin = ticks[0], yMax = ticks[ticks.length - 1];
+  function Y(v){ return padT + ph - (v - yMin) / (yMax - yMin) * ph; }
+  var x0 = padL + pw * 0.22, x1 = padL + pw * 0.78;
+  ctx.font = '11px ' + MONO;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (var k = 0; k < ticks.length; k++){
+    var y = Y(ticks[k]);
+    ctx.strokeStyle = '#E7EDEA';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = '#8B978F';
+    ctx.fillText(fmtTick(ticks[k]), padL - 10, y);
+  }
+  ctx.strokeStyle = '#C9D4CF';
+  ctx.beginPath(); ctx.moveTo(padL, padT + ph); ctx.lineTo(W - padR, padT + ph); ctx.stroke();
+  ctx.strokeStyle = 'rgba(15,110,86,0.20)';
+  ctx.lineWidth = 1;
+  for (var m = 0; m < pairs.length; m++){
+    ctx.beginPath();
+    ctx.moveTo(x0, Y(pairs[m].a));
+    ctx.lineTo(x1, Y(pairs[m].b));
+    ctx.stroke();
+  }
+  if (st && st.m0 != null && st.m28 != null){
+    ctx.strokeStyle = '#0F6E56';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x0, Y(st.m0));
+    ctx.lineTo(x1, Y(st.m28));
+    ctx.stroke();
+    var pts = [[x0, st.m0], [x1, st.m28]];
+    for (var q = 0; q < 2; q++){
+      ctx.beginPath();
+      ctx.arc(pts[q][0], Y(pts[q][1]), 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.strokeStyle = '#0F6E56';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.font = 'bold 12px ' + MONO;
+    ctx.fillStyle = '#0A5443';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(fmt(st.m0), x0, Y(st.m0) - 10);
+    ctx.fillText(fmt(st.m28), x1, Y(st.m28) - 10);
+  }
+  ctx.font = '11.5px ' + SANS;
+  ctx.fillStyle = '#8B978F';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('细线 = 个体受试者（n = ' + pairs.length + '）　粗线 = 组均值', padL, 8);
+  ctx.font = '12.5px ' + SANS;
+  ctx.fillStyle = '#54645D';
+  ctx.textAlign = 'center';
+  ctx.fillText('第0天', x0, padT + ph + 20);
+  ctx.fillText('第28天', x1, padT + ph + 20);
+}
+function downloadCanvas(cv, name){
+  try {
+    cv.toBlob(function(blob){
+      if (blob) downloadBlob(blob, name);
+    }, 'image/png');
+  } catch (e){
+    toast('图表导出失败：' + e.message, 'err');
+  }
+}
+function chartCardHTML(mt, st){
+  if (!st || st.n === 0){
+    return '<div class="chart-card"><div class="chart-head"><span class="chart-title">' + mt.name + '</span></div>'
+      + '<div style="padding:38px 0;text-align:center;color:var(--ink3);font-size:13px">无完整配对数据（第0天与第28天均为有效值），无法绘图。</div></div>';
+  }
+  return '<div class="chart-card">'
+    + '<div class="chart-head"><span class="chart-title">' + mt.name + ' · 组均值对比</span>'
+    + '<span class="chart-sub">第0天 vs 第28天 · 误差线 ±1 SD</span>'
+    + '<button class="btn btn-sm no-print" type="button" style="margin-left:auto" id="dl-' + mt.key + '-bar">下载 PNG</button></div>'
+    + '<canvas class="chart" id="cv-' + mt.key + '-bar"></canvas>'
+    + '<div class="chart-head" style="margin-top:18px"><span class="chart-title">' + mt.name + ' · 个体受试者趋势</span>'
+    + '<span class="chart-sub">逐名受试者的前后变化轨迹</span>'
+    + '<button class="btn btn-sm no-print" type="button" style="margin-left:auto" id="dl-' + mt.key + '-line">下载 PNG</button></div>'
+    + '<canvas class="chart" id="cv-' + mt.key + '-line"></canvas>'
+    + '</div>';
+}
+function renderCharts(){
+  var html = '';
+  for (var i = 0; i < METRICS.length; i++) html += chartCardHTML(METRICS[i], STATS[METRICS[i].key]);
+  $('chartCards').innerHTML = html;
+  DRAWERS = [];
+  for (var j = 0; j < METRICS.length; j++){
+    (function(mt){
+      var st = STATS[mt.key];
+      if (!st || st.n === 0) return;
+      var bar = $('cv-' + mt.key + '-bar'), line = $('cv-' + mt.key + '-line');
+      var d1 = function(){ drawBars(bar, st, mt); };
+      var d2 = function(){ drawLines(line, ROWS, mt, st); };
+      DRAWERS.push(d1, d2);
+      d1(); d2();
+      $('dl-' + mt.key + '-bar').onclick = function(){ downloadCanvas(bar, mt.name + '_均值对比.png'); };
+      $('dl-' + mt.key + '-line').onclick = function(){ downloadCanvas(line, mt.name + '_个体趋势.png'); };
+    })(METRICS[j]);
+  }
+}
+
+/* ================= 渲染：结论摘要 ================= */
+function pText(p){
+  return p < 0.001 ? 'p &lt; 0.001' : 'p = ' + p.toFixed(3);
+}
+function metricSentence(mt, st){
+  var dirWord = mt.better === 'up' ? '升高' : '降低';
+  var impWord = mt.better === 'up' ? '提升' : '下降';
+  var s = '<b>' + mt.name + '</b>：第28天平均值为 <b>' + fmt(st.m28) + '</b>（SD ' + fmt(st.sd28)
+    + '），第0天为 <b>' + fmt(st.m0) + '</b>（SD ' + fmt(st.sd0) + '），平均' + dirWord + ' ' + fmt(Math.abs(st.dbar))
+    + '（相对' + impWord + ' ' + fmt(Math.abs(st.improvePct)) + '%）。';
+  if (st.p == null){
+    s += '有效样本量不足（n = ' + st.n + '），未进行 t 检验。';
+  } else if (st.sig){
+    s += '配对样本 t 检验：t(' + st.df + ') = ' + fmt(st.t) + '，' + pText(st.p)
+      + '，差异具有统计学意义（' + stars(st.p) + '）。';
+  } else {
+    s += '配对样本 t 检验：t(' + st.df + ') = ' + fmt(st.t) + '，' + pText(st.p)
+      + '，差异未达到统计学显著水平（ns）。';
+  }
+  return s;
+}
+function renderSummary(){
+  var h = '<p class="para">本次分析共纳入 <b>' + ROWS.length + '</b> 名受试者的配对数据（第0天 / 第28天），'
+    + '采用配对样本 t 检验（双侧）比较使用前后差异，结果如下。</p>';
+  for (var i = 0; i < METRICS.length; i++){
+    var mt = METRICS[i], st = STATS[mt.key];
+    if (st.n === 0){ h += '<p class="para"><b>' + mt.name + '</b>：无完整配对数据，未纳入统计。</p>'; continue; }
+    h += '<p class="para">' + metricSentence(mt, st) + '</p>';
+  }
+  h += '<div class="fine-print">方法说明：均值为算术平均值；标准差为样本标准差（n−1）；'
+    + '改善率以「水分值升高 / 黑色素值降低」为改善方向，按 (第28天 − 第0天) / 第0天 计算；'
+    + 'p 值由 t 分布精确求解（双侧），显著性水平 α = 0.05。</div>';
+  $('summaryBody').innerHTML = h;
+}
+
+/* ================= 导出统计结果 ================= */
+function f2(v){ return v == null ? '' : v.toFixed(2); }
+function f2s(v){ return v == null ? '' : (v > 0 ? '+' : '') + v.toFixed(2); }
+function exportStatsCSV(){
+  var head = ['指标', '样本量n', '第0天均值', '第0天标准差', '第28天均值', '第28天标准差',
+              '平均差值(28天-0天)', '相对变化率%', '改善率%', 't值', '自由度df', 'p值', '显著性(p<0.05)'];
+  var lines = [head.join(',')];
+  for (var i = 0; i < METRICS.length; i++){
+    var mt = METRICS[i], st = STATS[mt.key];
+    lines.push([
+      mt.name, st.n, f2(st.m0), f2(st.sd0), f2(st.m28), f2(st.sd28),
+      f2s(st.dbar), f2s(st.changePct), f2s(st.improvePct),
+      st.t == null ? '' : (isFinite(st.t) ? st.t.toFixed(3) : (st.t > 0 ? 'Inf' : '-Inf')),
+      st.df == null ? '' : st.df,
+      st.p == null ? '' : (st.p < 0.0001 ? '<0.0001' : st.p.toFixed(6)),
+      st.p == null ? '' : (st.sig ? '显著' : '不显著')
+    ].join(','));
+  }
+  var csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+  downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), '功效评价统计结果.csv');
+  toast('统计结果已导出为 CSV 文件（含 BOM，Excel 可直接打开）。', 'ok');
+}
+
+/* ================= 示例数据 ================= */
+function loadSample(){
+  var seed = 20261015;
+  function rnd(){
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  }
+  function gauss(mu, sg){
+    var u = 0, v = 0;
+    while (u === 0) u = rnd();
+    while (v === 0) v = rnd();
+    return mu + sg * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  var rows = [];
+  for (var i = 1; i <= 32; i++){
+    var eff = gauss(0, 2.6); /* 个体体质效应，使前后相关 */
+    rows.push({
+      id: 'S' + pad2(i),
+      m0:  round(52.3 + eff + gauss(0, 2.4), 2),
+      m28: round(61.4 + eff + gauss(0, 2.6), 2),
+      g0:  round(68.4 + eff + gauss(0, 3.0), 2),
+      g28: round(60.7 + eff + gauss(0, 2.9), 2)
+    });
+  }
+  ROWS = rows;
+  NOTES = [];
+  renderAll();
+  toast('已载入 32 条示例数据（仅供演示），可直接体验完整分析流程。', 'ok');
+}
+
+/* ================= 事件与初始化 ================= */
+function handleFiles(files){
+  if (!files || !files.length) return;
+  var f = files[0];
+  var name = f.name.toLowerCase();
+  if (/\.(xlsx|xls)$/.test(name)){
+    var fr = new FileReader();
+    fr.onload = function(){
+      readXlsx(new Uint8Array(fr.result), function(grid){ ingest(grid, f.name); });
+    };
+    fr.onerror = function(){ toast('文件读取失败，请重试。', 'err'); };
+    fr.readAsArrayBuffer(f);
+  } else if (/\.(csv|txt)$/.test(name)){
+    var fr2 = new FileReader();
+    fr2.onload = function(){ ingest(parseDelimited(decodeBuffer(fr2.result)), f.name); };
+    fr2.onerror = function(){ toast('文件读取失败，请重试。', 'err'); };
+    fr2.readAsArrayBuffer(f);
+  } else {
+    toast('不支持的文件格式：' + f.name + '（请使用 .xlsx / .xls / .csv）', 'err');
+  }
+}
+function bindEvents(){
+  var dz = $('dropzone'), fi = $('fileInput');
+  dz.onclick = function(){ fi.click(); };
+  dz.onkeydown = function(e){
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fi.click(); }
+  };
+  dz.ondragover = function(e){ e.preventDefault(); dz.classList.add('drag'); };
+  dz.ondragleave = function(){ dz.classList.remove('drag'); };
+  dz.ondrop = function(e){
+    e.preventDefault();
+    dz.classList.remove('drag');
+    handleFiles(e.dataTransfer.files);
+  };
+  fi.onchange = function(){ handleFiles(fi.files); fi.value = ''; };
+  $('btnTemplate').onclick = downloadTemplate;
+  $('btnSample').onclick = loadSample;
+  $('btnPrint').onclick = function(){ window.print(); };
+  $('btnExportStats').onclick = exportStatsCSV;
+  $('btnParsePaste').onclick = function(){
+    var txt = $('pasteArea').value || '';
+    if (!txt.trim()){ toast('请先粘贴数据。', 'warn'); return; }
+    ingest(parseDelimited(txt), '粘贴数据');
+  };
+  var rsTimer = null;
+  window.onresize = function(){
+    if (rsTimer) clearTimeout(rsTimer);
+    rsTimer = setTimeout(function(){
+      for (var i = 0; i < DRAWERS.length; i++) DRAWERS[i]();
+    }, 160);
+  };
+}
+function init(){
+  var d = new Date();
+  var chipDateEl = $('chipDate');
+  if (chipDateEl) chipDateEl.textContent = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  bindEvents();
+}
+init();
+
+/* 调试 / 自动化接口 */
+if (typeof window !== 'undefined'){
+  window.__APP = {
+    ingest: ingest,
+    parseDelimited: parseDelimited,
+    decodeBuffer: decodeBuffer,
+    detectColumns: detectColumns,
+    computeStat: computeStat,
+    tTwoSidedP: tTwoSidedP,
+    METRICS: METRICS,
+    getRows: function(){ return ROWS; },
+    getStats: function(){ return STATS; },
+    loadSample: loadSample
+  };
+}
+
+/* ===== APP-END ===== */
+
+})();
+</script>
+</body>
+</html>

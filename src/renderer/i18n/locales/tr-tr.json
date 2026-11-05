@@ -6250,5 +6250,6 @@
   "webview.navigation.invalid_address": "Geçerli bir HTTP, HTTPS veya dosya URL’si girin",
   "webview.navigation.load_failed": "Sayfa yüklenemedi",
   "webview.navigation.open_external": "Harici tarayıcıda aç",
-  "webview.navigation.reload": "Yenile"
+  "webview.navigation.reload": "Yenile",
+  "workbench.title": "Workbench"
 }

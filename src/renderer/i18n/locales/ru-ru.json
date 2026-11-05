@@ -6250,5 +6250,6 @@
   "webview.navigation.invalid_address": "Введите корректный URL HTTP, HTTPS или файла",
   "webview.navigation.load_failed": "Не удалось загрузить страницу",
   "webview.navigation.open_external": "Открыть во внешнем браузере",
-  "webview.navigation.reload": "Перезагрузить"
+  "webview.navigation.reload": "Перезагрузить",
+  "workbench.title": "Workbench"
 }

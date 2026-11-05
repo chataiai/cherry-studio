@@ -1,5 +1,16 @@
 # CHANGES
 
+## v1.0.6 工作台集成（9 工具）
+
+- `resources/tools/` — 新增 9 个本地单文件 HTML 工具（源 `D:\SkinBuddy-Tools\`，重命名为单 `.html`）+ `manifest.json`（id / file / title / group / desc）
+  - 研发组：formula-workbench（配方研发工作台）、ingredient-database（原料数据库）、form-transformer（剂型变型引擎）、competitor-deconstructor（竞品配方拆解）
+  - 经营组：compliance-checker（合规文案审核）、efficacy-dashboard（功效评价看板）、lead-crm（私域线索运营）、product-lifecycle（产品生命周期）、customer-archive（客户档案）
+- 脱帽：删除各工具顶部品牌页头（大标题 / logo / 顶部色块 / 入场动效及其 CSS），保留黄色合规提示条；功能性工具条（搜索 / 导入导出 / 动态标题）一律保留；formula-workbench 与 ingredient-database 的密码锁逻辑原样未动
+- 侧边栏入口：`preferenceTypes.ts`（SIDEBAR_FAVORITES +workbench）、`utils/sidebar.ts`（注册 `/app/workbench`）、`sidebarIcons.tsx`（lucide Wrench 图标）、`i18n/label.ts` + 15 个 locale（zh 工作台 / 其余 Workbench）
+- 路由与页面：`routes/app/workbench.tsx`（TanStack 文件路由）、`pages/workbench/WorkbenchPage.tsx` 卡片墙（分组标签 + 一句话描述 + 点击打开）、`routeTree.gen.ts` 手动补齐注册
+- 独立窗口打开：`shared/ipc/schemas/workbench.ts`（`workbench.open_tool`）、`main/ipc/handlers/workbench.ts`（校验 toolId → new BrowserWindow 1440×900 autoHideMenuBar → loadFile；打包态走 `app.asar.unpacked/resources/tools`，dev 走项目根）、`preload.ts` 暴露 `window.api.workbench.open(toolId)`
+- 打包：`electron-builder.yml` 已有 `resources/**` asarUnpack，工具文件自动解包可被 file:// 加载，无需改配置
+
 ## v1.2 微调AB/AC + 补扫三件套（AB / AC / C1 / C2 / C3）
 
 ### 微调AB 默认头像回归品牌 tile

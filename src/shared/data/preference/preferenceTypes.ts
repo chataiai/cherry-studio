@@ -124,6 +124,7 @@ export const SIDEBAR_FAVORITES = [
   'files',
   'code_tools',
   'notes',
+  'workbench',
   'openclaw'
 ] as const
 

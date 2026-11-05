@@ -6250,5 +6250,6 @@
   "webview.navigation.invalid_address": "Εισαγάγετε μια έγκυρη διεύθυνση URL HTTP, HTTPS ή αρχείου",
   "webview.navigation.load_failed": "Αποτυχία φόρτωσης της σελίδας",
   "webview.navigation.open_external": "Άνοιγμα σε εξωτερικό πρόγραμμα περιήγησης",
-  "webview.navigation.reload": "Επαναφόρτωση"
+  "webview.navigation.reload": "Επαναφόρτωση",
+  "workbench.title": "Workbench"
 }

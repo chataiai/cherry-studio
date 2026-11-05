@@ -261,6 +261,10 @@ const api = {
       return () => ipcRenderer.off(IpcChannel.DataApi_DataChanged, listener)
     }
   },
+  // SkinBuddy workbench tools — open a bundled local HTML tool in its own window
+  workbench: {
+    open: (toolId: string): Promise<unknown> => ipcApi.request('workbench.open_tool', { toolId })
+  },
   // IpcApi RPC channel — generic forwarder; the typed facade lives in src/renderer/ipc
   ipcApi
 }

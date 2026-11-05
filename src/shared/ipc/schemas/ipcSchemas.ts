@@ -49,6 +49,7 @@ import { type VoiceEventSchemas, voiceRequestSchemas } from './voice'
 import { webSearchRequestSchemas } from './webSearch'
 import { type WebviewEventSchemas, webviewRequestSchemas } from './webview'
 import { type WindowEventSchemas, windowRequestSchemas } from './window'
+import { workbenchRequestSchemas } from './workbench'
 
 /**
  * Global request registry — the single source of truth the main router parses
@@ -107,7 +108,8 @@ export const ipcRequestSchemas = {
   ...trashRequestSchemas,
   ...webSearchRequestSchemas,
   ...webviewRequestSchemas,
-  ...windowRequestSchemas
+  ...windowRequestSchemas,
+  ...workbenchRequestSchemas
 } satisfies Record<string, RouteDef>
 
 export type IpcRequestSchemas = typeof ipcRequestSchemas

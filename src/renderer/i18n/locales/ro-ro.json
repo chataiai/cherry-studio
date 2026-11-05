@@ -6250,5 +6250,6 @@
   "webview.navigation.invalid_address": "Introduceți un URL valid HTTP, HTTPS sau de fișier",
   "webview.navigation.load_failed": "Încărcarea paginii a eșuat",
   "webview.navigation.open_external": "Deschide în browserul extern",
-  "webview.navigation.reload": "Reîncarcă"
+  "webview.navigation.reload": "Reîncarcă",
+  "workbench.title": "Workbench"
 }

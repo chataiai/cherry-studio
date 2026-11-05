@@ -6250,5 +6250,6 @@
   "webview.navigation.invalid_address": "Nhập URL HTTP, HTTPS hoặc tệp hợp lệ",
   "webview.navigation.load_failed": "Tải trang thất bại",
   "webview.navigation.open_external": "Mở trong trình duyệt bên ngoài",
-  "webview.navigation.reload": "Tải lại"
+  "webview.navigation.reload": "Tải lại",
+  "workbench.title": "Workbench"
 }

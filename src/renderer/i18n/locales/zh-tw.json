@@ -6251,5 +6251,6 @@
   "webview.navigation.invalid_address": "請輸入有效的 HTTP、HTTPS 或檔案網址",
   "webview.navigation.load_failed": "頁面載入失敗",
   "webview.navigation.open_external": "在外部瀏覽器開啟",
-  "webview.navigation.reload": "重新載入"
+  "webview.navigation.reload": "重新載入",
+  "workbench.title": "工作台"
 }

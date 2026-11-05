@@ -98,6 +98,10 @@ const SIDEBAR_APP_DEFINITIONS = [
   {
     id: 'notes',
     routePrefix: '/app/notes'
+  },
+  {
+    id: 'workbench',
+    routePrefix: '/app/workbench'
   }
 ] as const satisfies readonly SidebarAppDefinition[]
 
