@@ -47,7 +47,8 @@ const APP_ICON_SOURCES: Record<SidebarAppId, string> = {
   knowledge: knowledgeIcon,
   files: filesIcon,
   code_tools: codeToolsIcon,
-  notes: notesIcon
+  notes: notesIcon,
+  workbench: codeToolsIcon
 }
 
 export default function LaunchpadPage() {
