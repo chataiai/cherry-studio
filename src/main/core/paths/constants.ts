@@ -115,7 +115,30 @@ if (isDevInstance()) {
  *   - Linux:   ~/.config/<App>/logs
  * where `<App>` carries the dev suffix in unpackaged runs (see above).
  *
+ * Electron throws `Failed to get 'logs' path` when the platform log directory
+ * cannot be resolved (observed when the startup profile is relocated, e.g. a
+ * custom/unusable `--user-data-dir`). This module is evaluated before any
+ * logger or error handler exists, so an unguarded throw aborts the main
+ * process with Electron's default "Uncaught Exception" dialog. Fall back to a
+ * location derived from the OS home directory instead.
+ *
  * Single source of truth — referenced by LoggerService directly and exposed
  * via pathRegistry as the `app.logs` key for `application.getPath()` consumers.
  */
-export const LOGS_DIR = app.getPath('logs')
+function resolveLogsDir(): string {
+  try {
+    return app.getPath('logs')
+  } catch {
+    const fallback = path.join(CHERRY_HOME, 'logs')
+    try {
+      // Also repair Electron's internal state so later getPath('logs') calls
+      // (crash reporter, third-party transports) resolve to the same place.
+      app.setAppLogsPath(fallback)
+      return app.getPath('logs')
+    } catch {
+      return fallback
+    }
+  }
+}
+
+export const LOGS_DIR = resolveLogsDir()
