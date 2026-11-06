@@ -316,7 +316,11 @@ export class AppUpdaterService extends BaseService {
       return latestRelease ? [latestRelease] : null
     }
 
-    return latestRelease ? mergeReleaseHistory([latestRelease], history) : history
+    // Keep only SkinBuddy-owned versions (1.x). Upstream Cherry versions
+    // (2.x+) in the remote feed are never rendered in the app.
+    const filtered = history.filter(({ version }) => /^1\./.test(version))
+    const merged = latestRelease ? mergeReleaseHistory([latestRelease], filtered) : filtered
+    return merged.length > 0 ? merged : null
   }
 
   public async getUpgradeReleaseNotes(targetVersion: string): Promise<OutputFor<'app.updater.upgrade_notes.get'>> {

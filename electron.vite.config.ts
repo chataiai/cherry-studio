@@ -51,6 +51,11 @@ if (typeof bundledReleaseNotes !== 'string' || !bundledReleaseNotes.trim()) {
 }
 validateCurrentReleaseHistory({ releaseNotes: bundledReleaseNotes, version: pkg.version }, bundledReleaseHistory)
 
+// Filter release history to only SkinBuddy-owned versions (1.x).
+// Upstream Cherry versions (2.x+) are kept in the source file for reference
+// but excluded from the renderer-facing bundle.
+const SKINBUDDY_RELEASE_HISTORY = bundledReleaseHistory.filter(({ version }) => /^1\./.test(version))
+
 const visualizerPlugin = (type: 'renderer' | 'main') => {
   return process.env[`VISUALIZER_${type.toUpperCase()}`] ? [visualizer({ open: true })] : []
 }
@@ -276,7 +281,7 @@ export default defineConfig({
   renderer: {
     define: {
       __APP_EDITION__: JSON.stringify(rendererEdition),
-      __APP_RELEASE_HISTORY__: JSON.stringify(bundledReleaseHistory),
+      __APP_RELEASE_HISTORY__: JSON.stringify(SKINBUDDY_RELEASE_HISTORY),
       __APP_RELEASE_NOTES__: JSON.stringify(bundledReleaseNotes),
       __APP_RELEASE_VERSION__: JSON.stringify(pkg.version)
     },
