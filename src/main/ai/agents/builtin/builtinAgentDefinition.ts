@@ -20,7 +20,7 @@ const TEMPLATE_NAME_BY_ROLE: Record<string, string> = {
 
 const PLUGIN_TEMPLATE_NAME_BY_ROLE: Record<string, string> = {
   [BUILTIN_AGENT_ROLE.ASSISTANT]: 'cherry-assistant',
-  [BUILTIN_AGENT_ROLE.SUPPORT]: 'cherry-assistant',
+  [BUILTIN_AGENT_ROLE.SUPPORT]: 'cherry-support',
   [BUILTIN_AGENT_ROLE.DOCTOR]: 'cherry-assistant'
 }
 

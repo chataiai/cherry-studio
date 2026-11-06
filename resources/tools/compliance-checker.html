@@ -2209,7 +2209,7 @@ $('btnCopy').addEventListener('click', function(){
 });
 /* --- AI 语义深度审查提示词 --- */
 var AI_PROMPT_PREFIX = '你是一位极其严苛的化妆品合规专家。请审查以下文案是否存在《广告法》和《化妆品监督管理条例》禁止的隐性违规，尤其是：医疗术语暗示、绝对化用语、虚假夸大功效、无法证实的承诺。请逐句指出风险，并给出可以直接使用的合规改写建议。受审文案如下：\n\n';
-var AI_OK_MSG = '提示词已复制！请打开 Cherry Studio，粘贴给 DeepSeek 进行深度审查。';
+var AI_OK_MSG = '提示词已复制！请打开 SkinBuddy，粘贴给 DeepSeek 进行深度审查。';
 
 function buildAiPrompt(){
   return AI_PROMPT_PREFIX + input.value.trim();

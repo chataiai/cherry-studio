@@ -4119,11 +4119,19 @@ function buildAlerts(){
     }else if(r.lstat==='待核对'){
       items.push({p:3,cls:'warn',i:i,html:'<b>'+esc(r.name||'未命名')+'</b> 限值待核对<div style="color:var(--t2)">请核对《化妆品安全技术规范》现行文本后更新本库</div>'});
     }
+    // 字段缺失的行不再静默缺席：合并为一条"未提供"占位，避免提醒面板整块空白
+    var missing=[];
+    if(!r.coaDate)missing.push('COA 有效期');
+    if(!r.lstat)missing.push('限值状态');
+    if(missing.length){
+      items.push({p:4,cls:'',i:i,html:'<b>'+esc(r.name||'未命名')+'</b> '+esc(missing.join('、'))+'未提供<div style="color:var(--t2)">导入或补录后可跟踪到期与法规收紧提醒</div>'});
+    }
   }
   items.sort(function(a,b){return a.p-b.p;});
   if(items.length===0){ul.innerHTML='<li style="border-color:var(--line)">暂无 COA 到期或限值变更提醒</li>';}
   for(var j=0;j<items.length;j++){(function(it){
     var li=document.createElement('li');li.className=it.cls+' clk';li.innerHTML=it.html;
+    if(!it.cls){li.style.borderColor='var(--line)';li.style.color='var(--t2)';}
     li.addEventListener('click',function(){jumpTo(it.i);});
     ul.appendChild(li);
   })(items[j]);}
@@ -5239,7 +5247,7 @@ function dictImport(){
     memoApply(rows.length-1,d,'auto');   // 顺带按记忆库 / 字典默认带出供应商与单价
     added++;
   }
-  render();save();
+  render();save();refreshPanels();
   toast('已加入 '+added+' 条'+(skip?('，跳过 '+skip+' 条重复'):''));
 }
 
@@ -5449,7 +5457,7 @@ function importPaste(){
     var d=dictFind(o.name)||dictFind(o.inci);
     if(d){var ch=fillRow(rows.length-1,d,'silent','paste');ch=ch.concat(memoApply(rows.length-1,d,'auto'));if(ch.length)filled++;}
   }
-  render();save();
+  render();save();refreshPanels();
   msg.textContent='已追加 '+added+' 条，其中 '+filled+' 条由内置字典自动补全了 INCI / 类别 / 限值。（可再次点「粘贴导入」继续）';
   toast('已导入 '+added+' 条'+(filled?('，自动补全 '+filled+' 条'):''));
   document.getElementById('pasteBox').style.display='none';
@@ -5506,7 +5514,7 @@ function importCSV(e){
         var d=dictFind(o.name)||dictFind(o.inci);
         if(d){var ch=fillRow(rows.length-1,d,'silent','csv');ch=ch.concat(memoApply(rows.length-1,d,'auto'));if(ch.length)filled++;}
       }
-      render();save();
+      render();save();refreshPanels();
       alert('已导入 '+added+' 条原料记录，其中 '+filled+' 条由内置字典自动补全字段。');
     }catch(err){alert('CSV 解析失败：'+err.message);}
   };
@@ -5647,7 +5655,7 @@ function importJSON(e){
           if(!MIX[xk])MIX[xk]=d.mix[xk];}
       }
       mixSelBuild();
-      render();save();
+      render();save();refreshPanels();
     }catch(err){alert('文件解析失败：'+err.message);}
   };
   rd.readAsText(f);e.target.value='';

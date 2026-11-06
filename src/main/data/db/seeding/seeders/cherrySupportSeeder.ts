@@ -1,6 +1,8 @@
 import { app } from 'electron'
+import { inArray } from 'drizzle-orm'
 import { v4 as uuidv4 } from 'uuid'
 
+import { agentTable as agentsTable } from '@data/db/schemas/agent'
 import { agentService } from '@data/services/AgentService'
 import { agentSessionService } from '@data/services/AgentSessionService'
 import { BUILTIN_AGENT_ROLE, CHERRY_SUPPORT_AGENT_ID } from '@shared/ai/builtinAgent'
@@ -27,14 +29,28 @@ export class CherrySupportSeeder implements ISeeder {
   readonly name = 'cherrySupport'
   readonly description = 'Insert the builtin Cherry Support agent in every agent library'
   readonly executionPolicy = 'run-on-change' as const
-  // Version 5 clears the stock emoji avatar so the builtin support agent renders
-  // the SkinBuddy brand tile by default.
-  readonly version = '5'
+  // Version 6 resets stale stock feedback instructions on the builtin SUPPORT agent and
+  // removes the legacy "Cherry Studio 产品反馈助手" preset agent left by older builds.
+  readonly version = '6'
 
   run(db: DbType): void {
     db.transaction((tx) => {
       agentService.clearUntrustedBuiltinSupportRolesTx(tx)
       agentService.claimBuiltinSupportIdentityTx(tx)
+
+      // v6: remove legacy preset feedback agents left by older builds so they cannot
+      // resurface as duplicates of the builtin SUPPORT agent.
+      const LEGACY_PRESET_NAMES = ['Cherry Studio 产品反馈助手', 'Cherry Studio Feedback Assistant']
+      const legacyPresets = tx
+        .select({ id: agentsTable.id })
+        .from(agentsTable)
+        .where(inArray(agentsTable.name, LEGACY_PRESET_NAMES))
+        .all()
+      for (const preset of legacyPresets) {
+        if (preset.id === CHERRY_SUPPORT_AGENT_ID) continue
+        agentService.deleteAgentTx(tx, preset.id)
+      }
+
       const existing = agentService.findBuiltinAgentByRoleTx(tx, BUILTIN_AGENT_ROLE.SUPPORT, {
         includeDeleted: true
       })
@@ -45,13 +61,21 @@ export class CherrySupportSeeder implements ISeeder {
         const STOCK_AVATARS = new Set(['🧰', '🤖', '💬', '😀'])
         const existingAvatar = existing.configuration?.avatar
         const needsAvatarMigrate = typeof existingAvatar === 'string' && STOCK_AVATARS.has(existingAvatar.trim())
-        if (needsNameMigrate || needsAvatarMigrate) {
-          const updates: { name?: string; configuration?: Partial<AgentConfiguration> } = {}
+        // v6: stock feedback instructions predate the SkinBuddy rewrite — reset them so the
+        // bundled SkinBuddy template instructions take over.
+        const legacyInstructions =
+          typeof existing.instructions === 'string' &&
+          (existing.instructions.length > 4000 || /Cherry Studio|GitHub/i.test(existing.instructions))
+        if (needsNameMigrate || needsAvatarMigrate || legacyInstructions) {
+          const updates: { name?: string; configuration?: Partial<AgentConfiguration>; instructions?: string } = {}
           if (needsNameMigrate) {
             updates.name = CHERRY_SUPPORT_SEED.name.zh
           }
           if (needsAvatarMigrate && existing.configuration) {
             updates.configuration = { ...existing.configuration, avatar: CHERRY_SUPPORT_SEED.configuration.avatar }
+          }
+          if (legacyInstructions) {
+            updates.instructions = ''
           }
           agentService.updateAgentTx(tx, existing.id, updates)
         }

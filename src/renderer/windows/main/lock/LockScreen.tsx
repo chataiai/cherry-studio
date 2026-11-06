@@ -62,7 +62,7 @@ export function LockScreen({ onUnlocked }: LockScreenProps) {
     <div className="fixed inset-0 flex flex-col items-center justify-center overflow-y-auto px-6 py-10">
       <div className="flex w-full max-w-[360px] flex-col items-center">
         <div className="flex size-20 items-center justify-center">
-          <img src={AppLogo} alt="SkinBuddy Studio" className="size-20 rounded-full" />
+          <img src={AppLogo} alt="SkinBuddy Studio" className="size-20 rounded-2xl" />
         </div>
         <h1 className="m-0 mt-5 font-semibold text-[#1F2329] text-[22px]">SkinBuddy Studio</h1>
 

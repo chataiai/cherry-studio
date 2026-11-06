@@ -405,6 +405,22 @@ EDTA 二钠	0.05%
           <span class="tmeta">Ctrl / ⌘ + Enter 推演</span>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-h">
+          <h2>
+            <svg class="ic" width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 9.5-4.1-1.3-7-5.1-7-9.5V6l7-3z" fill="none" stroke="#0F6E56" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M9.2 12.2l2 2 3.6-3.8" fill="none" stroke="#0F6E56" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            到期与合规提醒
+          </h2>
+          <span class="meta" id="compliance-count"></span>
+        </div>
+        <ul id="compliance-list" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#17212B">
+          <li style="border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card);color:var(--sub)">左侧输入成分后，这里显示命中原料的 COA 到期与限值状态提醒</li>
+        </ul>
+      </div>
     </aside>
 
     <!-- 右：控制 + 结果卡组 -->
@@ -1343,7 +1359,7 @@ function render(res){
     '</div>';
 
   document.getElementById('btnAi').onclick=function(){
-    copy(buildAiPrompt(res), '已复制，请去 Cherry Studio 粘贴给 DeepSeek');
+    copy(buildAiPrompt(res), '已复制，请去 SkinBuddy 粘贴给 DeepSeek');
   };
   document.getElementById('btnCopy').onclick=function(){ copy(buildText(res,true)); };
   document.getElementById('btnCopyTbl').onclick=function(){ copy(buildText(res,false)); };
@@ -1517,6 +1533,118 @@ $('engine-input').addEventListener('keydown',function(e){
 });
 $('engine-select').addEventListener('change',function(){ if(window.__last) run(); });
 syncCount();
+</script>
+
+<!-- ===== 到期与合规提醒：读取原料数据库共享库（cfw_material_db_v1） ===== -->
+<script>
+(function(){
+  var MATDB_KEY = 'cfw_material_db_v1';
+  var COA_WARN_DAYS = 90;
+
+  function loadDbRows(){
+    try{
+      var raw = localStorage.getItem(MATDB_KEY);
+      if(!raw) return [];
+      var data = JSON.parse(raw);
+      return (data && Array.isArray(data.rows)) ? data.rows : [];
+    }catch(e){ return []; }
+  }
+
+  /* name/inci 归一化索引（复用主脚本的 norm()） */
+  function dbIndex(){
+    var map = {};
+    loadDbRows().forEach(function(r){
+      [r.name, r.inci].forEach(function(k){
+        var n = norm(k);
+        if(n && !map[n]) map[n] = r;
+      });
+    });
+    return map;
+  }
+
+  function daysLeft(dateStr){
+    var d = new Date(String(dateStr).replace(/年|月/g,'-').replace(/日/g,''));
+    if(isNaN(d.getTime())) return null;
+    return Math.ceil((d.getTime() - Date.now()) / 86400000);
+  }
+
+  /* 输入框按行取成分名（去掉添加量） */
+  function inputNames(){
+    var out = [], seen = {};
+    String(document.getElementById('engine-input').value || '').split(/\r?\n/).forEach(function(line){
+      var name = String(line).split(/[\t,，;；]/)[0].trim();
+      if(!name) return;
+      var n = norm(name);
+      if(n && !seen[n]){ seen[n] = 1; out.push({raw:name, n:n}); }
+    });
+    return out;
+  }
+
+  function li(inner, bg, muted){
+    var s = 'border:1px solid ' + (bg ? 'transparent' : 'var(--line)') + ';border-radius:10px;padding:9px 12px;';
+    s += 'background:' + (bg || 'var(--card)') + ';';
+    if(muted) s += 'color:var(--sub);';
+    return '<li style="' + s + '">' + inner + '</li>';
+  }
+
+  function refresh(){
+    var ul = document.getElementById('compliance-list');
+    var cnt = document.getElementById('compliance-count');
+    if(!ul) return;
+    var dbRows = loadDbRows();
+    var names = inputNames();
+
+    if(!names.length){
+      ul.innerHTML = li('左侧输入成分后，这里显示命中原料的 COA 到期与限值状态提醒', '', true);
+      if(cnt) cnt.textContent = '';
+      return;
+    }
+    if(!dbRows.length){
+      ul.innerHTML = li('原料数据库暂无数据，可从工作台「原料数据库」导入后获得到期与合规提醒', '', true);
+      if(cnt) cnt.textContent = '库 0 种';
+      return;
+    }
+
+    var idx = dbIndex();
+    var items = [], unmatched = 0;
+    names.forEach(function(nw){
+      var r = idx[nw.n];
+      if(!r){ unmatched++; return; }
+      var parts = [];
+      var dl = r.coaDate ? daysLeft(r.coaDate) : null;
+      if(dl === null){
+        parts.push('COA 有效期未提供');
+      }else if(dl < 0){
+        parts.push('<span style="color:#D93025;font-weight:600">COA 已过期 ' + Math.abs(dl) + ' 天</span>（' + esc(r.coaDate) + '）');
+      }else if(dl <= COA_WARN_DAYS){
+        parts.push('<span style="color:#B45309;font-weight:600">COA ' + dl + ' 天后到期</span>（' + esc(r.coaDate) + '）');
+      }else{
+        parts.push('COA 有效期至 ' + esc(r.coaDate));
+      }
+      if(!r.lstat){
+        parts.push('限值状态未提供');
+      }else if(r.lstat !== '现行有效'){
+        parts.push('限值状态：' + esc(r.lstat));
+      }
+      var bg = (dl !== null && dl < 0) ? '#FDECEC' : (dl !== null && dl <= COA_WARN_DAYS) ? '#FFF7E6' : '';
+      items.push({ html:'<b>' + esc(r.name || nw.raw) + '</b><div style="color:var(--sub);font-size:12px;margin-top:2px">' + parts.join(' · ') + '</div>', bg:bg });
+    });
+
+    var html = items.map(function(it){ return li(it.html, it.bg); }).join('');
+    if(unmatched){
+      html += li(unmatched + ' 种成分未命中原料库（库内共 ' + dbRows.length + ' 种）', '', true);
+    }
+    ul.innerHTML = html;
+    if(cnt) cnt.textContent = '命中 ' + items.length + ' / 库 ' + dbRows.length + ' 种';
+  }
+
+  /* 重算时机：输入变化、切回本页、原料库跨工具更新 */
+  document.getElementById('engine-input').addEventListener('input', refresh);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
+  window.addEventListener('storage', function(e){ if(!e.key || e.key === MATDB_KEY) refresh(); });
+  refresh();
+  window.__refreshComplianceAlerts = refresh;
+})();
 </script>
 
 <!-- ===== 草稿防丢：终极轮询保存法（不依赖任何事件监听） ===== -->
