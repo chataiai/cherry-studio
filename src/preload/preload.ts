@@ -261,9 +261,92 @@ const api = {
       return () => ipcRenderer.off(IpcChannel.DataApi_DataChanged, listener)
     }
   },
-  // SkinBuddy workbench tools — open a bundled local HTML tool in its own window
+  // SkinBuddy workbench tools — resolve a bundled local HTML tool for embedding
   workbench: {
-    open: (toolId: string): Promise<unknown> => ipcApi.request('workbench.open_tool', { toolId })
+    open: async (toolId: string): Promise<{ url: string; title?: string; bridgePreload?: string }> => {
+      const result = await ipcApi.request('workbench.open_tool', { toolId })
+      if (typeof result !== 'object' || result === null || !('ok' in result)) {
+        throw new Error('Invalid IpcApi result')
+      }
+      if (result.ok === true && 'data' in result) {
+        return result.data as { url: string; title?: string; bridgePreload?: string }
+      }
+      if (result.ok === false && 'error' in result) {
+        const error = result.error
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          typeof error.code === 'string' &&
+          'message' in error &&
+          typeof error.message === 'string'
+        ) {
+          throw IpcError.fromJSON({
+            code: error.code,
+            message: error.message,
+            data: 'data' in error ? error.data : undefined
+          })
+        }
+      }
+      throw new Error('Invalid IpcApi result')
+    },
+    // One-shot AI call from a workbench tool. The payload is re-validated in main
+    // (铁律 14): any exact content is rejected at the IPC boundary.
+    askAI: async (payload: { ask: string; formulaContext?: unknown }): Promise<{ text: string }> => {
+      const result = await ipcApi.request('workbench.ask_ai', payload)
+      if (typeof result !== 'object' || result === null || !('ok' in result)) {
+        throw new Error('Invalid IpcApi result')
+      }
+      if (result.ok === true && 'data' in result) {
+        return result.data as { text: string }
+      }
+      if (result.ok === false && 'error' in result) {
+        const error = result.error
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          typeof error.code === 'string' &&
+          'message' in error &&
+          typeof error.message === 'string'
+        ) {
+          throw IpcError.fromJSON({
+            code: error.code,
+            message: error.message,
+            data: 'data' in error ? error.data : undefined
+          })
+        }
+      }
+      throw new Error('Invalid IpcApi result')
+    }
+  },
+  /** Save a base64-encoded PDF buffer to a user-chosen path. */
+  savePdf: async (payload: { dataBase64: string; defaultName: string }): Promise<{ savedPath: string }> => {
+    const result = await ipcApi.request('workbench.save_pdf', payload)
+    if (typeof result !== 'object' || result === null || !('ok' in result)) {
+      throw new Error('Invalid IpcApi result')
+    }
+    if (result.ok === true && 'data' in result) {
+      return result.data as { savedPath: string }
+    }
+    if (result.ok === false && 'error' in result) {
+      const error = result.error
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        typeof error.code === 'string' &&
+        'message' in error &&
+        typeof error.message === 'string'
+      ) {
+        throw IpcError.fromJSON({
+          code: error.code,
+          message: error.message,
+          data: 'data' in error ? error.data : undefined
+        })
+      }
+    }
+    throw new Error('Invalid IpcApi result')
   },
   // IpcApi RPC channel — generic forwarder; the typed facade lives in src/renderer/ipc
   ipcApi

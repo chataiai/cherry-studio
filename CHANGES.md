@@ -1,5 +1,101 @@
 # CHANGES
 
+## v1.2.5 补三 · 打样工单实战验收修复（2026-11-14）
+
+> 范围：仅 `resources/tools/sample-order.html` + 工作台桥接（`printToPdf`）；配方工作台 / 配方导出继续冻结。未刷新 `latest.yml`、未出正式 setup。
+
+### P0-1 来源配方同步提示实战修复
+- `srcSig()` 每次比对前 `archLoad()` 刷新 ARCHTXT，并把 `ph / form / proc / arch / updatedAt` 纳入哈希，避免用旧快照误判
+- `boot()` 新增三类监听：`window.focus`、`document.visibilitychange`（非 hidden）、`window.storage`，均以 120ms 防抖触发 `checkDrift`
+- 差额清单区分：成分新增 / 成分移除 / 添加量变更 / 相别变更 / 标准工艺步骤 / 工艺参数已修改 / 目标 pH 变更
+- 手动同步后投料行「加入时点 / 温度」文案按同步结果重算，不再残留旧温度
+
+### P0-2 PDF 三宗罪修复
+- 调试提示泄漏：`@media print` 与 `body.pdf-exporting` 双重隐藏 `#toast` / `.modal-mask`，`exportPrint()` 不再弹「正在调起打印」
+- 新增「直接导出 PDF」：经桥接 `sbBridge.printToPdf()` → 宿主 `webview.printToPDF` → 主进程 `workbench.save_pdf` 弹保存对话框；默认文件名 `CHR-NJ-2603-F03-SO01_打样工单_YYYYMMDD.pdf`；桥接不可用时降级 `window.print` 并 toast 注明
+- 导出前应用内预览：`#previewMask` 模态弹窗按打印样式渲染整单，确认后再打印或直接导出
+- 打印版式：A4、`table-layout:fixed`、`thead{display:table-header-group}` 跨页重复表头、`tr{page-break-inside:avoid}` + `tr.grp{page-break-after:avoid}` 相别分组不拆页、每页单套页眉（工单号 + 单据名 + 日期）与页脚（完整编号 + 页码）
+- 页脚编号字符精确：`@media print` 强制等宽字体 + `tabular-nums`，F03 数字 0 不被渲染成字母 O
+- 免责与复核声明 `.pnote{page-break-inside:avoid}` 不截断
+
+### P1 修复
+- P1-1 投料操作列：`placeholder=""`，按原料类别生成默认指引（卡波姆「撒入并搅拌，防止结团」等），无指引留空，禁止显示占位文本
+- P1-2 目标 pH 默认值：`paramBad()` 新增区间解析 `/^(\d+)\s*[-~至到]\s*(\d+)$/`，`5.0-6.0` 不再红标
+- P1-3 温度三处统一：工作台工艺步骤 / 工单水相温度参数 / 投料行文案均来自 `parsePhaseTemps()` 解析的 ARCHTXT，`importFromCfw()` 同步设置 `waterTemp / oilTemp` 为 `inherit`
+- P1-4 批量单位 ml：`batchUnit` 新增 `ml`，选 ml 时显示「密度 g/ml」字段（默认 1.00），`batchGrams()` 按 `质量 = 体积 × 密度` 换算
+- P1-5 复制按钮：`.copy{white-space:nowrap;line-height:28px}` 单行横排，点击后变「已复制」高亮 1.2s + toast「已复制完整编号」
+- P1-6 截断悬停：point / op / remark input 加 `title` 属性，行内编辑时 `setAttribute('title', value)` 同步
+
+### 验证（工具级）
+- `node .verify/v125/smoke-sample-order.mjs` → 25/25 通过（含补三新增 7 项：温度同源、op 无占位、title 悬停、复制按钮单行、pH 区间不红标、ml+密度换算、打印无调试文案）
+- win-unpacked 冷启：6 进程存活、主进程 25s 无崩溃；包内 `sample-order.html` 与源文件 SHA256 一致（`0AFCE198…DB5AAB8`）
+- 桥接产物：`out/preload/workbenchBridge.js` 含 `printToPdf`、`out/main/main.js` 含 `save_pdf`、renderer workbench asset 含 `printToPdf`
+
+### 未做 / 待用户
+- 原件仓同步被 Trae FS 过滤器拦截（`D:\SkinBuddy-Tools` 不在可写目录），需用户手动执行：
+  `Copy-Item d:\dev\skinbuddy\resources\tools\sample-order.html D:\SkinBuddy-Tools\sample-order.html.html -Force`
+- 真机验收（工作台改温度 → 工单出提示 → 同步 → PDF 直导）需解锁进主界面，待用户补验
+- 未刷新 `latest.yml`、未生成正式 setup / portable
+
+## v1.2.5 补二 · 打样工单重做（2026-11-14）
+
+> 范围：仅 `resources/tools/sample-order.html` 单文件重写；「配方导出」板块本轮冻结、未改界面与功能（硬编码日期、脱敏开关作用域两项挂账下一轮，本轮不宣称修复）。
+
+### P0 交付
+- P0-1 来源配方卡：产品名称 / 关联配方编号（主码 + 后缀徽章）/ 版次 / 同步时间；「从配方工作台同步最新配方 / 工艺」与「返回配方导出」两个入口；来源配方变更时打开工单弹「来源配方已更新」并列出差额（新增 / 移除 / 添加量变更 / 相别变更 / 标准工艺步骤已修改），可同步或忽略
+- P0-2 相别控制行：投料表按相别分组，相别与顺序继承配方工作台标准工艺步骤；每组上方控制行含 相名 / 项数 / 本相小计 / 控制条件（可编辑，默认按相别给出）
+- P0-3 序号去重：只保留一个主顺序列，含义固定为「相内投料顺序」，相内从 1 起排
+- P0-4 列结构固定：顺序｜原料 / INCI｜类别 / 作用｜添加量｜投料量｜加入时点 / 温度｜投料操作｜备注（类别作用与投料操作分列）
+- P0-5 批量必填与自动换算：批量必填、支持 g / kg；每行自动算投料量，表底显示合计添加量、理论总量、已分配；显示 0.01g、内部 0.001g；PDF 同时输出添加量与投料量
+- P0-6 工艺参数按剂型裁剪：无油相不显示油相温度；非乳化体系不显示乳化温度 / 均质转速 / 均质时间；每字段标注来源（默认 / 继承配方 / 手动修改）；「重置为模板」；超范围红标但不锁死
+- P0-7 合计偏差闭环：偏差条显示具体偏差值与阈值，「回配方工作台归一」跳转；超阈值时 PDF 默认拦截，须勾选「已知偏差仍导出」
+- P0-8 编号显示：底层完整编号不变（`CHR-NJ-2603-F03-SO01` / `…-SV01`）；界面显示主码 + 后缀徽章，每字段旁复制按钮复制完整编号；PDF 页眉工单号、页脚完整编号
+- P0-9 时间统一：新建 / 同步 / 导出 / 打印一律取本机当前时间，工具内无硬编码日期
+- P0-10 状态与签名：草稿 → 已下达 → 已打样 → 已归档；三方（配方工程师 / 生产负责人 / 质量负责人）未签齐只能草稿；状态变更与签署写留痕（谁 / 何时 / 改了什么）
+
+### P1 打印
+- A4 打印版：按块测量分页，同一相别分组不跨页拆分；每页页眉含工单号与单据日期，页脚含完整编号与「第 N 页 / 共 M 页」；签名区固定于末页
+
+### 验证（工具级）
+- `node .verify/v125/smoke-sample-order.mjs` → 18/18 通过（来源配方卡、参数裁剪、分组与相内序号、控制条件、批量必填、投料量换算与理论总量、变更提示、偏差门禁、状态门禁、参数红标、打印分页 / 页眉 / 页脚 / 块数、PDF 导出）
+- 证据：`.verify/v125/40-sample-order.png`、`41-sample-order-print.png`、`42-sample-order-print.pdf`、`smoke-sample-order.txt`、`sample-order.original.bak.html`
+- 原件仓同步：`D:\SkinBuddy-Tools\sample-order.html.html` 已更新，与 `resources/tools/sample-order.html` SHA256 一致（`E1500834…68E24D`）
+- 出包：`electron-builder --dir` 成功，包内 `app.asar.unpacked/resources/tools/sample-order.html` 同哈希
+
+### 未做 / 不宣称
+- 未刷新 `latest.yml`、未生成正式 setup/portable；`D:\SkinBuddy\dist` 仍是 v1.2.3 旧镜像
+- 需解锁进主界面的真机验收（工作台入口 → 打样工单 → 同步 / PDF）待用户自行补验，见 `.verify/v125/win-unpacked-verify-checklist.md`
+
+## v1.2.5 修正批（2026-11-13）
+
+### P0-1 标题栏固定回滚
+- `resources/tools/*.html`（11 个）— 删除 v1.2.4 注入的 `<style id="sb-hdr-unify">`；配方工作台、原料数据库、专利空间、打样工单恢复滚动即离场；私域线索运营保留其原有 sticky 顶栏
+
+### P0-2 AI 助理桥接真包修复
+- `src/preload/workbenchBridge.ts` — 超时按方法区分：`askAI` 180s、`openTool` 默认 15s；超时消息带方法与秒数，并输出 console 错误
+- `src/main/ipc/handlers/workbench.ts` — `ask_ai` 增加 150s AbortController 超时（`maxRetries: 0`）、成功/失败日志（含耗时与字数）、超时转明确中文错误；错误仍经 `exposeAiError` 记录
+- `src/renderer/pages/workbench/WorkbenchPage.tsx` — 桥接响应发送失败记录日志；askAI 记录开始/完成/失败及耗时；preload 缺失时告警
+- `resources/tools/formula-workbench.html` — AI 失败路径改为工具内 toast + `console.error`，去掉阻塞式 `alert`；保留铁律 14 请求体自证日志
+
+### P1-1 图标进标题行
+- `src/renderer/pages/workbench/WorkbenchPage.tsx` — 11 张卡片图标移到标题第一个字前，同一行、基线对齐；移除标题上方 48px 图标块
+
+### P1-2 投料顺序接配方工作台
+- `resources/tools/sample-order.html` — 相别改为配方工作台同源规则（水相/油相/乳化体系/活性物相/后置添加/待确认），含 `cfw_formula_arch_v1` 手动改判；未知行不再拍平到 D 相；按相分组、相内从 1 起排；新增「从配方工作台导入」（读 `cfw_formula_v1`，添加量取 `pct`）；添加量缺失或 0.00% 时输出可见警告；旧 A/B/C/D 工单自动迁移
+
+### P1-3 研发记录闭环
+- `resources/tools/formula-workbench.html` — 研发记录新增「从当前配方生成草稿」（工艺要点/相别分布/日期/编号占位）与关联产品下拉旁「+ 新建」（写入 `chirileane.product.board.v1` 并派生 `产品编号-F版次`）；配方编号规则不变
+
+### 版本与说明
+- `package.json` → 1.2.5；`resources/cherry-studio/release-history.json` 与 `electron-builder.yml` 增加 1.2.5 中英发布说明
+
+### 验证与收尾（2026-11-14）
+- 构建 + `electron-builder --dir` 出包成功；真包 `app.asar` 内 `package.json`=1.2.5、`release-history.json` 顶部=1.2.5
+- 冷启动无 Error 弹窗；WAL/SHM 运行期生成、关闭后清理无残留；日志仅 `app-update.yml ENOENT`（--dir 固有，非致命）
+- typecheck 受环境依赖缺失影响（@ai-sdk/* dist 曾被清理），报错为基线问题，本批改动文件不在其中
+- 免密未开启：`lock-config.json` 与备份 SHA256 一致，salt/hash 未变、`bypassUntil:null`；重启后仍弹锁屏（`.verify/v125/20-relock-coldstart.png/.log`）；bypass 未进安装包 / git / 日志
+- 需解锁的界面验收（AI 成功调用截图、滚动对比、P1 截图）按用户条款跳过，待用户自行解锁补验
+
 ## v1.0.6 工作台集成（9 工具）
 
 - `resources/tools/` — 新增 9 个本地单文件 HTML 工具（源 `D:\SkinBuddy-Tools\`，重命名为单 `.html`）+ `manifest.json`（id / file / title / group / desc）

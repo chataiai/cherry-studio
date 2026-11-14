@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专利空间 · SkinBuddy</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F6E56'/%3E%3Crect x='16' y='10' width='32' height='44' rx='4' fill='white'/%3E%3Cpath d='M24 24h16M24 31h16M24 38h10' stroke='%230F6E56' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='43' cy='44' r='8' fill='%23D7EDE6' stroke='%230F6E56' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F7F7F9; --card:#FFFFFF; --text:#1D1D1F; --sub:#86868B; --sub2:#636366;
+  --line:rgba(0,0,0,.06); --fill:#F5F5F7; --brand:#0F6E56; --brand-soft:#E8F3EF;
+  --shadow:0 4px 20px rgba(0,0,0,.04); --r:16px;
+  --soft:#F5F5F7; --soft2:#FBFBFC;
+  --line2:#E4E4EA;
+  --t1:#1D1D1F; --t2:#5A5A60; --t3:#8E8E96;
+  --r-card:16px; --r-box:12px; --r-ctl:9px;
+  --shadow-hover:0 10px 34px rgba(0,0,0,.07);
+  --ease:all .2s cubic-bezier(.22,.61,.36,1);
+  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Inter,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--t1);
+  font-family:var(--font-sans);font-size:13px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-variant-numeric:tabular-nums;
+}
+.wrap{width:95%;max-width:1800px;margin:0 auto;padding:32px}
+@media(max-width:1560px){.wrap{width:100%;max-width:none;padding:24px}}
+
+/* ---------- 品牌头 ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.hd-left{display:flex;align-items:center;gap:16px;min-width:0}
+.logo-box svg{display:block;border-radius:13px;box-shadow:0 4px 14px rgba(15,110,86,.28)}
+.hd-txt h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.024em;line-height:1.2;color:#1D1D1F}
+.hd-txt p{margin:4px 0 0;font-size:14px;color:#8E8E93;line-height:1.35}
+.badge{display:inline-flex;align-items:center;gap:7px;background:var(--card);border-radius:999px;padding:8px 14px;font-size:12.5px;color:var(--t2);box-shadow:0 2px 10px rgba(0,0,0,.03);white-space:nowrap}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:#30C85E}
+
+/* ---------- 工具栏 ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.btn{
+  border:1px solid rgba(0,0,0,.05);background:var(--card);color:var(--t1);border-radius:10px;height:38px;padding:0 15px;
+  font-size:13px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+  box-shadow:0 2px 10px rgba(0,0,0,.04);transition:var(--ease);
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(0,0,0,.08)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:0 4px 14px rgba(15,110,86,.24)}
+.btn.primary:hover{background:#0C5A47;border-color:#0C5A47;box-shadow:0 8px 22px rgba(15,110,86,.28)}
+.btn.danger{color:#B3261E}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.mini{height:30px;padding:0 11px;font-size:12px;border-radius:8px}
+
+/* ---------- 标签页 ---------- */
+.tabs{display:inline-flex;background:var(--card);border-radius:11px;padding:4px;gap:2px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:16px}
+.tab{border:0;background:transparent;color:var(--t2);font-family:inherit;font-size:13px;font-weight:520;border-radius:8px;padding:8px 18px;cursor:pointer}
+.tab.active{background:var(--brand);color:#fff;box-shadow:0 3px 10px rgba(15,110,86,.22)}
+#paneWrite, #paneSearch{transition:opacity 150ms ease, visibility 150ms}
+.hidden{opacity:0;visibility:hidden;position:absolute}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--card);border:none;border-radius:var(--r-card);box-shadow:var(--shadow);padding:24px 26px;margin-bottom:16px;transition:var(--ease)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.card-h h2{margin:0;font-size:15.5px;font-weight:640;letter-spacing:-.2px}
+.card-h .sub{font-size:12.5px;color:var(--t3)}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 18px}
+@media (max-width:820px){ .grid{grid-template-columns:1fr} }
+.field label{display:block;font-size:12px;color:var(--t2);margin-bottom:6px;font-weight:520}
+.field input,.field textarea{
+  width:100%;border:1px solid transparent;background:var(--soft);border-radius:var(--r-ctl);padding:10px 12px;
+  font-size:13.5px;font-family:inherit;color:var(--t1);outline:none;resize:vertical;transition:var(--ease);
+}
+.field input:hover,.field textarea:hover{background:#F1F1F4}
+.field input:focus,.field textarea:focus{background:#fff;border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,110,86,.12)}
+.field.full{grid-column:1/-1}
+
+/* ---------- 输入表 ---------- */
+.tbl-wrap{overflow-x:auto}
+table.bt{width:100%;border-collapse:collapse;font-size:13px}
+table.bt th{
+  text-align:left;font-weight:600;font-size:12px;color:var(--t2);
+  background:var(--brand-soft);padding:9px 10px;white-space:nowrap;
+}
+table.bt th:first-child{border-radius:8px 0 0 8px}
+table.bt th:last-child{border-radius:0 8px 8px 0}
+table.bt td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.bt td.c{text-align:center}
+table.bt tr:last-child td{border-bottom:0}
+table.bt tbody tr:hover td{background:var(--soft);transition:background .18s ease}
+.cell{width:100%;border:0;background:transparent;padding:6px;font-size:13px;font-family:inherit;color:var(--t1);outline:none;border-radius:6px}
+.cell:focus{background:var(--soft)}
+.cell.num{text-align:center;font-variant-numeric:tabular-nums}
+.del{border:0;background:transparent;color:#C2C2C7;font-size:17px;line-height:1;cursor:pointer;width:24px;height:24px;border-radius:6px}
+.del:hover{background:#FDECEA;color:#B3261E}
+.empty{text-align:center;color:var(--t3);padding:22px 0;font-size:13px}
+
+/* ---------- 输出 ---------- */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){ .two-col{grid-template-columns:1fr} }
+.disc-sec{background:var(--soft);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.disc-sec h3{margin:0 0 6px;font-size:13px;font-weight:640;color:var(--brand)}
+.disc-sec .b{font-size:13px;line-height:1.8;white-space:pre-wrap;color:var(--t1)}
+.disc-sec .b.muted{color:var(--t3)}
+textarea.out-md{
+  width:100%;min-height:520px;border:0;background:var(--soft);border-radius:10px;padding:14px;
+  font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:12.5px;line-height:1.7;
+  color:var(--t1);outline:none;resize:vertical;white-space:pre;overflow:auto;
+}
+textarea.out-md:focus{background:#fff;box-shadow:0 0 0 2px rgba(15,110,86,.15)}
+
+/* ---------- 风险等级 ---------- */
+.risk{display:inline-block;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:640;white-space:nowrap}
+.risk.high{background:#FDECEA;color:#B3261E}
+.risk.mid{background:#FFF3E0;color:#A05A00}
+.risk.low{background:#E8F3EF;color:#0F6E56}
+.risk.unk{background:#EFEFF3;color:#636366}
+.risk-row td{vertical-align:top}
+.hit{font-size:12.5px;color:var(--t2);line-height:1.7}
+.hit b{color:var(--t1)}
+.hit .sep{color:#C7C7CC;padding:0 6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--t3);margin-top:10px}
+
+/* ---------- 合规黄条 ---------- */
+.warnbar{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.warn-item{background:#FFF8E6;border-left:3px solid #E0A200;color:#7A5B00;border-radius:6px;padding:8px 12px;font-size:12.5px}
+
+/* ---------- 免责 ---------- */
+.disclaimer{border:1px solid #F0C7C2;background:#FFF9F8}
+.disclaimer h2{color:#B3261E;margin:0 0 8px;font-size:15.5px}
+.disclaimer .body{font-size:13px;line-height:1.85;color:#6B2B26}
+.disclaimer .body b{color:#B3261E}
+
+/* ---------- 建议 ---------- */
+.sug{margin:0;padding-left:20px;font-size:13px;line-height:1.9;color:var(--t1)}
+.sug li b{color:var(--brand)}
+
+/* ---------- 提示 ---------- */
+#toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);
+  background:#1D1D1F;color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;
+  opacity:0;pointer-events:none;transition:all .22s ease;z-index:99;max-width:80vw;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:#B3261E}
+
+/* ---------- 打印 ---------- */
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body{background:#fff;font-size:11.5px}
+  .wrap{max-width:none;width:auto;padding:0}
+  .no-print{display:none!important}
+  .card{box-shadow:none;border:1px solid #CFCFCF;border-radius:0;padding:12px 14px;break-inside:avoid;margin-bottom:10px}
+  .field input,.field textarea{background:transparent;box-shadow:none;border-bottom:1px solid #D5D5D5;border-radius:0}
+  table.bt th{background:#EFEFEF;color:#000}
+  table.bt td{border-bottom:1px solid #DDD}
+  .cell{background:transparent!important;border:0;padding:2px 3px}
+  .disc-sec{background:#F6F6F6!important;break-inside:avoid}
+  textarea.out-md{background:#fff!important;min-height:0;height:auto;overflow:visible;box-shadow:none}
+  .warn-item{background:#FFF8E6!important;border-left:3px solid #C99A00}
+  .disclaimer{background:#FFF9F8!important}
+  #paneWrite, #paneSearch{opacity:1;visibility:visible;position:static;display:block !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar no-print">
+    <div class="hd-left">
+      <div class="logo-box">
+        <svg width="48" height="48" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="64" height="64" rx="15" fill="#0F6E56"/>
+          <rect x="16" y="10" width="32" height="44" rx="4" fill="#fff"/>
+          <path d="M24 24h16M24 31h16M24 38h10" stroke="#0F6E56" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="43" cy="44" r="8" fill="#D7EDE6" stroke="#0F6E56" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="hd-txt">
+        <h1>专利空间</h1>
+        <p>撰写模式生成专利交底书框架，查新规避模式做成分组合的侵权风险自查与新颖性布局</p>
+      </div>
+    </div>
+    <div class="badge"><span class="dot"></span>本地运行 · 数据不出本机</div>
+  </header>
+
+  <div class="toolbar no-print">
+    <button class="btn" id="btnImp">导入 JSON</button>
+    <button class="btn" id="btnExp">导出 JSON</button>
+    <button class="btn" id="btnPrint">导出 PDF</button>
+    <button class="btn danger" id="btnClear">清空</button>
+    <input type="file" id="fileImp" accept=".json" style="display:none">
+  </div>
+
+  <div class="tabs no-print">
+    <button class="tab active" id="tabWrite" data-tab="write">撰写模式</button>
+    <button class="tab" id="tabSearch" data-tab="search">查新规避模式</button>
+  </div>
+
+  <!-- ============ 撰写模式 ============ -->
+  <div id="paneWrite">
+    <div class="card">
+      <div class="card-h"><h2>技术输入</h2><span class="sub">填写越完整，交底书框架越可用；留空的段落会在输出中标注「待补充」</span></div>
+      <div class="grid">
+        <div class="field"><label>发明名称</label><input id="fTitle" data-a="title" placeholder="例：一种用于敏感肌修护的三成分协同组合物"></div>
+        <div class="field"><label>技术领域</label><input id="fField" data-a="field" placeholder="例：化妆品配方技术领域"></div>
+        <div class="field full"><label>待解决的技术问题</label><textarea id="fProblem" data-a="problem" rows="2" placeholder="例：现有修护组合物在低 pH 连续相中稳定性差、透皮效率低"></textarea></div>
+        <div class="field full"><label>现有技术缺陷</label><textarea id="fPrior" data-a="priorArt" rows="3" placeholder="逐条列出已知方案的问题：稳定性、刺激性、配伍禁忌、专利壁垒等"></textarea></div>
+        <div class="field full"><label>核心技术方案</label><textarea id="fSolution" data-a="solution" rows="4" placeholder="写清组分、配比区间、连续相条件、制备方法与作用机理"></textarea></div>
+        <div class="field full"><label>关键参数与区间</label><textarea id="fParams" data-a="params" rows="3" placeholder="例：成分 A 0.5%-5%、成分 B 0.1%-2%、成分 C 0.05%-1%；连续相 pH 4.5-6.0；脱羧肌肽载体 10%-90%"></textarea></div>
+        <div class="field full"><label>有益效果</label><textarea id="fEffect" data-a="effect" rows="3" placeholder="例：刺激性下降、稳定性提升、修护效率提升；有数据请写清指标与提升幅度"></textarea></div>
+        <div class="field full"><label>实施例要点</label><textarea id="fExamples" data-a="examples" rows="3" placeholder="例：实施例 1 基础配方；实施例 2 调整成分 C 至上限；对比例 1 缺省成分 B"></textarea></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>专利交底书框架</h2><span class="sub" id="discStat">尚未生成</span></div>
+      <div class="toolbar no-print" style="margin-bottom:14px">
+        <button class="btn primary" id="btnGen">生成交底书框架</button>
+        <button class="btn" id="btnCopyMd">复制 Markdown</button>
+        <button class="btn" id="btnDlMd">下载 .md</button>
+      </div>
+      <div class="two-col">
+        <div id="discView"><div class="empty">点击「生成交底书框架」后，这里按 8 个章节展示结构化内容。</div></div>
+        <textarea class="out-md" id="discMd" readonly placeholder="Markdown 文本会显示在这里，可复制或下载"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 查新规避模式 ============ -->
+  <div id="paneSearch" class="hidden">
+    <div class="warnbar">
+      <div class="warn-item">⚠ 内置专利要点库为<b>要点摘要（非原文）</b>，仅用于内部风险自查，不替代官方专利检索；查新结论不构成 FTO（自由实施）意见。</div>
+      <div class="warn-item">⚠ 成分区间比对只做数值重叠判断，不判断等同侵权、功能性限定与说明书支持范围，正式结论须专利代理师复核。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>待查成分组合</h2><span class="sub">逐条填写成分的添加量区间；pH 与载体体系用于匹配连续相类权利要求</span></div>
+      <div class="tbl-wrap">
+        <table class="bt">
+          <thead><tr><th style="width:38%">成分名</th><th style="width:18%">下限</th><th style="width:18%">上限</th><th style="width:14%">单位</th><th style="width:12%"></th></tr></thead>
+          <tbody id="ingBody"></tbody>
+        </table>
+      </div>
+      <div class="toolbar no-print" style="margin-top:12px">
+        <button class="btn" id="btnAddIng">新增成分</button>
+        <button class="btn primary" id="btnRun">运行查新比对</button>
+      </div>
+      <div class="grid" style="margin-top:14px">
+        <div class="field"><label>连续相 pH 下限</label><input id="fPhMin" data-b="phMin" inputmode="decimal" placeholder="例：4.5"></div>
+        <div class="field"><label>连续相 pH 上限</label><input id="fPhMax" data-b="phMax" inputmode="decimal" placeholder="例：6.0"></div>
+        <div class="field full"><label>载体体系说明</label><textarea id="fCarrier" data-b="carrier" rows="2" placeholder="例：脱羧肌肽以脂质体载体分散，载体占体系 10%-90%"></textarea></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>风险比对结果</h2><span class="sub" id="riskStat">尚未运行</span></div>
+      <div id="riskOut"><div class="empty">填写成分组合后点击「运行查新比对」。</div></div>
+      <div class="legend">
+        <span><span class="risk high">落入</span> 输入区间完全落入权利要求区间</span>
+        <span><span class="risk mid">部分重叠</span> 与权利要求区间存在交集</span>
+        <span><span class="risk low">无交集</span> 未命中区间</span>
+        <span><span class="risk unk">需人工核对</span> 权利要求为概括或占位，无法数值判定</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>新颖性布局建议</h2><span class="sub">按比对结果规则生成，供与专利代理师讨论</span></div>
+      <ul class="sug" id="sugList"><li>运行查新比对后，这里会给出针对性的规避与布局方向。</li></ul>
+    </div>
+
+    <div class="card disclaimer">
+      <h2>免责声明</h2>
+      <div class="body">
+        本工具输出为<b>内部研发自查</b>结果，<b>不构成法律意见，也不构成 FTO（自由实施）结论</b>。内置专利要点库仅为要点摘要，可能存在滞后、遗漏或与权利要求原文不一致的情况，<b>不能替代国家知识产权局官方检索与专利全文核对</b>。任何立项、配方定稿、生产与上市决策，均须由<b>具备资质的专利代理师 / 知识产权律师复核</b>后作出。
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'sb_patent_v1';
+
+  var emptyA = function(){
+    return { title:'', field:'', problem:'', priorArt:'', solution:'', params:'', effect:'', examples:'' };
+  };
+  var emptyB = function(){
+    return { rows:[], phMin:'', phMax:'', carrier:'' };
+  };
+  var state = { tab:'write', a:emptyA(), b:emptyB() };
+  var uidSeq = 0;
+  var saveTimer = null;
+
+  /* ===== 内置专利要点库（种子，结构留扩展位） =====
+     新增专利只往 PATENT_DB 追加对象，UI 会自动多出一组判定。
+     claim 为要点摘要（非原文），placeholder:true 表示区间为占位，须以专利原文核对。 */
+  var PATENT_DB = [
+    {
+      id:'RD-018', owner:'三衡因', title:'三成分协同组合（连续相 pH 4.5-6.0）',
+      placeholder:true,
+      claims:[
+        { k:'ingredient', name:'成分一', min:0.5, max:5, unit:'%', placeholder:true },
+        { k:'ingredient', name:'成分二', min:0.1, max:2, unit:'%', placeholder:true },
+        { k:'ingredient', name:'成分三', min:0.05, max:1, unit:'%', placeholder:true },
+        { k:'ph', min:4.5, max:6.0 }
+      ]
+    },
+    {
+      id:'RD-019', owner:'三衡因', title:'脱羧肌肽载体微环境（10%-90%）',
+      placeholder:true,
+      claims:[
+        { k:'ingredient', name:'脱羧肌肽', min:10, max:90, unit:'%' },
+        { k:'carrier', note:'载体微环境' }
+      ]
+    }
+  ];
+
+  function uid(){ uidSeq += 1; return 'i' + uidSeq + '_' + Date.now().toString(36); }
+  function esc(v){
+    return String(v == null ? '' : v)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function toast(msg, isErr){
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'show' + (isErr ? ' err' : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.className = ''; }, 2600);
+  }
+  function num(v){
+    var n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
+    return isNaN(n) ? null : n;
+  }
+
+  /* ---------- 持久化 ---------- */
+  function save(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      try { localStorage.setItem(KEY, JSON.stringify(state)); }
+      catch (e) { toast('本地保存失败：' + e.message, true); }
+    }, 300);
+  }
+  function restore(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return false;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return false;
+      state.tab = d.tab === 'search' ? 'search' : 'write';
+      state.a = Object.assign(emptyA(), d.a || {});
+      var b = d.b || {};
+      state.b = { rows: Array.isArray(b.rows) ? b.rows.map(normRow) : [], phMin: b.phMin || '', phMax: b.phMax || '', carrier: b.carrier || '' };
+      return true;
+    } catch (e) { return false; }
+  }
+  function normRow(r){
+    return {
+      id: (r && r.id) ? String(r.id) : uid(),
+      name: (r && r.name) || '',
+      min: (r && r.min != null) ? String(r.min) : '',
+      max: (r && r.max != null) ? String(r.max) : '',
+      unit: (r && r.unit) || '%'
+    };
+  }
+
+  /* ---------- 撰写模式 ---------- */
+  function fillA(){
+    document.querySelectorAll('[data-a]').forEach(function(el){
+      var k = el.getAttribute('data-a');
+      el.value = state.a[k] == null ? '' : state.a[k];
+    });
+  }
+
+  function buildDisclosure(){
+    var a = state.a;
+    var lines = [];
+    var t = String(a.title || '').trim() || '【待补充发明名称】';
+    var field = String(a.field || '').trim() || '【待补充技术领域】';
+    var problem = String(a.problem || '').trim() || '【待补充：要解决的技术问题】';
+    var prior = String(a.priorArt || '').trim() || '【待补充：现有技术综述与缺陷归纳】';
+    var solution = String(a.solution || '').trim() || '【待补充：核心技术方案】';
+    var params = String(a.params || '').trim() || '【待补充：关键参数与数值区间】';
+    var effect = String(a.effect || '').trim() || '【待补充：有益效果】';
+    var examples = String(a.examples || '').trim() || '【待补充：实施例与对比例要点】';
+
+    lines.push('# ' + t);
+    lines.push('');
+    lines.push('## 1 发明名称');
+    lines.push(t);
+    lines.push('');
+    lines.push('## 2 技术领域');
+    lines.push('本发明属于' + field + '，具体涉及' + t + '。');
+    lines.push('');
+    lines.push('## 3 背景技术');
+    lines.push('### 3.1 现有技术综述');
+    lines.push(prior);
+    lines.push('');
+    lines.push('### 3.2 现有技术缺陷');
+    lines.push(problem);
+    lines.push('');
+    lines.push('## 4 发明内容');
+    lines.push('### 4.1 要解决的技术问题');
+    lines.push(problem);
+    lines.push('');
+    lines.push('### 4.2 技术方案（独立权利要求要点）');
+    lines.push(solution);
+    lines.push('');
+    lines.push('关键参数与数值区间：');
+    lines.push(params);
+    lines.push('');
+    lines.push('### 4.3 有益效果');
+    lines.push(effect);
+    lines.push('');
+    lines.push('## 5 具体实施方式');
+    lines.push('以下实施例用于说明本发明，不用于限制保护范围；对比例用于证明技术效果与区别技术特征的必要性。');
+    lines.push('');
+    lines.push('### 实施例 1');
+    lines.push(examples);
+    lines.push('');
+    lines.push('### 实施例 2');
+    lines.push('【待补充】在实施例 1 基础上调整关键组分至区间中值 / 上限，记录稳定性与功效数据。');
+    lines.push('');
+    lines.push('### 实施例 3');
+    lines.push('【待补充】更换连续相体系或载体体系，验证技术效果的普适性。');
+    lines.push('');
+    lines.push('### 对比例 1');
+    lines.push('【待补充】缺省某一必要组分或将其移出权利要求区间，用于证明该特征的必要性。');
+    lines.push('');
+    lines.push('## 6 权利要求布局建议');
+    lines.push('- 独立权利要求：以「组分 + 配比区间 + 连续相条件 + 制备方法」限定核心技术方案，写入必要技术特征的最小组合。');
+    lines.push('- 从属权利要求 3-6 项：分别限定各组分优选区间、pH 区间、载体体系、剂型与用途。');
+    lines.push('- 数值范围支撑：每个区间在说明书中给出端点值与中值实施例，并给出对比例，避免仅靠概括性描述。');
+    lines.push('- 用途限定：如「在制备敏感肌修护化妆品中的用途」，用于在组合物权利要求之外增加一层保护。');
+    lines.push('');
+    lines.push('## 7 附图说明');
+    lines.push('- 图 1：制备工艺流程图（水相 / 油相 / 乳化 / 降温加料 / 出料）。');
+    lines.push('- 图 2：组分关系与作用机理示意图（可选）。');
+    lines.push('- 图 3：稳定性 / 功效对比柱状图（有实验数据时补充）。');
+    lines.push('');
+    lines.push('## 8 交底材料清单');
+    lines.push('- [ ] 实验数据（稳定性、刺激性、功效评价）');
+    lines.push('- [ ] 对比例数据（缺省组分 / 区间外对照）');
+    lines.push('- [ ] 稳定性验证报告（加速与长期）');
+    lines.push('- [ ] 检测图谱（HPLC、粒径、流变等）');
+    lines.push('- [ ] 现有技术检索结果与对比分析');
+    lines.push('');
+    lines.push('---');
+    lines.push('本框架由 SkinBuddy 专利空间生成，仅供内部撰写参考，不构成法律意见；正式申请文本须由专利代理师复核。');
+    return lines.join('\n');
+  }
+
+  function genDisclosure(){
+    var a = state.a;
+    if (!String(a.title || '').trim() && !String(a.solution || '').trim()){
+      toast('请至少填写「发明名称」或「核心技术方案」', true);
+      return;
+    }
+    var md = buildDisclosure();
+    document.getElementById('discMd').value = md;
+    document.getElementById('discView').innerHTML = renderSections();
+    document.getElementById('discStat').textContent = '已生成 · ' + md.length + ' 字符';
+    toast('交底书框架已生成');
+  }
+
+  function renderSections(){
+    var a = state.a;
+    function val(v, tip){
+      var s = String(v || '').trim();
+      return s ? esc(s) : '<span style="color:#B3261E">【' + esc(tip) + '】</span>';
+    }
+    var secs = [
+      ['1 发明名称', val(a.title, '待补充发明名称')],
+      ['2 技术领域', '本发明属于' + val(a.field, '待补充技术领域') + '。'],
+      ['3 背景技术', '现有技术综述：' + val(a.priorArt, '待补充现有技术综述') + '\n现有技术缺陷：' + val(a.problem, '待补充现有技术缺陷')],
+      ['4 发明内容', '要解决的技术问题：' + val(a.problem, '待补充技术问题') + '\n技术方案要点：' + val(a.solution, '待补充核心技术方案') + '\n关键参数与区间：' + val(a.params, '待补充参数区间') + '\n有益效果：' + val(a.effect, '待补充有益效果')],
+      ['5 具体实施方式', val(a.examples, '待补充实施例要点') + '\n实施例 2 / 3 与对比例骨架已自动生成，请补充数据。'],
+      ['6 权利要求布局建议', '独权：组分 + 配比区间 + 连续相条件 + 制备方法\n从权 3-6 项：优选区间 / pH / 载体体系 / 剂型与用途\n数值范围：端点值与中值实施例 + 对比例支撑'],
+      ['7 附图说明', '图 1 工艺流程图；图 2 组分关系与机理示意；图 3 稳定性 / 功效对比图'],
+      ['8 交底材料清单', '实验数据 / 对比例 / 稳定性报告 / 检测图谱 / 检索结果（勾选表见 Markdown 版）']
+    ];
+    return secs.map(function(s){
+      return '<div class="disc-sec"><h3>' + s[0] + '</h3><div class="b">' + s[1].replace(/\n/g, '<br>') + '</div></div>';
+    }).join('');
+  }
+
+  function copyMd(){
+    var t = String(document.getElementById('discMd').value || '');
+    if (!t.trim()){ toast('请先生成交底书框架', true); return; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(function(){ toast('Markdown 已复制'); }, function(){ fallbackCopy(t); });
+      } else fallbackCopy(t);
+    } catch (e) { fallbackCopy(t); }
+  }
+  function fallbackCopy(t){
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    toast(ok ? 'Markdown 已复制' : '复制失败，请手动选中文本复制', !ok);
+  }
+  function downloadMd(){
+    var t = String(document.getElementById('discMd').value || '');
+    if (!t.trim()){ toast('请先生成交底书框架', true); return; }
+    var name = (String(state.a.title || '').trim() || 'patent-disclosure') + '.md';
+    var blob = new Blob(['\uFEFF' + t], { type:'text/markdown;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name.replace(/[\\/:*?"<>|]/g, '_');
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('已下载 Markdown');
+  }
+
+  /* ---------- 查新规避模式 ---------- */
+  function renderIng(){
+    var tb = document.getElementById('ingBody');
+    if (!state.b.rows.length){
+      tb.innerHTML = '<tr><td colspan="5" class="empty">暂无成分：点击「新增成分」，或导入含成分区间的 JSON</td></tr>';
+      return;
+    }
+    tb.innerHTML = state.b.rows.map(function(r){
+      return '<tr data-id="' + esc(r.id) + '">'
+        + '<td><input class="cell" data-field="name" value="' + esc(r.name) + '" placeholder="成分中文名 / INCI"></td>'
+        + '<td><input class="cell num" data-field="min" value="' + esc(r.min) + '" inputmode="decimal" placeholder="下限"></td>'
+        + '<td><input class="cell num" data-field="max" value="' + esc(r.max) + '" inputmode="decimal" placeholder="上限"></td>'
+        + '<td><input class="cell" data-field="unit" value="' + esc(r.unit) + '" placeholder="%"></td>'
+        + '<td class="c"><button class="del" data-del="' + esc(r.id) + '" title="删除该行">×</button></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  function bindSearch(){
+    var tb = document.getElementById('ingBody');
+    tb.addEventListener('input', function(e){
+      if (e.target.tagName !== 'INPUT') return;
+      var tr = e.target.closest('tr[data-id]');
+      if (!tr) return;
+      var row = findIng(tr.getAttribute('data-id'));
+      var f = e.target.getAttribute('data-field');
+      if (!row || !f) return;
+      row[f] = e.target.value;
+      save();
+    });
+    tb.addEventListener('click', function(e){
+      var id = e.target.getAttribute('data-del');
+      if (!id) return;
+      state.b.rows = state.b.rows.filter(function(r){ return r.id !== id; });
+      renderIng(); save();
+    });
+    document.getElementById('btnAddIng').addEventListener('click', function(){
+      state.b.rows.push({ id:uid(), name:'', min:'', max:'', unit:'%' });
+      renderIng(); save();
+    });
+    document.getElementById('btnRun').addEventListener('click', runRisk);
+  }
+
+  function findIng(id){
+    for (var i = 0; i < state.b.rows.length; i++){
+      if (state.b.rows[i].id === id) return state.b.rows[i];
+    }
+    return null;
+  }
+
+  function sameName(a, b){
+    var x = String(a || '').replace(/\s+/g, '').toLowerCase();
+    var y = String(b || '').replace(/\s+/g, '').toLowerCase();
+    if (!x || !y) return false;
+    return x === y || x.indexOf(y) >= 0 || y.indexOf(x) >= 0;
+  }
+
+  function overlap(uMin, uMax, cMin, cMax){
+    var lo = Math.max(uMin, cMin);
+    var hi = Math.min(uMax, cMax);
+    if (hi < lo) return { type:'none' };
+    var full = (uMin >= cMin && uMax <= cMax);
+    return { type: full ? 'full' : 'partial', lo: lo, hi: hi };
+  }
+
+  function judgeOne(p){
+    var rows = state.b.rows;
+    var details = [];
+    var hasOverlap = false, allFull = true, unknown = false, matchedAny = false;
+
+    p.claims.forEach(function(c){
+      if (c.k === 'ingredient'){
+        var hit = null;
+        for (var i = 0; i < rows.length; i++){
+          if (sameName(rows[i].name, c.name)){ hit = rows[i]; break; }
+        }
+        if (!hit){
+          if (c.placeholder || p.placeholder){
+            unknown = true; allFull = false;
+            details.push('「' + c.name + '」未匹配到同名成分（权利要求为要点摘要 / 占位，需人工核对原文）');
+          } else {
+            allFull = false;
+            details.push('「' + c.name + '」未匹配到同名成分');
+          }
+          return;
+        }
+        matchedAny = true;
+        var uMin = num(hit.min), uMax = num(hit.max);
+        if (uMin == null || uMax == null){
+          unknown = true; allFull = false;
+          details.push('「' + c.name + '」区间不完整，无法数值比对');
+          return;
+        }
+        if (uMin > uMax){ var tmp = uMin; uMin = uMax; uMax = tmp; }
+        var o = overlap(uMin, uMax, c.min, c.max);
+        if (o.type === 'none'){
+          allFull = false;
+          details.push('「' + c.name + '」' + uMin + '-' + uMax + (c.unit || '%') + ' 与权利区间 ' + c.min + '-' + c.max + (c.unit || '%') + ' 无交集');
+        } else {
+          hasOverlap = true;
+          if (o.type !== 'full') allFull = false;
+          details.push('「' + c.name + '」重叠 ' + o.lo + '-' + o.hi + (c.unit || '%') + (o.type === 'full' ? '（完全落入）' : '（部分重叠）'));
+        }
+      } else if (c.k === 'ph'){
+        var pm = num(state.b.phMin), px = num(state.b.phMax);
+        if (pm == null || px == null){
+          unknown = true; allFull = false;
+          details.push('连续相 pH 区间未填写，无法与权利区间 ' + c.min + '-' + c.max + ' 比对');
+          return;
+        }
+        if (pm > px){ var t2 = pm; pm = px; px = t2; }
+        var po = overlap(pm, px, c.min, c.max);
+        if (po.type === 'none'){
+          allFull = false;
+          details.push('连续相 pH ' + pm + '-' + px + ' 与 ' + c.min + '-' + c.max + ' 无交集');
+        } else {
+          hasOverlap = true;
+          if (po.type !== 'full') allFull = false;
+          details.push('连续相 pH 重叠 ' + po.lo + '-' + po.hi + (po.type === 'full' ? '（完全落入）' : '（部分重叠）'));
+        }
+      } else if (c.k === 'carrier'){
+        unknown = true;
+        if (String(state.b.carrier || '').trim()){
+          details.push('载体体系：权利要求为「' + (c.note || '载体微环境') + '」概括限定，需人工比对');
+        } else {
+          details.push('未填写载体体系说明，载体类权利要求需人工核对');
+        }
+      }
+    });
+
+    var level = 'low', label = '无交集';
+    if (matchedAny && hasOverlap && allFull && !unknown){ level = 'high'; label = '落入'; }
+    else if (matchedAny && hasOverlap && allFull && unknown){ level = 'unk'; label = '需人工核对'; }
+    else if (hasOverlap){ level = 'mid'; label = '部分重叠'; }
+    else if (unknown){ level = 'unk'; label = '需人工核对'; }
+
+    return { p:p, level:level, label:label, details:details };
+  }
+
+  function runRisk(){
+    if (!state.b.rows.length){
+      toast('请先填写至少一个成分', true);
+      return;
+    }
+    var results = PATENT_DB.map(judgeOne);
+    document.getElementById('riskStat').textContent = '已比对 ' + results.length + ' 件专利要点';
+    document.getElementById('riskOut').innerHTML =
+      '<div class="tbl-wrap"><table class="bt"><thead><tr>'
+      + '<th style="width:14%">专利号 / 权属</th><th style="width:22%">要点</th><th>命中权利要求与重叠区间</th><th style="width:12%" class="c">结论</th>'
+      + '</tr></thead><tbody>'
+      + results.map(function(r){
+          return '<tr class="risk-row">'
+            + '<td><b>' + esc(r.p.id) + '</b><br><span class="hit">' + esc(r.p.owner) + '</span></td>'
+            + '<td>' + esc(r.p.title) + '</td>'
+            + '<td><div class="hit">' + r.details.map(function(d){ return '• ' + esc(d); }).join('<br>') + '</div></td>'
+            + '<td class="c"><span class="risk ' + r.level + '">' + r.label + '</span></td>'
+            + '</tr>';
+        }).join('')
+      + '</tbody></table></div>'
+      + '<div class="hit" style="margin-top:10px;color:#86868B">说明：内置条目为要点摘要（非原文），区间为占位结构，须以专利原文核对；结论只覆盖数值重叠，不含等同侵权与功能性限定判断。</div>';
+
+    renderSuggestions(results);
+    toast('查新比对完成');
+  }
+
+  function renderSuggestions(results){
+    var sug = [];
+    var high = results.filter(function(r){ return r.level === 'high'; });
+    var mid = results.filter(function(r){ return r.level === 'mid'; });
+    var unk = results.filter(function(r){ return r.level === 'unk'; });
+
+    if (high.length){
+      sug.push('<b>优先规避</b>：命中 ' + high.map(function(r){ return r.p.id; }).join('、') + ' 的完整区间，建议先调整配比使至少一个必要组分移出权利区间，再评估等同侵权风险。');
+    }
+    if (mid.length){
+      sug.push('<b>错开数值区间</b>：对部分重叠的组分，把输入区间整体下移或上移出权利区间边界（例如将上限压到权利要求下限以下，或下限抬到上限以上），并在说明书中给出端点实施例。');
+    }
+    var phHit = false;
+    results.forEach(function(r){
+      r.details.forEach(function(d){ if (d.indexOf('连续相 pH 重叠') >= 0) phHit = true; });
+    });
+    if (phHit){
+      sug.push('<b>改变连续相体系</b>：若目标配方不依赖酸性体系，可把连续相 pH 移出 4.5-6.0（如调至 6.2-6.8 或改用非水体系），从权利要求的环境特征上脱离。');
+    }
+    var carrierHit = false;
+    results.forEach(function(r){
+      r.details.forEach(function(d){ if (d.indexOf('载体体系') >= 0) carrierHit = true; });
+    });
+    if (carrierHit){
+      sug.push('<b>载体差异化</b>：更换载体类型或制备方式（如由脂质体改为纳米乳 / 环糊精包合），并补充载体表征数据，形成区别技术特征。');
+    }
+    if (unk.length){
+      sug.push('<b>补齐核对材料</b>：' + unk.map(function(r){ return r.p.id; }).join('、') + ' 存在概括或占位限定，请调取专利原文，逐条核对权利要求文字与说明书支持范围后再下结论。');
+    }
+    sug.push('<b>增加区别技术特征</b>：在核心组合之外加入可验证的附加特征（第二功效组分、特定制备工艺、特定剂型），并确保该特征带来可测量的技术效果。');
+    sug.push('<b>以用途限定切入</b>：围绕具体应用场景（如「用于 B 端院线术后修护」）撰写用途权利要求，与组合物权利要求形成互补布局。');
+    sug.push('<b>建立自有数据壁垒</b>：补充稳定性、刺激性、功效对照数据与对比例，作为新颖性 / 创造性论证与后续答复审查意见的证据基础。');
+
+    document.getElementById('sugList').innerHTML = sug.map(function(s){ return '<li>' + s + '</li>'; }).join('');
+  }
+
+  /* ---------- 导入导出 ---------- */
+  function exportJSON(){
+    var data = JSON.stringify({ __tool:'patent-defense', version:1, a:state.a, b:state.b }, null, 2);
+    var blob = new Blob([data], { type:'application/json;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'patent-space-' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('已导出 JSON');
+  }
+
+  function importJSON(payload){
+    if (!payload || typeof payload !== 'object') throw new Error('JSON 结构不正确');
+    if (payload.a || payload.b){
+      state.a = Object.assign(emptyA(), payload.a || {});
+      var b = payload.b || {};
+      state.b = { rows: Array.isArray(b.rows) ? b.rows.map(normRow) : [], phMin: b.phMin || '', phMax: b.phMax || '', carrier: b.carrier || '' };
+    } else if (Array.isArray(payload.rows)){
+      state.b.rows = payload.rows.map(normRow);
+    } else {
+      throw new Error('未找到可导入的字段（a / b / rows）');
+    }
+    fillA();
+    document.getElementById('fPhMin').value = state.b.phMin;
+    document.getElementById('fPhMax').value = state.b.phMax;
+    document.getElementById('fCarrier').value = state.b.carrier;
+    renderIng();
+    save();
+  }
+
+  /* ---------- 标签页 ---------- */
+  function switchTab(t){
+    state.tab = (t === 'search') ? 'search' : 'write';
+    var paneWrite = document.getElementById('paneWrite');
+    var paneSearch = document.getElementById('paneSearch');
+    if(state.tab==='write'){paneWrite.classList.remove('hidden');paneSearch.classList.add('hidden')}else{paneWrite.classList.add('hidden');paneSearch.classList.remove('hidden')}
+    document.getElementById('tabWrite').className = 'tab' + (state.tab === 'write' ? ' active' : '');
+    document.getElementById('tabSearch').className = 'tab' + (state.tab === 'search' ? ' active' : '');
+    save();
+  }
+
+  /* ---------- 事件 ---------- */
+  function bind(){
+    document.querySelectorAll('[data-a]').forEach(function(el){
+      el.addEventListener('input', function(){
+        state.a[el.getAttribute('data-a')] = el.value;
+        save();
+      });
+    });
+    document.querySelectorAll('[data-b]').forEach(function(el){
+      el.addEventListener('input', function(){
+        state.b[el.getAttribute('data-b')] = el.value;
+        save();
+      });
+    });
+
+    document.getElementById('tabWrite').addEventListener('click', function(){ switchTab('write'); });
+    document.getElementById('tabSearch').addEventListener('click', function(){ switchTab('search'); });
+
+    document.getElementById('btnGen').addEventListener('click', function(){
+      var btn=this;
+      btn.dataset.origText=btn.textContent;
+      btn.disabled=true;
+      btn.textContent='生成中…';
+      setTimeout(function(){
+        genDisclosure();
+        btn.disabled=false;
+        btn.textContent=btn.dataset.origText;
+      },50);
+    });
+    document.getElementById('btnCopyMd').addEventListener('click', copyMd);
+    document.getElementById('btnDlMd').addEventListener('click', downloadMd);
+
+    var fileImp = document.getElementById('fileImp');
+    document.getElementById('btnImp').addEventListener('click', function(){ fileImp.click(); });
+    fileImp.addEventListener('change', function(e){
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function(){
+        try {
+          importJSON(JSON.parse(String(fr.result)));
+          toast('已导入 JSON');
+        } catch (err) { toast('导入失败：' + err.message, true); }
+      };
+      fr.onerror = function(){ toast('文件读取失败', true); };
+      fr.readAsText(f, 'utf-8');
+      e.target.value = '';
+    });
+
+    document.getElementById('btnExp').addEventListener('click', exportJSON);
+    document.getElementById('btnPrint').addEventListener('click', function(){
+      toast('正在调起打印，请选择「另存为 PDF」');
+      setTimeout(function(){ window.print(); }, 200);
+    });
+    document.getElementById('btnClear').addEventListener('click', function(){
+      if (!window.confirm('清空专利空间中的撰写内容与查新数据？本机草稿也会一并清除。')) return;
+      state = { tab:'write', a:emptyA(), b:emptyB() };
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      fillA();
+      document.getElementById('fPhMin').value = '';
+      document.getElementById('fPhMax').value = '';
+      document.getElementById('fCarrier').value = '';
+      document.getElementById('discMd').value = '';
+      document.getElementById('discView').innerHTML = '<div class="empty">点击「生成交底书框架」后，这里按 8 个章节展示结构化内容。</div>';
+      document.getElementById('discStat').textContent = '尚未生成';
+      document.getElementById('riskOut').innerHTML = '<div class="empty">填写成分组合后点击「运行查新比对」。</div>';
+      document.getElementById('riskStat').textContent = '尚未运行';
+      document.getElementById('sugList').innerHTML = '<li>运行查新比对后，这里会给出针对性的规避与布局建议。</li>';
+      renderIng();
+      switchTab('write');
+      toast('已清空');
+    });
+
+    bindSearch();
+  }
+
+  /* ---------- 启动 ---------- */
+  function boot(){
+    var restored = restore();
+    fillA();
+    document.getElementById('fPhMin').value = state.b.phMin;
+    document.getElementById('fPhMax').value = state.b.phMax;
+    document.getElementById('fCarrier').value = state.b.carrier;
+    renderIng();
+    switchTab(state.tab);
+    if (restored && state.tab === 'search' && state.b.rows.length) runRisk();
+    else if (restored && String(state.a.title || state.a.solution || '').trim()) genDisclosure();
+    bind();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

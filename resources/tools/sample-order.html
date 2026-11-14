@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打样生产指令单 · SkinBuddy</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F6E56'/%3E%3Crect x='17' y='13' width='30' height='38' rx='4' fill='white'/%3E%3Crect x='23' y='21' width='18' height='3.4' rx='1.7' fill='%230F6E56'/%3E%3Crect x='23' y='28' width='18' height='3.4' rx='1.7' fill='%230F6E56'/%3E%3Crect x='23' y='35' width='11' height='3.4' rx='1.7' fill='%230F6E56'/%3E%3Crect x='25' y='7' width='14' height='7' rx='3' fill='%23D7EDE6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F7F7F9; --card:#FFFFFF; --text:#1D1D1F; --sub:#86868B; --sub2:#636366;
+  --line:rgba(0,0,0,.06); --fill:#F5F5F7; --brand:#0F6E56; --brand-soft:#E8F3EF;
+  --shadow:0 4px 20px rgba(0,0,0,.04); --r:16px;
+  --soft:#F5F5F7; --soft2:#FBFBFC;
+  --line2:#E4E4EA;
+  --t1:#1D1D1F; --t2:#5A5A60; --t3:#8E8E96;
+  --r-card:16px; --r-box:12px; --r-ctl:9px;
+  --warn:#B26B00; --warn-bg:#FFF8E6; --danger:#B3261E; --danger-bg:#FDECEA;
+  --shadow-hover:0 10px 34px rgba(0,0,0,.07);
+  --ease:all .2s cubic-bezier(.22,.61,.36,1);
+  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Inter,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--t1);
+  font-family:var(--font-sans);font-size:13px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-variant-numeric:tabular-nums;
+}
+.wrap{width:95%;max-width:1800px;margin:0 auto;padding:32px}
+@media(max-width:1560px){.wrap{width:100%;max-width:none;padding:24px}}
+
+/* ---------- 品牌头 ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.hd-left{display:flex;align-items:center;gap:16px;min-width:0}
+.logo-box svg{display:block;border-radius:13px;box-shadow:0 4px 14px rgba(15,110,86,.28)}
+.hd-txt h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.024em;line-height:1.2;color:#1D1D1F}
+.hd-txt p{margin:4px 0 0;font-size:14px;color:#8E8E93;line-height:1.35}
+.badge{display:inline-flex;align-items:center;gap:7px;background:var(--card);border-radius:999px;padding:8px 14px;font-size:12.5px;color:var(--t2);box-shadow:0 2px 10px rgba(0,0,0,.03);white-space:nowrap}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:#30C85E}
+
+/* ---------- 工具栏 ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.btn{
+  border:1px solid rgba(0,0,0,.05);background:var(--card);color:var(--t1);border-radius:10px;height:38px;padding:0 15px;
+  font-size:13px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+  box-shadow:0 2px 10px rgba(0,0,0,.04);transition:var(--ease);
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(0,0,0,.08)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:0 4px 14px rgba(15,110,86,.24)}
+.btn.primary:hover{background:#0C5A47;border-color:#0C5A47;box-shadow:0 8px 22px rgba(15,110,86,.28)}
+.btn.danger{color:#B3261E}
+.btn.mini{height:30px;padding:0 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ---------- 单据 ---------- */
+.sheet{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:none;border-radius:var(--r-card);box-shadow:var(--shadow);padding:24px 26px;transition:var(--ease)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.card-h h2{margin:0;font-size:15.5px;font-weight:640;letter-spacing:-.2px}
+.card-h .meta{font-size:12.5px;color:var(--t3);font-variant-numeric:tabular-nums}
+
+.sheet-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--brand);padding-bottom:10px}
+.sheet-hd .t{font-size:22px;font-weight:700;letter-spacing:.6px}
+.sheet-hd .s{font-size:12px;color:var(--t3)}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px}
+@media (max-width:900px){ .grid{grid-template-columns:repeat(2,1fr)} }
+.field label{display:block;font-size:12px;color:var(--t2);margin-bottom:6px;font-weight:520}
+.field label .req{color:var(--danger);margin-left:2px}
+.field input,.field select{
+  width:100%;height:38px;border:1px solid transparent;background:var(--soft);border-radius:var(--r-ctl);padding:0 12px;
+  font-size:13.5px;font-family:inherit;color:var(--t1);outline:none;transition:var(--ease);
+}
+.field input:hover,.field select:hover{background:#F1F1F4}
+.field input:focus,.field select:focus{background:#fff;border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,110,86,.12)}
+.field input[readonly]{color:var(--t2)}
+.field.err input{border-color:var(--danger);background:var(--danger-bg)}
+.code-line{display:flex;align-items:center;gap:6px}
+.code-line input{flex:1;min-width:0}
+.badge-pill{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:7px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700;white-space:nowrap}
+.badge-pill.gray{background:var(--soft);color:var(--t2)}
+.copy{width:auto;min-width:28px;height:28px;flex:none;border:0;border-radius:7px;background:var(--soft);color:var(--t2);cursor:pointer;font-size:12px;padding:0 8px;white-space:nowrap;line-height:28px}
+.copy:hover{background:var(--brand-soft);color:var(--brand)}
+.copy.copied{background:var(--brand-soft);color:var(--brand)}
+
+/* ---------- 来源配方卡 ---------- */
+.src-card{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.src-main{display:flex;gap:30px;flex-wrap:wrap;min-width:0}
+.src-item .k{font-size:11.5px;color:var(--t3);margin-bottom:3px}
+.src-item .v{font-size:14px;font-weight:640;color:var(--t1);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.src-actions{display:flex;gap:10px;flex-wrap:wrap}
+.src-alert{margin-top:12px;background:var(--warn-bg);border-left:3px solid #E0A200;color:#7A5B00;border-radius:6px;padding:8px 12px;font-size:12.5px;width:100%}
+
+/* ---------- 状态流转 ---------- */
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.flow .step{padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--t2);font-size:12.5px}
+.flow .step.on{background:var(--brand);color:#fff;font-weight:640}
+.flow .step.done{background:var(--brand-soft);color:var(--brand)}
+.flow-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.audit{margin-top:12px;font-size:12px;color:var(--t3);line-height:1.9}
+.audit b{color:var(--t2);font-weight:600}
+.sign-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+@media (max-width:900px){.sign-grid{grid-template-columns:1fr}}
+.sign-box{background:var(--soft);border-radius:10px;padding:12px}
+.sign-box .t{font-size:12.5px;font-weight:640;margin-bottom:8px}
+.sign-box .row{display:flex;gap:6px;align-items:center}
+.sign-box input{flex:1;min-width:0;height:32px;border:1px solid transparent;background:#fff;border-radius:8px;padding:0 9px;font-family:inherit;font-size:12.5px;outline:none}
+.sign-box input:focus{border-color:var(--brand)}
+.sign-box .done{font-size:12px;color:var(--brand);margin-top:7px}
+
+/* ---------- 投料表 ---------- */
+.tbl-wrap{overflow-x:auto}
+table.bt{width:100%;border-collapse:collapse;font-size:13px}
+table.bt th{
+  text-align:left;font-weight:600;font-size:12px;color:var(--t2);
+  background:var(--brand-soft);padding:9px 10px;white-space:nowrap;
+}
+table.bt th.c{text-align:center}
+table.bt td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.bt td.c{text-align:center}
+table.bt td.seq-cell{text-align:center;color:var(--t2);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.bt tr.grp td{background:#FAFCFB;border-top:2px solid var(--brand-soft);border-bottom:1px solid var(--line);padding:7px 10px}
+.grp-line{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.grp-name{font-weight:700;color:var(--brand);font-size:13px;white-space:nowrap}
+.grp-stat{font-size:12px;color:var(--t3);white-space:nowrap}
+.grp-stat b{color:var(--t1);font-variant-numeric:tabular-nums}
+.grp-ctl{flex:1;min-width:220px;display:flex;align-items:center;gap:8px}
+.grp-ctl label{font-size:11.5px;color:var(--t3);white-space:nowrap}
+.grp-ctl input{flex:1;min-width:0;height:28px;border:1px solid transparent;background:#fff;border-radius:7px;padding:0 8px;font-family:inherit;font-size:12px;color:var(--t2);outline:none}
+.grp-ctl input:focus{border-color:var(--brand)}
+.cell{
+  width:100%;border:0;background:transparent;padding:6px 6px;font-size:13px;font-family:inherit;
+  color:var(--t1);outline:none;border-radius:6px;
+}
+.cell:focus{background:var(--soft)}
+.cell.muted{color:var(--t2);font-size:12px}
+.cell.num{text-align:center;font-variant-numeric:tabular-nums}
+.cell.stack{display:flex;flex-direction:column;gap:2px}
+.cell.stack input{border:0;background:transparent;padding:2px 4px;font-family:inherit;font-size:13px;outline:none;border-radius:5px}
+.cell.stack input.sub{font-size:11.5px;color:var(--t3)}
+.cell.stack input:focus{background:var(--soft)}
+.qty{font-variant-numeric:tabular-nums;font-weight:640;color:var(--t1)}
+.qty .u{font-size:11px;color:var(--t3);font-weight:400;margin-left:2px}
+.del{
+  border:0;background:transparent;color:#C2C2C7;font-size:17px;line-height:1;cursor:pointer;
+  width:24px;height:24px;border-radius:6px;
+}
+.del:hover{background:#FDECEA;color:#B3261E}
+.mv{border:0;background:transparent;color:#B9B9C0;cursor:pointer;font-size:10px;line-height:1;padding:2px 3px;border-radius:4px}
+.mv:hover{background:var(--brand-soft);color:var(--brand)}
+.empty{text-align:center;color:var(--t3);border-radius:var(--r-box);background:var(--soft);padding:26px 0;font-size:13px}
+
+.tfoot{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--t2)}
+.tfoot b{color:var(--t1);font-variant-numeric:tabular-nums;font-weight:640}
+
+/* ---------- 偏差条 ---------- */
+.devbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:9px;background:var(--soft);font-size:12.5px;color:var(--t2)}
+.devbar.bad{background:var(--danger-bg);color:#7C1D17}
+.devbar.ok{background:#EDF7F1;color:#136B4B}
+.devbar b{font-variant-numeric:tabular-nums}
+.devbar .ack{display:flex;align-items:center;gap:6px;font-size:12px;color:#7C1D17}
+.devbar .spacer{margin-left:auto}
+
+/* ---------- 工艺参数 ---------- */
+.pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 14px}
+@media (max-width:1000px){ .pgrid{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:640px){ .pgrid{grid-template-columns:repeat(2,1fr)} }
+.pfield{position:relative;background:var(--soft);border-radius:10px;padding:10px 12px;box-shadow:var(--shadow);transition:var(--ease)}
+.pfield:hover{transform:translateY(-1px);box-shadow:var(--shadow-hover)}
+.pfield .k{font-size:11.5px;color:var(--t3);margin-bottom:4px;padding-right:52px}
+.pfield .v{display:flex;align-items:baseline;gap:4px}
+.pfield input{
+  width:100%;border:0;background:transparent;font-size:16px;font-weight:640;color:var(--t1);
+  font-family:inherit;outline:none;font-variant-numeric:tabular-nums;padding:0;
+}
+.pfield .u{font-size:11.5px;color:var(--t3);white-space:nowrap}
+.pfield.hot{background:var(--brand-soft)}
+.pfield.hot input{color:var(--brand)}
+.pfield .src{position:absolute;right:9px;top:8px;font-size:10px;padding:1px 6px;border-radius:999px;background:#fff;color:var(--t3)}
+.pfield .src.inherit{color:#1D6FA8;background:#EAF3FA}
+.pfield .src.manual{color:var(--brand);background:#fff}
+.pfield.bad{box-shadow:0 0 0 1px var(--danger) inset}
+.pfield .tip{font-size:10.5px;color:var(--danger);margin-top:3px;line-height:1.3}
+
+/* ---------- 合规提示（黄条） ---------- */
+.warnbar{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.warn-item{
+  background:#FFF8E6;border-left:3px solid #E0A200;color:#7A5B00;
+  border-radius:6px;padding:8px 12px;font-size:12.5px;
+}
+
+/* ---------- 免责声明 ---------- */
+.disclaimer{border:1px solid #F0C7C2;background:#FFF9F8}
+.disclaimer h2{color:#B3261E}
+.disclaimer .body{font-size:13px;line-height:1.85;color:#6B2B26}
+.disclaimer .body b{color:#B3261E}
+.disclaimer .tag{
+  display:inline-block;background:#B3261E;color:#fff;font-size:11px;font-weight:700;
+  border-radius:5px;padding:2px 7px;margin-right:8px;letter-spacing:.5px;vertical-align:1px;
+}
+
+/* ---------- 提示 / 弹窗 ---------- */
+#toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);
+  background:#1D1D1F;color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;
+  opacity:0;pointer-events:none;transition:all .22s ease;z-index:99;max-width:80vw;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:#B3261E}
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:120;padding:24px}
+.modal-mask.show{display:flex}
+.modal{background:#fff;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.24);width:100%;max-width:620px;padding:22px 24px}
+.modal h3{margin:0 0 8px;font-size:16px}
+.modal p{margin:0 0 10px;font-size:13px;color:var(--t2)}
+.modal ul{margin:0 0 14px;padding-left:20px;font-size:12.5px;color:var(--t2);line-height:1.9;max-height:220px;overflow:auto}
+.modal .acts{display:flex;justify-content:flex-end;gap:10px}
+
+/* ---------- 打印 ---------- */
+#printRoot{display:none}
+#printMeasure{position:absolute;left:-9999px;top:0;width:186mm;visibility:hidden}
+/* 直接导出 PDF（webview.printToPDF）时强制按打印版式渲染，避免屏幕 UI 进入纸张 */
+body.pdf-exporting .wrap, body.pdf-exporting .no-print, body.pdf-exporting #toast, body.pdf-exporting .modal-mask{display:none!important}
+body.pdf-exporting #printRoot{display:block}
+body.pdf-exporting{background:#fff}
+.print-page{height:273mm;display:flex;flex-direction:column}
+#previewBody .print-page{height:auto;width:186mm;margin:0 auto 10px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.12);padding:0}
+.pg-hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.2px solid #000;padding-bottom:4px;font-size:10px;color:#333;height:30px}
+.pg-hd .l{font-weight:700}
+.pg-bd{flex:1;overflow:hidden;padding-top:6px}
+.pg-ft{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #999;padding-top:4px;font-size:9.5px;color:#444;height:24px}
+.pblock{margin-bottom:8px}
+.pblock h4{margin:0 0 5px;font-size:11px;font-weight:700}
+.pinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 12px;font-size:10px;border:1px solid #BBB;padding:6px 8px}
+.pinfo div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinfo b{font-weight:700}
+table.pt{width:100%;border-collapse:collapse;font-size:9.5px;table-layout:fixed;word-break:break-word;word-wrap:break-word}
+table.pt th,table.pt td{border:1px solid #999;padding:3px 4px;vertical-align:middle;white-space:normal}
+table.pt th{background:#EFEFEF;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden}
+table.pt td.c{text-align:center}
+table.pt tr.grp td{background:#F3F3F3;font-weight:700}
+table.pt .ctl{font-weight:400;color:#444}
+.psign{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:10px;margin-top:6px}
+.psign .box{border:1px solid #999;padding:6px;min-height:52px}
+.psign .box .t{font-weight:700;margin-bottom:14px}
+.pnote{font-size:9px;color:#444;line-height:1.7;border:1px solid #CCC;padding:6px 8px;margin-top:6px}
+
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  html,body{background:#fff;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap,.no-print,#toast,.modal-mask{display:none!important}
+  #printRoot{display:block}
+  .print-page{page-break-after:always;height:auto!important}
+  .print-page:last-child{page-break-after:auto}
+  /* 编号字符精确：强制等宽，避免 0/O 混淆 */
+  .pg-ft,.pg-hd .code,table.bt td code,.pinfo .fullcode{font-family:Consolas,"Liberation Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+  /* 表格跨页：重复表头、相别分组不拆页、单元格完整换行 */
+  table.bt thead{display:table-header-group}
+  table.bt tr{page-break-inside:avoid}
+  table.bt tr.grp{page-break-after:avoid}
+  table.bt td{white-space:normal;word-break:break-word;overflow:visible}
+  .pnote,.psign{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar no-print">
+    <div class="hd-left">
+      <div class="logo-box">
+        <svg width="48" height="48" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="64" height="64" rx="15" fill="#0F6E56"/>
+          <rect x="17" y="13" width="30" height="38" rx="4" fill="#fff"/>
+          <rect x="23" y="21" width="18" height="3.4" rx="1.7" fill="#0F6E56"/>
+          <rect x="23" y="28" width="18" height="3.4" rx="1.7" fill="#0F6E56"/>
+          <rect x="23" y="35" width="11" height="3.4" rx="1.7" fill="#0F6E56"/>
+          <rect x="25" y="7" width="14" height="7" rx="3" fill="#D7EDE6"/>
+        </svg>
+      </div>
+      <div class="hd-txt">
+        <h1>打样生产指令单</h1>
+        <p>系统内唯一生产执行单 · 数据同源于配方工作台</p>
+      </div>
+    </div>
+    <div class="badge"><span class="dot"></span>本地运行 · 数据不出本机</div>
+  </header>
+
+  <div class="toolbar no-print">
+    <button class="btn" id="btnImpFormula">导入配方 JSON</button>
+    <button class="btn" id="btnImpOrder">导入工单 JSON</button>
+    <button class="btn" id="btnExpJSON">导出工单 JSON</button>
+    <button class="btn" id="btnPreview">预览并打印</button>
+    <button class="btn primary" id="btnPDF">直接导出 PDF</button>
+    <button class="btn danger" id="btnClear">清空</button>
+  </div>
+
+  <main class="sheet">
+
+    <div class="sheet-hd">
+      <div>
+        <div class="t">打样生产指令单</div>
+        <div class="s">Sample Production Order · SkinBuddy 研发组</div>
+      </div>
+      <div class="s">生成时间：<span id="genAt">—</span></div>
+    </div>
+
+    <section class="card">
+      <div class="card-h">
+        <h2>来源配方</h2>
+        <div class="meta" id="srcState">—</div>
+      </div>
+      <div class="src-card">
+        <div class="src-main" id="srcMain"></div>
+        <div class="src-actions">
+          <button class="btn primary" id="btnSyncSrc">从配方工作台同步最新配方 / 工艺</button>
+          <button class="btn" id="btnBackFw">返回配方导出</button>
+        </div>
+      </div>
+      <div class="src-alert" id="srcAlert" style="display:none"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h2>工单信息</h2>
+        <div class="meta">编号规则底层不变：主码 + 版次 / 工单 / 批次后缀；界面显示短编号，复制得到完整编号</div>
+      </div>
+      <div class="grid" id="metaWrap">
+        <div class="field"><label>关联配方编号</label>
+          <div class="code-line"><input data-meta="code" placeholder="如 CHR-NJ-2603"><span class="badge-pill" id="codeBadge" hidden></span><button class="copy" data-copy="code" title="复制完整编号">复制</button></div>
+        </div>
+        <div class="field"><label>工单编号</label>
+          <div class="code-line"><input data-meta="noSuffix" placeholder="如 SO01"><button class="copy" data-copy="order" title="复制完整工单编号">复制</button></div>
+        </div>
+        <div class="field"><label>批次号</label>
+          <div class="code-line"><input data-meta="lotSuffix" placeholder="如 SV01"><button class="copy" data-copy="lot" title="复制完整批次号">复制</button></div>
+        </div>
+        <div class="field"><label>下单日期</label><input data-meta="date" type="date"></div>
+        <div class="field"><label>产品名称</label><input data-meta="product" placeholder="如：炎隐肌修护面霜"></div>
+        <div class="field"><label>剂型</label><input data-meta="form" placeholder="如：O/W 乳霜"></div>
+        <div class="field"><label>打样批量<span class="req">*</span></label>
+          <div class="code-line"><input data-meta="batch" placeholder="如：500" inputmode="decimal">
+            <select data-meta="batchUnit" style="width:74px;flex:none"><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option></select>
+          </div>
+        </div>
+        <div class="field" id="densityField" style="display:none"><label>密度 (g/ml)</label>
+          <div class="code-line"><input data-meta="density" placeholder="1.00" inputmode="decimal" value="1.00"></div>
+        </div>
+        <div class="field"><label>生产类型</label>
+          <select data-meta="mode"><option value="打样">打样</option><option value="中试">中试</option><option value="试产">试产</option></select>
+        </div>
+        <div class="field"><label>配方来源</label><input data-meta="source" placeholder="如：配方工作台"></div>
+        <div class="field"><label>操作人</label><input data-meta="operator" placeholder="用于状态留痕"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h2>投料顺序</h2>
+        <div class="meta">按相别分组；「顺序」唯一含义为相内投料顺序，每相从 1 开始</div>
+      </div>
+      <div class="warnbar" id="warnBar"></div>
+      <div class="tbl-wrap">
+        <table class="bt">
+          <thead>
+            <tr>
+              <th class="c" style="width:64px">顺序</th>
+              <th>原料 / INCI</th>
+              <th style="width:120px">类别 / 作用</th>
+              <th class="c" style="width:88px">添加量</th>
+              <th class="c" style="width:96px">投料量</th>
+              <th style="width:140px">加入时点 / 温度</th>
+              <th>投料操作</th>
+              <th style="width:130px">备注</th>
+              <th class="no-print" style="width:38px"></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="tfoot">
+        <span>合计添加量：<b id="tSum">0.00%</b></span>
+        <span>理论总量：<b id="tTotal">0.00 g</b></span>
+        <span>已分配投料量：<b id="tAlloc">0.00 g</b></span>
+        <span>成分数：<b id="tCount">0</b></span>
+        <span class="no-print" style="margin-left:auto"><button class="btn" id="btnAddRow">+ 新增投料行</button></span>
+      </div>
+      <div class="devbar" id="devBar"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h2>工艺参数</h2>
+        <div class="meta" style="display:flex;gap:10px;align-items:center">
+          <span>按剂型 / 相别自动裁剪</span>
+          <button class="btn mini no-print" id="btnResetParams">重置为模板</button>
+        </div>
+      </div>
+      <div class="pgrid" id="paramWrap"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h2>状态流转与签署</h2>
+        <div class="meta">未完成三方签署前，状态只能为「草稿」</div>
+      </div>
+      <div class="flow" id="flow"></div>
+      <div class="flow-actions" id="flowActions"></div>
+      <div class="sign-grid" id="signWrap"></div>
+      <div class="audit" id="auditWrap"></div>
+    </section>
+
+    <section class="card disclaimer">
+      <div class="card-h"><h2>免责与复核声明</h2></div>
+      <div class="body">
+        <p><span class="tag">强制</span>本工单为<b>打样草案</b>，不构成生产放行依据。投产前必须由<b>配方工程师逐项复核</b>投料量与工艺参数，并完成<b>防腐挑战测试</b>（CTFA / PIF 要求）及稳定性验证，合格后方可投产。</p>
+        <p>本工单由规则引擎与人工输入共同生成，未包含微生物、相容性与安全性验证结论。任何直接据此投产造成的质量事故，责任由使用者承担。</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<input type="file" id="fileFormula" accept=".json,application/json" hidden>
+<input type="file" id="fileOrder" accept=".json,application/json" hidden>
+<div id="toast"></div>
+
+<div class="modal-mask" id="driftMask">
+  <div class="modal">
+    <h3>来源配方已更新，是否同步？</h3>
+    <p>检测到配方工作台的成分或标准工艺步骤与工单快照不一致：</p>
+    <ul id="driftList"></ul>
+    <div class="acts">
+      <button class="btn" id="driftIgnore">暂不同步</button>
+      <button class="btn primary" id="driftSync">立即同步</button>
+    </div>
+  </div>
+</div>
+
+<div id="printRoot"></div>
+<div id="printMeasure"></div>
+
+<div class="modal-mask" id="previewMask">
+  <div class="modal" style="max-width:1100px;width:92vw">
+    <h3>打印预览</h3>
+    <p style="font-size:12px;color:var(--t3);margin:0 0 8px">确认版式无误后可「直接导出 PDF」或「打印」。</p>
+    <div id="previewBody" style="max-height:62vh;overflow:auto;background:#ECECEC;padding:10px;border:1px solid var(--line);border-radius:8px"></div>
+    <div class="acts" style="justify-content:flex-end">
+      <button class="btn" id="previewClose">关闭</button>
+      <button class="btn" id="previewPrint">打印</button>
+      <button class="btn primary" id="previewDirect">直接导出 PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'sb_sample_order_v1';
+  var CFW_KEY = 'cfw_formula_v1';
+  var AKEY = 'cfw_formula_arch_v1';
+  var DEV_THRESHOLD = 0.5;
+
+  var ARCH_G = [
+    {k:'water', f:'水相', s:'水'},
+    {k:'oil',   f:'油相', s:'油'},
+    {k:'emu',   f:'乳化体系', s:'乳'},
+    {k:'act',   f:'活性物相', s:'活'},
+    {k:'post',  f:'后置添加', s:'后'},
+    {k:'unk',   f:'待确认', s:'待'}
+  ];
+  var PHASES = ARCH_G.map(function(g){ return g.k; });
+  var PHASE_LABEL = {}, PHASE_SHORT = {};
+  ARCH_G.forEach(function(g){ PHASE_LABEL[g.k] = g.f; PHASE_SHORT[g.k] = g.s; });
+
+  var PHASE_POINT = {
+    water:'加热至 75-80℃ 投入', oil:'加热至 75-80℃ 投入', emu:'与油相混合 / 乳化',
+    act:'降温 ≤45℃ 加入', post:'降温 ≤45℃ 加入', unk:'相别待确认'
+  };
+  var PHASE_CTL = {
+    water:'加热溶解，透明无颗粒后进入下一相',
+    oil:'加热熔解，透明无颗粒后进入下一相',
+    emu:'与油相混合后均质至无颗粒，保温搅拌',
+    act:'降温至 45℃ 以下加入，搅拌至完全溶解',
+    post:'降温至 45℃ 以下加入，低速搅匀',
+    unk:'相别待确认，暂不得投料'
+  };
+
+  var DEFAULT_PARAMS = {
+    waterTemp:80, oilTemp:78, emulTemp:75, stirRpm:1200, homoRpm:3000, homoMin:5,
+    vacuum:'-0.08', dischargeTemp:40, phTarget:'5.0-6.0'
+  };
+  var PARAM_META = {
+    waterTemp:{label:'水相温度', unit:'℃', min:60, max:95},
+    oilTemp:{label:'油相温度', unit:'℃', min:60, max:95},
+    emulTemp:{label:'乳化温度', unit:'℃', min:60, max:90},
+    stirRpm:{label:'搅拌转速', unit:'r/min', min:100, max:3000},
+    homoRpm:{label:'均质转速', unit:'r/min', min:1000, max:8000},
+    homoMin:{label:'均质时间', unit:'min', min:1, max:20},
+    vacuum:{label:'真空度', unit:'MPa', min:-0.1, max:-0.05},
+    dischargeTemp:{label:'出料温度', unit:'℃', min:25, max:50},
+    phTarget:{label:'目标 pH', unit:'', min:3, max:9}
+  };
+
+  var PHASE_ALIAS = { A:'water', B:'oil', C:'emu', D:'post' };
+  var STEPS = ['draft','issued','sampled','archived'];
+  var STEP_LABEL = { draft:'草稿', issued:'已下达', sampled:'已打样', archived:'已归档' };
+
+  var AOVR = {};
+  var ARCHTXT = '';
+
+  var uidSeq = 0;
+  var saveTimer = null;
+
+  var state = {
+    meta: emptyMeta(),
+    rows: [],
+    params: Object.assign({}, DEFAULT_PARAMS),
+    paramSrc: {},
+    phaseCtl: Object.assign({}, PHASE_CTL),
+    source: null,
+    status: 'draft',
+    signs: {},
+    audit: [],
+    deviationAck: false,
+    dismissedSig: ''
+  };
+
+  function emptyMeta(){
+    return {
+      code:'', noSuffix:'SO01', lotSuffix:'SV01', date: todayStr(), product:'', form:'',
+      batch:'', batchUnit:'g', density:'1.00', mode:'打样', source:'', operator:'', legacyNo:'', exportAt:''
+    };
+  }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  }
+  function nowStr(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' +
+      pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function uid(){ uidSeq += 1; return 'r' + uidSeq + '_' + Date.now().toString(36); }
+  function esc(v){
+    return String(v == null ? '' : v)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function fmt(n, d){
+    var v = Number(n);
+    if (!isFinite(v)) return '0';
+    return v.toFixed(d == null ? 2 : d);
+  }
+  function num(v){
+    var n = Number(String(v == null ? '' : v).replace(/[%\s,]/g,''));
+    return isFinite(n) ? n : 0;
+  }
+  function toast(msg, isErr){
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'show' + (isErr ? ' err' : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.className = ''; }, 2800);
+  }
+
+  /* ---------- 相别：与配方工作台同源 ---------- */
+  var ARCH_CAT = {
+    '溶剂':'water','保湿剂':'water','螯合剂':'water','pH调节剂':'water','PH调节剂':'water','增稠剂':'water','成膜剂':'water','胶凝剂':'water',
+    '油脂':'oil','润肤剂':'oil','柔润剂':'oil','硅油':'oil','防晒剂':'oil',
+    '乳化剂':'emu','表面活性剂':'emu','增溶剂':'emu',
+    '防腐剂':'post','香精':'post','香料':'post','赋香剂':'post',
+    '功效成分':'act','美白剂':'act','祛斑剂':'act','美白祛斑剂':'act','抗氧化剂':'act','肽类':'act','活性物':'act','功效物':'act'
+  };
+  var ARCH_ACT = new RegExp('麦角硫因|依克多因|四氢甲基嘧啶|羟丙基四氢吡喃三醇|玻色因|虾青素|白藜芦醇|艾地苯|富勒烯|谷胱甘肽|肌肽|抗坏血酸|维c|维生素c|视黄醇|a醇|a醛|视黄醛|神经酰胺|植物鞘氨醇|泛醌|辅酶|红没药醇|凝血酸|传明酸|壬二酸|扁桃酸|水杨酸|果酸|甘醇酸|羟基乙酸|羟癸基|丁羟甲苯|肽|酵母|核糖|葡聚糖|透明质酸|玻尿酸|泛醇|尿囊素|腺苷|咖啡因|谷维素|褪黑|生育酚|维e|维生素e','i');
+  var ARCH_POST = new RegExp('防腐|杀菌|抑菌|抗菌|赋香|香精|香料|parfum|fragrance|苯氧乙醇|苯甲醇|苯甲酸|山梨酸|脱氢乙酸|羟苯|尼泊金|氯苯甘醚|咪唑烷基脲|乙内酰脲|碘丙炔醇|ipbc|异噻唑啉酮|卡松|对羟基苯乙酮|辛酰羟肟酸|乙基己基甘油','i');
+  var ARCH_EMU = new RegExp('乳化|表面活性剂|吐温|司盘|聚山梨醇酯|硬脂酸酯|硬脂酸甘油酯|甘油硬脂酸酯|鲸蜡硬脂|鲸蜡醇|十六醇|十八醇|葡糖苷|蔗糖酯|卵磷脂|peg|聚甘油|单甘酯|硬脂酰','i');
+  var ARCH_OIL = new RegExp('油相|油脂|润肤|柔润|封闭|硅油|硅氧烷|聚二甲基硅氧烷|角鲨烷|角鲨烯|乳木果|牛油果|霍霍巴|荷荷巴|白油|矿油|矿脂|凡士林|羊毛脂|鲸蜡|硬脂|肉豆蔻|月桂酸|棕榈酸|异丙酯|辛酸|癸酸|异壬酸|碳酸二辛酯|聚癸烯|甘油三酯|三酯|酯类|蜡|植物油|合成酯|杏仁油|橄榄油|鳄梨|葵花籽|植物甾醇|胆甾醇|神经酰胺|视黄醇|a醇|a醛|生育酚|维e|维生素e|虾青素|辅酶|白藜芦醇|艾地苯|富勒烯|红没药醇|亚油酸|亚麻酸|防晒|二苯酮|奥克立林|阿伏苯宗|胡莫柳酯|三嗪酮','i');
+  var ARCH_WATER = new RegExp('溶剂|保湿|多元醇|增稠|螯合|ph|酸碱|水|aqua|甘油|丙二醇|丁二醇|戊二醇|己二醇|辛二醇|山梨|木糖醇|赤藓|海藻糖|甜菜碱|透明质酸|玻尿酸|烟酰胺|泛醇|尿囊素|葡聚糖|肌肽|谷胱甘肽|依克多因|麦角硫因|抗坏血酸|维c|维生素c|传明酸|凝血酸|果酸|甘醇酸|羟基乙酸|乳酸|苹果酸|柠檬酸|水杨酸|壬二酸|扁桃酸|尿素|pca|吡咯烷酮|核糖|酵母|咖啡因|腺苷|氨基酸|肽|提取物|萃取|纯露|花水|芦荟|积雪草|甘草|人参','i');
+
+  function archLoad(){
+    try {
+      var d = JSON.parse(localStorage.getItem(AKEY) || '{}') || {};
+      AOVR = (d && d.o) || {};
+      ARCHTXT = String((d && d.t) || '');
+    } catch (e) { AOVR = {}; ARCHTXT = ''; }
+  }
+  function archKey(r){ return String((r && (r.name || r.inci)) || '').trim().toLowerCase(); }
+  function normPhase(v){
+    var p = String(v || '');
+    if (PHASE_ALIAS[p]) p = PHASE_ALIAS[p];
+    return PHASES.indexOf(p) >= 0 ? p : 'unk';
+  }
+  function archPhaseOf(r){
+    r = r || {};
+    var k = archKey(r);
+    if (k && AOVR[k]) return normPhase(AOVR[k]);
+    var role = String(r.role || '').trim();
+    var cat = role || String(r.cat || r.category || '').trim();
+    var cm = ARCH_CAT[cat] || '';
+    var s = String(r.name || '') + ' ' + String(r.inci || '') + ' ' + role;
+    if (cm === 'post' || ARCH_POST.test(s)) return 'post';
+    if (cm === 'emu' || ARCH_EMU.test(s)) return 'emu';
+    if (cm === 'oil') return 'oil';
+    if (cm === 'act' || ARCH_ACT.test(s)) return 'act';
+    if (cm === 'water') return 'water';
+    if (ARCH_OIL.test(s)) return 'oil';
+    if (ARCH_WATER.test(s)) return 'water';
+    return 'unk';
+  }
+
+  var NOTE_RULES = [
+    { re:/防腐|苯氧乙醇|羟苯|尼泊金|氯苯甘醚|辛酰羟肟酸|乙基己基甘油|防腐剂/, text:'45℃以下加入，搅匀' },
+    { re:/增稠|黄原胶|卡波姆|纤维素|淀粉|膨润土|聚丙烯酸酯/, text:'撒入并搅拌，防止结团' },
+    { re:/香精|精油|香料|fragrance|parfum/i, text:'45℃以下加入' },
+    { re:/功效|活性|烟酰胺|透明质酸|玻尿酸|泛醇|肽|提取物|维生素C|维C|视黄醇|神经酰胺|熊果苷|传明酸/, text:'低温（≤45℃）加入，防止失活' }
+  ];
+  function defaultOp(cat, name, inci){
+    var text = String(cat || '') + ' ' + String(name || '') + ' ' + String(inci || '');
+    for (var i = 0; i < NOTE_RULES.length; i++){
+      if (NOTE_RULES[i].re.test(text)) return NOTE_RULES[i].text;
+    }
+    return '';
+  }
+  function readAmt(it){
+    if (!it) return '';
+    var v = it.amt;
+    if (v == null) v = it.pct;
+    if (v == null) v = it.percent;
+    if (v == null) v = it.amount;
+    if (v == null) return '';
+    var n = num(v);
+    return n ? String(Math.round(n * 1000) / 1000) : '';
+  }
+
+  /* ---------- 编号 ---------- */
+  function splitCode(code){
+    var s = String(code || '').trim().toUpperCase();
+    if (!s) return { main:'', badge:'' };
+    var parts = s.split('-');
+    if (parts.length >= 4) return { main: parts.slice(0, -1).join('-'), badge: parts[parts.length - 1] };
+    return { main: s, badge: '' };
+  }
+  function orderFull(){
+    var code = String(state.meta.code || '').trim().toUpperCase();
+    if (code) return code + '-' + (state.meta.noSuffix || 'SO01');
+    return state.meta.legacyNo || '';
+  }
+  function lotFull(){
+    var code = String(state.meta.code || '').trim().toUpperCase();
+    if (code) return code + '-' + (state.meta.lotSuffix || 'SV01');
+    return '';
+  }
+  function genOrderSuffix(){
+    var code = String(state.meta.code || '').trim().toUpperCase();
+    var counter = 1;
+    if (code){
+      try {
+        var seq = JSON.parse(localStorage.getItem(KEY + '_code_seq') || '{}');
+        var k = 'code:' + code;
+        counter = (Number(seq[k]) || 0) + 1;
+        seq[k] = counter;
+        localStorage.setItem(KEY + '_code_seq', JSON.stringify(seq));
+      } catch (e) { /* 忽略 */ }
+      return 'SO' + String(counter).padStart(2, '0');
+    }
+    var d = new Date();
+    var stamp = String(d.getFullYear()) + pad(d.getMonth() + 1) + pad(d.getDate());
+    try {
+      var prev = JSON.parse(localStorage.getItem(KEY + '_seq') || '{}');
+      if (prev && prev.day === stamp) counter = (Number(prev.n) || 0) + 1;
+      localStorage.setItem(KEY + '_seq', JSON.stringify({ day: stamp, n: counter }));
+    } catch (e) { /* 忽略 */ }
+    state.meta.legacyNo = 'SO-' + stamp + '-' + String(counter).padStart(2, '0');
+    return '';
+  }
+  function ensureLotSuffix(){
+    if (!state.meta.lotSuffix) state.meta.lotSuffix = 'SV01';
+  }
+
+  /* ---------- 批量 / 投料量 ---------- */
+  function batchGrams(){
+    var b = num(state.meta.batch);
+    if (b <= 0) return 0;
+    if (state.meta.batchUnit === 'kg') return b * 1000;
+    if (state.meta.batchUnit === 'ml'){
+      var den = num(state.meta.density);
+      if (!(den > 0)) den = 1;
+      return b * den;   /* 质量 g = 体积 ml × 密度 g/ml */
+    }
+    return b;
+  }
+  function qtyInternal(r){
+    var g = batchGrams();
+    var a = num(r.amt);
+    if (!g || !(a > 0)) return 0;
+    return Math.round(g * a / 100 * 1000) / 1000;
+  }
+  function qtyText(r){
+    if (!batchGrams()) return '—';
+    var q = qtyInternal(r);
+    if (!(q > 0)) return '—';
+    return fmt(q, 2);
+  }
+
+  /* ---------- 工艺参数 ---------- */
+  function phaseCounts(){
+    var c = {};
+    PHASES.forEach(function(p){ c[p] = 0; });
+    state.rows.forEach(function(r){ c[normPhase(r.phase)] += 1; });
+    return c;
+  }
+  function visibleParams(){
+    var c = phaseCounts();
+    var list = [];
+    if (c.water) list.push('waterTemp');
+    if (c.oil) list.push('oilTemp');
+    if (c.oil && c.emu) list.push('emulTemp');
+    list.push('stirRpm');
+    if (c.oil && c.emu) list.push('homoRpm', 'homoMin');
+    list.push('vacuum', 'dischargeTemp', 'phTarget');
+    return list;
+  }
+  function paramBad(p){
+    var m = PARAM_META[p];
+    var v = String(state.params[p] == null ? '' : state.params[p]).trim();
+    if (!v) return '';
+    var range = /^(\d+(?:\.\d+)?)\s*[-~至到]\s*(\d+(?:\.\d+)?)$/.exec(v);
+    var n;
+    if (range){
+      var lo = Number(range[1]), hi = Number(range[2]);
+      if (lo > hi) return '区间下限不能大于上限';
+      if (lo < m.min || hi > m.max) return '建议范围 ' + m.min + ' ~ ' + m.max;
+      return '';
+    }
+    n = num(v);
+    if (!isFinite(n) || n === 0 && p !== 'vacuum' && p !== 'stirRpm') return '数值格式不正确';
+    if (n < m.min || n > m.max) return '建议范围 ' + m.min + ' ~ ' + m.max;
+    return '';
+  }
+  function renderParams(){
+    var wrap = document.getElementById('paramWrap');
+    var list = visibleParams();
+    wrap.innerHTML = list.map(function(p){
+      var m = PARAM_META[p];
+      var src = state.paramSrc[p] || 'default';
+      var label = src === 'inherit' ? '继承配方' : (src === 'manual' ? '手动修改' : '默认');
+      var tip = paramBad(p);
+      var hot = (p === 'emulTemp') ? ' hot' : '';
+      return '<div class="pfield' + hot + (tip ? ' bad' : '') + '">'
+        + '<div class="k">' + m.label + '</div>'
+        + '<span class="src ' + src + '">' + label + '</span>'
+        + '<div class="v"><input data-param="' + p + '" inputmode="decimal" value="' + esc(state.params[p]) + '">'
+        + (m.unit ? '<span class="u">' + m.unit + '</span>' : '') + '</div>'
+        + (tip ? '<div class="tip">' + esc(tip) + '</div>' : '')
+        + '</div>';
+    }).join('');
+  }
+  function resetParams(){
+    state.params = Object.assign({}, DEFAULT_PARAMS);
+    state.paramSrc = {};
+    renderParams();
+    recalc();
+    save();
+    toast('工艺参数已重置为模板');
+  }
+  function inheritParams(d, procText){
+    var txt = String(ARCHTXT || '') + ' ' + String(procText || '');
+    var src = {};
+    function set(k, v){
+      var m = PARAM_META[k];
+      var n = num(v);
+      if (n >= m.min && n <= m.max) { state.params[k] = String(n); src[k] = 'inherit'; }
+    }
+    var m;
+    if ((m = /水相[^。；]{0,24}?(\d{2,3})\s*[-~至]\s*(\d{2,3})\s*℃/.exec(txt))) set('waterTemp', m[2]);
+    if ((m = /油相[^。；]{0,24}?(\d{2,3})\s*[-~至]\s*(\d{2,3})\s*℃/.exec(txt))) set('oilTemp', m[2]);
+    if ((m = /(\d{2,3})\s*[-~至]\s*(\d{2,3})\s*℃[^。；]{0,12}(均质|乳化)/.exec(txt))) set('emulTemp', m[2]);
+    if ((m = /(\d{3,5})\s*[-~至]\s*(\d{3,5})\s*rpm[^。；]{0,10}均质/.exec(txt))) set('homoRpm', m[2]);
+    if ((m = /均质\s*(\d{1,2})\s*[-~至]\s*(\d{1,2})\s*分钟/.exec(txt))) set('homoMin', m[2]);
+    if (d && d.meta && String(d.meta.ph || '').trim()){
+      state.params.phTarget = String(d.meta.ph).trim();
+      src.phTarget = 'inherit';
+    }
+    state.paramSrc = src;
+  }
+
+  /* ---------- 渲染：来源卡 / 信息 / 状态 ---------- */
+  function srcSig(){
+    /* 每次比对都重新读取配方工作台的两份共享存储，避免用旧快照误判 */
+    archLoad();
+    var d = cfwRaw();
+    if (!d) return '';
+    var parts = [];
+    (d.rows || []).forEach(function(r){ parts.push([String(r.name || '').trim(), num(r.pct), String(r.role || '').trim()].join('|')); });
+    parts.sort();
+    var m = d.meta || {};
+    return JSON.stringify({
+      code: String(m.code || ''),
+      ph: String(m.ph || ''),
+      form: String(m.form || m.dosageForm || ''),
+      proc: String(m.proc || ''),
+      rows: parts,
+      arch: String(ARCHTXT || ''),
+      updatedAt: Number(m.updatedAt || m.mtime || 0)
+    });
+  }
+  function renderSource(){
+    var main = document.getElementById('srcMain');
+    var code = splitCode(state.meta.code);
+    var item = '<div class="src-item"><div class="k">产品名称</div><div class="v">' + esc(state.meta.product || '—') + '</div></div>'
+      + '<div class="src-item"><div class="k">关联配方编号</div><div class="v">' + esc(code.main || '—')
+      + (code.badge ? '<span class="badge-pill">' + esc(code.badge) + '</span>' : '') + '</div></div>'
+      + '<div class="src-item"><div class="k">版次</div><div class="v">' + (code.badge ? '<span class="badge-pill">' + esc(code.badge) + '</span>' : '—') + '</div></div>'
+      + '<div class="src-item"><div class="k">同步时间</div><div class="v" id="srcSyncAt">' + esc((state.source && state.source.syncAt) || '尚未同步') + '</div></div>';
+    main.innerHTML = item;
+    var drift = state.source && srcSig() && srcSig() !== state.source.sig;
+    document.getElementById('srcState').textContent = drift ? '检测到来源配方已更新' : (state.source ? '已与配方工作台同步' : '尚未从配方工作台同步');
+    var alert = document.getElementById('srcAlert');
+    if (drift){
+      alert.style.display = '';
+      alert.innerHTML = '⚠ 来源配方已更新（成分或标准工艺步骤变化），可点上方「同步最新配方 / 工艺」拉取。';
+    } else {
+      alert.style.display = 'none';
+      alert.innerHTML = '';
+    }
+  }
+  function renderMeta(){
+    document.querySelectorAll('[data-meta]').forEach(function(el){
+      var k = el.getAttribute('data-meta');
+      el.value = state.meta[k] == null ? '' : state.meta[k];
+    });
+    var code = splitCode(state.meta.code);
+    /* 界面只显示主码，后缀以徽章呈现；完整编号用于复制与 PDF */
+    var codeInput = document.querySelector('[data-meta="code"]');
+    if (codeInput) codeInput.value = code.main;
+    var cb = document.getElementById('codeBadge');
+    if (code.badge){ cb.hidden = false; cb.textContent = code.badge; } else { cb.hidden = true; cb.textContent = ''; }
+    document.getElementById('genAt').textContent = nowStr();
+    var df = document.getElementById('densityField');
+    if (df) df.style.display = (state.meta.batchUnit === 'ml') ? '' : 'none';
+  }
+  function renderStatus(){
+    var idx = STEPS.indexOf(state.status);
+    document.getElementById('flow').innerHTML = STEPS.map(function(s, i){
+      var cls = i === idx ? 'step on' : (i < idx ? 'step done' : 'step');
+      return '<span class="' + cls + '">' + STEP_LABEL[s] + '</span>';
+    }).join('<span style="color:#C7C7CC">→</span>');
+
+    var signed = signedAll();
+    var acts = [];
+    acts.push('<button class="btn mini" data-flow="issued"' + (state.status !== 'draft' || !signed ? ' disabled' : '') + '>下达</button>');
+    acts.push('<button class="btn mini" data-flow="sampled"' + (state.status !== 'issued' ? ' disabled' : '') + '>已打样</button>');
+    acts.push('<button class="btn mini" data-flow="archived"' + (state.status !== 'sampled' ? ' disabled' : '') + '>归档</button>');
+    if (!signed) acts.push('<span style="font-size:12px;color:#8E8E96;margin-left:6px">三方签署完成后才可下达</span>');
+    document.getElementById('flowActions').innerHTML = acts.join('');
+
+    var roles = [['rnd','配方工程师'], ['prod','生产负责人'], ['qa','质量负责人']];
+    document.getElementById('signWrap').innerHTML = roles.map(function(x){
+      var sg = state.signs[x[0]];
+      if (sg && sg.at){
+        return '<div class="sign-box"><div class="t">' + x[1] + '</div><div class="done">已签署：' + esc(sg.name) + ' · ' + esc(sg.at) + '</div></div>';
+      }
+      return '<div class="sign-box"><div class="t">' + x[1] + '</div><div class="row">'
+        + '<input data-sign="' + x[0] + '" placeholder="签署人姓名">'
+        + '<button class="btn mini" data-dosign="' + x[0] + '">签署</button></div></div>';
+    }).join('');
+
+    var list = (state.audit || []).slice(-8).reverse();
+    document.getElementById('auditWrap').innerHTML = list.length
+      ? '<b>变更留痕</b>（最近 ' + list.length + ' 条）<br>' + list.map(function(a){
+          return esc(a.at) + ' · ' + esc(a.by || '未署名') + ' · ' + esc(a.what);
+        }).join('<br>')
+      : '<b>变更留痕</b>：暂无';
+  }
+  function signedAll(){
+    return !!(state.signs.rnd && state.signs.rnd.at && state.signs.prod && state.signs.prod.at && state.signs.qa && state.signs.qa.at);
+  }
+  function audit(what, by){
+    state.audit.push({ at: nowStr(), by: by || state.meta.operator || '', what: what });
+    if (state.audit.length > 100) state.audit = state.audit.slice(-100);
+  }
+
+  /* ---------- 渲染：投料表 ---------- */
+  function groupedRows(){
+    var out = [];
+    PHASES.forEach(function(p){
+      var rs = state.rows.filter(function(r){ return normPhase(r.phase) === p; });
+      rs.sort(function(a,b){
+        return (Number(a.order) || 0) - (Number(b.order) || 0);
+      });
+      if (rs.length) out.push({ phase:p, rows:rs });
+    });
+    return out;
+  }
+  function renderTable(){
+    var tb = document.getElementById('tbody');
+    var groups = groupedRows();
+    if (!groups.length){
+      tb.innerHTML = '<tr><td colspan="9" class="empty">暂无投料行：点「新增投料行」，或在来源配方卡点「从配方工作台同步最新配方 / 工艺」</td></tr>';
+      recalc();
+      return;
+    }
+    var html = '';
+    groups.forEach(function(g){
+      var sub = g.rows.reduce(function(a, r){ return a + num(r.amt); }, 0);
+      html += '<tr class="grp"><td colspan="9"><div class="grp-line">'
+        + '<span class="grp-name">' + PHASE_LABEL[g.phase] + '</span>'
+        + '<span class="grp-stat">项数 <b>' + g.rows.length + '</b></span>'
+        + '<span class="grp-stat">本相小计 <b>' + fmt(sub, 2) + '%</b></span>'
+        + '<span class="grp-ctl"><label>控制条件</label><input data-ctl="' + g.phase + '" value="' + esc(state.phaseCtl[g.phase] || '') + '" placeholder="温度 / 加入时点 / 合格标准"></span>'
+        + '</div></td></tr>';
+      g.rows.forEach(function(r, i){
+        html += '<tr data-id="' + esc(r.id) + '">'
+          + '<td class="c seq-cell">' + (i + 1)
+          +   '<span class="no-print" style="display:inline-flex;flex-direction:column;margin-left:3px">'
+          +   '<button class="mv" data-move="up" data-id="' + esc(r.id) + '" title="上移">▲</button>'
+          +   '<button class="mv" data-move="down" data-id="' + esc(r.id) + '" title="下移">▼</button>'
+          +   '</span></td>'
+          + '<td><div class="cell stack">'
+          +   '<input data-field="name" value="' + esc(r.name) + '" placeholder="原料中文名">'
+          +   '<input class="sub" data-field="inci" value="' + esc(r.inci) + '" placeholder="INCI">'
+          + '</div></td>'
+          + '<td><input class="cell" data-field="cat" value="' + esc(r.cat) + '" placeholder="类别 / 作用"></td>'
+          + '<td class="c"><input class="cell num" data-field="amt" value="' + esc(r.amt) + '" inputmode="decimal" placeholder="%"></td>'
+          + '<td class="c qty">' + qtyText(r) + '<span class="u">g</span></td>'
+          + '<td><input class="cell" data-field="point" value="' + esc(r.point) + '" placeholder="加入时点 / 温度" title="' + esc(r.point) + '"></td>'
+          + '<td><input class="cell" data-field="op" value="' + esc(r.op) + '" placeholder="" title="' + esc(r.op) + '"></td>'
+          + '<td><input class="cell muted" data-field="remark" value="' + esc(r.remark) + '" placeholder="备注" title="' + esc(r.remark) + '"></td>'
+          + '<td class="c no-print"><button class="del" data-del="' + esc(r.id) + '" title="删除该行">×</button></td>'
+          + '</tr>';
+      });
+    });
+    tb.innerHTML = html;
+    recalc();
+  }
+
+  function recalc(){
+    var rows = state.rows;
+    var sum = rows.reduce(function(a, r){ return a + num(r.amt); }, 0);
+    var alloc = rows.reduce(function(a, r){ return a + qtyInternal(r); }, 0);
+    var grams = batchGrams();
+    document.getElementById('tSum').textContent = fmt(sum, 2) + '%';
+    document.getElementById('tTotal').textContent = grams ? fmt(grams, 2) + ' g' : '未填写批量';
+    document.getElementById('tAlloc').textContent = grams ? fmt(alloc, 2) + ' g' : '—';
+    document.getElementById('tCount').textContent = String(rows.length);
+    document.getElementById('tPhase') && (document.getElementById('tPhase').textContent = '');
+
+    var warns = [];
+    if (!String(state.meta.batch || '').trim()) warns.push('打样批量为必填项：填写后才能自动换算每行投料量。');
+    if (!rows.length){
+      warns.push('尚未导入配方，工单为空。');
+    } else {
+      var joined = rows.map(function(r){ return (r.name || '') + ' ' + (r.op || ''); }).join(' ');
+      if (!/防腐|苯氧乙醇|乙基己基甘油|对羟基苯乙酮|氯苯甘醚|辛酰羟肟酸/.test(joined)){
+        warns.push('未识别到防腐体系：投产前必须完成防腐挑战测试，否则不得放行。');
+      }
+      var missing = rows.filter(function(r){ return !(num(r.amt) > 0); });
+      if (missing.length) warns.push('有 ' + missing.length + ' 行添加量缺失或为 0：请回配方工作台核对后再下发。');
+      var unk = rows.filter(function(r){ return normPhase(r.phase) === 'unk'; });
+      if (unk.length) warns.push('有 ' + unk.length + ' 行相别未判定，请在配方工作台指定相别后再同步。');
+    }
+    document.getElementById('warnBar').innerHTML = warns.map(function(w){
+      return '<div class="warn-item">⚠ ' + esc(w) + '</div>';
+    }).join('');
+
+    var dev = sum - 100;
+    var bar = document.getElementById('devBar');
+    var over = Math.abs(dev) > DEV_THRESHOLD;
+    bar.className = 'devbar ' + (over ? 'bad' : 'ok');
+    var html = '<span>合计偏差：<b>' + (dev >= 0 ? '+' : '') + fmt(dev, 2) + '%</b>（阈值 ±' + DEV_THRESHOLD + '%）</span>'
+      + '<button class="btn mini" data-gofw="1">回配方工作台归一</button>';
+    if (over){
+      html += '<label class="ack"><input type="checkbox" id="devAck"' + (state.deviationAck ? ' checked' : '') + '>已知偏差仍导出</label>';
+    }
+    html += '<span class="spacer"></span><span>界面单位：添加量 % / 投料量 g（显示 0.01g，内部 0.001g）</span>';
+    bar.innerHTML = html;
+  }
+
+  function renderAll(){
+    renderSource();
+    renderMeta();
+    renderTable();
+    renderParams();
+    renderStatus();
+  }
+
+  /* ---------- 持久化 ---------- */
+  function save(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      try { localStorage.setItem(KEY, JSON.stringify(state)); }
+      catch (e) { toast('本地保存失败：' + e.message, true); }
+    }, 250);
+  }
+  function normalizeRow(r){
+    var ph = normPhase(r && r.phase);
+    return {
+      id: r && r.id ? String(r.id) : uid(),
+      phase: ph,
+      name: (r && r.name) || '',
+      inci: (r && r.inci) || '',
+      cat: (r && (r.cat || r.role)) || '',
+      amt: (r && r.amt != null) ? String(r.amt) : '',
+      order: (r && r.order != null) ? String(r.order) : '',
+      point: (r && r.point) || PHASE_POINT[ph],
+      op: (r && (r.op || r.note)) || '',
+      remark: (r && (r.remark || r.eff)) || ''
+    };
+  }
+  function restore(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return false;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return false;
+      state.meta = Object.assign(emptyMeta(), d.meta || {});
+      state.params = Object.assign({}, DEFAULT_PARAMS, d.params || {});
+      state.paramSrc = d.paramSrc || {};
+      state.phaseCtl = Object.assign({}, PHASE_CTL, d.phaseCtl || {});
+      state.rows = Array.isArray(d.rows) ? d.rows.map(normalizeRow) : [];
+      state.source = d.source || null;
+      state.status = STEPS.indexOf(d.status) >= 0 ? d.status : 'draft';
+      state.signs = d.signs || {};
+      state.audit = Array.isArray(d.audit) ? d.audit : [];
+      state.deviationAck = !!d.deviationAck;
+      state.dismissedSig = d.dismissedSig || '';
+
+      /* 兼容旧工单：完整编号回退拆成主码 + 后缀 */
+      var fullNo = String(d.meta && d.meta.no || '');
+      if (!state.meta.noSuffix && fullNo){
+        var mo = /-SO(\d{2,})$/.exec(fullNo);
+        if (mo) state.meta.noSuffix = 'SO' + mo[1];
+        else state.meta.legacyNo = fullNo;
+      }
+      if (!state.meta.lotSuffix){
+        var lo = /-SV(\d{2,})$/.exec(fullNo);
+        state.meta.lotSuffix = lo ? 'SV' + lo[1] : 'SV01';
+      }
+      if (!state.meta.batchUnit) state.meta.batchUnit = 'g';
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- 配方工作台数据 ---------- */
+  function cfwRaw(){
+    try {
+      var raw = localStorage.getItem(CFW_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || !Array.isArray(d.rows) || !d.rows.length) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function rowsFromCfw(d, temps){
+    archLoad();
+    temps = temps || {};
+    function pointOf(ph){
+      var t = temps[ph];
+      if (ph === 'water') return '加热至 ' + (t || '75-80') + '℃ 投入';
+      if (ph === 'oil') return '加热至 ' + (t || '75-80') + '℃ 投入';
+      if (ph === 'emu') return '与油相混合 / 乳化';
+      if (ph === 'act') return '降温 ≤45℃ 加入';
+      if (ph === 'post') return '降温 ≤45℃ 加入';
+      return '相别待确认';
+    }
+    return d.rows.map(function(it, i){
+      var cat = String(it.role || it.cat || it.category || '');
+      var ph = archPhaseOf(it);
+      return normalizeRow({
+        id: uid(), phase: ph, name: it.name || '', inci: it.inci || '',
+        cat: cat, amt: readAmt(it), order: String((i + 1) * 10),
+        point: pointOf(ph),
+        op: defaultOp(cat, it.name, it.inci) || it.note || it.func || '',
+        remark: it.eff || ''
+      });
+    });
+  }
+  function parsePhaseTemps(){
+    var temps = {};
+    var m;
+    if ((m = /水相[^。；]{0,24}?(\d{2,3})\s*[-~至]\s*(\d{2,3})\s*℃/.exec(ARCHTXT || ''))) temps.water = m[1] + '-' + m[2];
+    else if ((m = /水相[^。；]{0,24}?(\d{2,3})\s*℃/.exec(ARCHTXT || ''))) temps.water = m[1];
+    if ((m = /油相[^。；]{0,24}?(\d{2,3})\s*[-~至]\s*(\d{2,3})\s*℃/.exec(ARCHTXT || ''))) temps.oil = m[1] + '-' + m[2];
+    else if ((m = /油相[^。；]{0,24}?(\d{2,3})\s*℃/.exec(ARCHTXT || ''))) temps.oil = m[1];
+    return temps;
+  }
+  function importFormula(payload, silent){
+    var meta = (payload && payload.meta) || {};
+    var recipe = (payload && payload.recipe) || (payload && payload.rows) || [];
+    if (!Array.isArray(recipe) || !recipe.length) throw new Error('未找到配方成分数组');
+    archLoad();
+    state.rows = recipe.map(function(it, i){
+      var cat = String(it.cat || it.category || it.role || '');
+      var ph = archPhaseOf(it);
+      return normalizeRow({
+        id: uid(), phase: ph, name: it.name || '', inci: it.inci || '',
+        cat: cat, amt: readAmt(it), order: String((i + 1) * 10),
+        point: it.point || PHASE_POINT[ph],
+        op: it.op || defaultOp(cat, it.name, it.inci) || it.note || it.func || '',
+        remark: it.remark || it.eff || ''
+      });
+    });
+
+    var nextCode = String(meta.code || meta.formulaCode || '').trim().toUpperCase();
+    var codeChanged = nextCode && nextCode !== String(state.meta.code || '').trim().toUpperCase();
+    if (nextCode) state.meta.code = nextCode;
+    state.meta.product = meta.name || meta.product || state.meta.product || '';
+    state.meta.form = meta.form || meta.dosageForm || state.meta.form || '';
+    if (codeChanged){
+      state.meta.noSuffix = genOrderSuffix() || state.meta.noSuffix;
+      ensureLotSuffix();
+    }
+    if (meta.ph != null && String(meta.ph).trim()) state.params.phTarget = String(meta.ph);
+    state.meta.source = meta.source || state.meta.source || '配方工作台';
+
+    renderAll();
+    save();
+    if (!silent) toast('已导入配方：' + state.rows.length + ' 个成分');
+  }
+
+  function importFromCfw(silent){
+    var d = cfwRaw();
+    if (!d){ toast('未找到配方工作台配方：请先在配方工作台保存当前配方', true); return false; }
+    archLoad();
+    var temps = parsePhaseTemps();
+    state.rows = rowsFromCfw(d, temps);
+    var m = d.meta || {};
+    var code = String(m.code || '').trim().toUpperCase();
+    var codeChanged = code && code !== String(state.meta.code || '').trim().toUpperCase();
+    if (code) state.meta.code = code;
+    state.meta.product = m.name || state.meta.product || '';
+    if (m.ph != null && String(m.ph).trim()) state.params.phTarget = String(m.ph);
+    state.meta.source = '配方工作台';
+    if (codeChanged || !state.meta.noSuffix){
+      state.meta.noSuffix = genOrderSuffix() || state.meta.noSuffix;
+    }
+    ensureLotSuffix();
+    inheritParams(d, m.proc);
+    /* 温度统一：以来源配方快照为唯一事实源，参数与投料行文案保持一致 */
+    if (temps.water) { state.params.waterTemp = String(temps.water); state.paramSrc.waterTemp = 'inherit'; }
+    if (temps.oil) { state.params.oilTemp = String(temps.oil); state.paramSrc.oilTemp = 'inherit'; }
+    state.source = {
+      code: state.meta.code, product: state.meta.product, form: m.form || '',
+      ph: String(m.ph || ''),
+      syncAt: nowStr(), sig: srcSig(), arch: String(ARCHTXT || '')
+    };
+    state.dismissedSig = '';
+    audit('从配方工作台同步最新配方 / 工艺（' + state.rows.length + ' 个成分）');
+    renderAll();
+    save();
+    if (!silent) toast('已同步：' + state.rows.length + ' 个成分');
+    return true;
+  }
+
+  function diffRows(oldRows, newRows){
+    var oldMap = {}, newMap = {}, list = [];
+    oldRows.forEach(function(r){ oldMap[String(r.name || '').trim().toLowerCase()] = r; });
+    newRows.forEach(function(r){ newMap[String(r.name || '').trim().toLowerCase()] = r; });
+    Object.keys(newMap).forEach(function(k){
+      if (!k) return;
+      if (!oldMap[k]) list.push('成分新增：' + newMap[k].name);
+      else {
+        var a = oldMap[k], b = newMap[k];
+        if (Math.abs(num(a.amt) - num(b.amt)) > 0.0001) list.push('添加量变更：' + b.name + ' ' + fmt(num(a.amt),2) + '% → ' + fmt(num(b.amt),2) + '%');
+        if (normPhase(a.phase) !== normPhase(b.phase)) list.push('相别变更：' + b.name + ' ' + PHASE_LABEL[normPhase(a.phase)] + ' → ' + PHASE_LABEL[normPhase(b.phase)]);
+      }
+    });
+    Object.keys(oldMap).forEach(function(k){
+      if (k && !newMap[k]) list.push('成分移除：' + oldMap[k].name);
+    });
+    var oldArch = (state.source && state.source.arch) || '';
+    var newArch = String(ARCHTXT || '');
+    if (newArch !== oldArch){
+      /* 配方工作台不结构化存储工艺参数，温度/转速等都在标准工艺步骤文本内 */
+      list.push('标准工艺步骤 / 工艺参数已修改');
+    }
+    var oldPh = (state.source && state.source.ph) || '';
+    var d = cfwRaw();
+    var newPh = d && d.meta ? String(d.meta.ph || '') : '';
+    if (newPh && newPh !== oldPh) list.push('目标 pH 变更：' + oldPh + ' → ' + newPh);
+    return list;
+  }
+
+  var _driftTimer = null;
+  function checkDrift(){
+    if (!state.source) return;
+    archLoad();
+    var sig = srcSig();
+    if (!sig || sig === state.source.sig || sig === state.dismissedSig) return;
+    var d = cfwRaw();
+    if (!d) return;
+    var temps = parsePhaseTemps();
+    var newRows = rowsFromCfw(d, temps);
+    var list = diffRows(state.rows, newRows);
+    if (!list.length) return;
+    document.getElementById('driftList').innerHTML = list.slice(0, 30).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+    document.getElementById('driftMask').classList.add('show');
+    renderSource();
+  }
+
+  /* ---------- 导入 / 导出 ---------- */
+  function importOrder(payload){
+    if (!payload || typeof payload !== 'object') throw new Error('工单 JSON 格式不正确');
+    if (!Array.isArray(payload.rows)) return importFormula(payload);
+    state.meta = Object.assign(emptyMeta(), payload.meta || {});
+    state.params = Object.assign({}, DEFAULT_PARAMS, payload.params || {});
+    state.paramSrc = payload.paramSrc || {};
+    state.phaseCtl = Object.assign({}, PHASE_CTL, payload.phaseCtl || {});
+    state.rows = payload.rows.map(normalizeRow);
+    state.source = payload.source || null;
+    state.status = STEPS.indexOf(payload.status) >= 0 ? payload.status : 'draft';
+    state.signs = payload.signs || {};
+    state.audit = Array.isArray(payload.audit) ? payload.audit : [];
+    state.deviationAck = !!payload.deviationAck;
+    renderAll();
+    save();
+  }
+  function readJSONFile(file){
+    return new Promise(function(resolve, reject){
+      var fr = new FileReader();
+      fr.onload = function(){
+        try { resolve(JSON.parse(String(fr.result))); }
+        catch (e) { reject(new Error('JSON 解析失败')); }
+      };
+      fr.onerror = function(){ reject(new Error('文件读取失败')); };
+      fr.readAsText(file, 'utf-8');
+    });
+  }
+  function exportJSON(){
+    var data = JSON.stringify({
+      __tool:'sample-order', version:2, meta: state.meta, rows: state.rows, params: state.params,
+      paramSrc: state.paramSrc, phaseCtl: state.phaseCtl, source: state.source,
+      status: state.status, signs: state.signs, audit: state.audit, deviationAck: state.deviationAck
+    }, null, 2);
+    var blob = new Blob([data], { type:'application/json;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (orderFull() || 'sample-order') + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    audit('导出工单 JSON');
+    save();
+    toast('已导出工单 JSON');
+  }
+
+  /* ---------- PDF / 打印 ---------- */
+  function pdfBlocker(){
+    if (!String(state.meta.batch || '').trim()) return '打样批量为必填项，请先填写批量。';
+    var sum = state.rows.reduce(function(a, r){ return a + num(r.amt); }, 0);
+    if (Math.abs(sum - 100) > DEV_THRESHOLD && !state.deviationAck){
+      return '合计偏差 ' + (sum - 100 >= 0 ? '+' : '') + fmt(sum - 100, 2) + '%，超过 ±' + DEV_THRESHOLD + '%，请先勾选「已知偏差仍导出」。';
+    }
+    return '';
+  }
+  function printInfoBlock(){
+    var code = splitCode(state.meta.code);
+    var rows = [
+      ['工单编号', orderFull() || '—'],
+      ['批次号', lotFull() || '—'],
+      ['产品名称', state.meta.product || '—'],
+      ['关联配方编号', (code.main || '—') + (code.badge ? ' · ' + code.badge : '')],
+      ['剂型', state.meta.form || '—'],
+      ['打样批量', batchGrams() ? fmt(batchGrams(),2) + ' g' : '—'],
+      ['生产类型', state.meta.mode || '—'],
+      ['下单日期', state.meta.date || '—'],
+      ['导出时间', state.meta.exportAt || nowStr()],
+      ['当前状态', STEP_LABEL[state.status] || '草稿'],
+      ['配方来源', state.meta.source || '—'],
+      ['合计添加量', fmt(state.rows.reduce(function(a,r){return a+num(r.amt);},0),2) + '%']
+    ];
+    return '<div class="pblock"><h4>工单信息</h4><div class="pinfo">' + rows.map(function(x){
+      return '<div>' + esc(x[0]) + '：<b>' + esc(x[1]) + '</b></div>';
+    }).join('') + '</div></div>';
+  }
+  function printPhaseBlocks(){
+    var groups = groupedRows();
+    if (!groups.length) return '<div class="pblock">暂无投料行</div>';
+    return groups.map(function(g){
+      var sub = g.rows.reduce(function(a,r){ return a + num(r.amt); }, 0);
+      var head = '<tr class="grp"><td colspan="8">' + PHASE_LABEL[g.phase] + ' · 项数 ' + g.rows.length
+        + ' · 本相小计 ' + fmt(sub,2) + '%<br><span class="ctl">控制条件：' + esc(state.phaseCtl[g.phase] || '') + '</span></td></tr>';
+      var body = g.rows.map(function(r, i){
+        return '<tr>'
+          + '<td class="c">' + (i+1) + '</td>'
+          + '<td>' + esc(r.name) + (r.inci ? '<br><span style="color:#555">' + esc(r.inci) + '</span>' : '') + '</td>'
+          + '<td>' + esc(r.cat) + '</td>'
+          + '<td class="c">' + (r.amt ? fmt(num(r.amt),2) + '%' : '—') + '</td>'
+          + '<td class="c">' + (qtyText(r) === '—' ? '—' : qtyText(r) + ' g') + '</td>'
+          + '<td>' + esc(r.point) + '</td>'
+          + '<td>' + esc(r.op) + '</td>'
+          + '<td>' + esc(r.remark) + '</td>'
+          + '</tr>';
+      }).join('');
+      return '<div class="pblock"><table class="pt"><thead><tr>'
+        + '<th style="width:26px">顺序</th><th>原料 / INCI</th><th style="width:66px">类别 / 作用</th>'
+        + '<th style="width:42px">添加量</th><th style="width:48px">投料量</th><th style="width:70px">加入时点 / 温度</th>'
+        + '<th>投料操作</th><th style="width:56px">备注</th></tr></thead><tbody>'
+        + head + body + '</tbody></table></div>';
+    }).join('');
+  }
+  function printParamBlock(){
+    var list = visibleParams();
+    if (!list.length) return '';
+    return '<div class="pblock"><h4>工艺参数</h4><table class="pt"><tbody>'
+      + list.map(function(p){
+        var m = PARAM_META[p];
+        var src = state.paramSrc[p] === 'inherit' ? '继承配方' : (state.paramSrc[p] === 'manual' ? '手动修改' : '默认');
+        return '<tr><td style="width:90px">' + m.label + '</td><td>' + esc(state.params[p]) + (m.unit ? ' ' + m.unit : '') + '</td><td style="width:70px">' + src + '</td></tr>';
+      }).join('')
+      + '</tbody></table></div>';
+  }
+  function printSignBlock(){
+    var roles = [['rnd','配方工程师'], ['prod','生产负责人'], ['qa','质量负责人']];
+    return '<div class="pblock"><h4>三方签署</h4><div class="psign">'
+      + roles.map(function(x){
+        var sg = state.signs[x[0]];
+        return '<div class="box"><div class="t">' + x[1] + ' 复核 / 日期</div>'
+          + (sg && sg.at ? esc(sg.name) + ' · ' + esc(sg.at) : '') + '</div>';
+      }).join('')
+      + '</div><div class="pnote">本工单为打样草案，不构成生产放行依据。投产前必须由配方工程师逐项复核投料量与工艺参数，并完成防腐挑战测试及稳定性验证，合格后方可投产。</div></div>';
+  }
+
+  function buildPrint(){
+    var root = document.getElementById('printRoot');
+    var measure = document.getElementById('printMeasure');
+    root.innerHTML = '';
+    measure.innerHTML = '';
+    var mm = measure.offsetWidth / 186 || 3.7795;
+    var pageH = Math.round(273 * mm) - 30 - 24;
+    var blocks = [printInfoBlock()].concat(printPhaseBlocks()).concat([printParamBlock(), printSignBlock()]);
+
+    var pages = [[]], used = 0;
+    blocks.forEach(function(html){
+      if (!html) return;
+      measure.innerHTML = '<div style="width:186mm">' + html + '</div>';
+      var h = measure.firstChild.offsetHeight + 8;
+      if (used > 0 && used + h > pageH){
+        pages.push([]);
+        used = 0;
+      }
+      pages[pages.length - 1].push(html);
+      used += h;
+    });
+
+    var total = pages.length;
+    var codeFull = [orderFull(), lotFull()].filter(Boolean).join(' / ');
+    root.innerHTML = pages.map(function(pg, i){
+      return '<div class="print-page">'
+        + '<div class="pg-hd"><span class="l">工单号：' + esc(orderFull() || '—') + '</span>'
+        + '<span>打样生产指令单 · ' + esc(state.meta.date || todayStr()) + '</span></div>'
+        + '<div class="pg-bd">' + pg.join('') + '</div>'
+        + '<div class="pg-ft"><span>完整编号：' + esc(codeFull || '—') + '</span>'
+        + '<span>第 ' + (i + 1) + ' 页 / 共 ' + total + ' 页</span></div>'
+        + '</div>';
+    }).join('');
+    measure.innerHTML = '';
+  }
+  function defaultPdfName(){
+    var code = orderFull() || 'sample-order';
+    var d = new Date();
+    var ymd = d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate());
+    return code + '_打样工单_' + ymd + '.pdf';
+  }
+  function exportPrint(){
+    /* 走系统打印 / 另存为 PDF；不在纸张上留下任何调试文案 */
+    var block = pdfBlocker();
+    if (block){ toast(block, true); return; }
+    state.meta.exportAt = nowStr();
+    audit('打印工单');
+    save();
+    buildPrint();
+    setTimeout(function(){ try { window.print(); } catch (e) { toast('打印失败：' + e.message, true); } }, 120);
+  }
+  function exportPDFDirect(){
+    /* 经桥接调主进程 printToPDF，一键生成 PDF 文件；桥接不可用时降级 window.print */
+    var block = pdfBlocker();
+    if (block){ toast(block, true); return; }
+    state.meta.exportAt = nowStr();
+    audit('直接导出工单 PDF');
+    save();
+    buildPrint();
+    document.body.classList.add('pdf-exporting');
+    var bridge = window.sbBridge;
+    if (bridge && typeof bridge.printToPdf === 'function'){
+      toast('正在生成 PDF…');
+      bridge.printToPdf({ filename: defaultPdfName() }).then(function(res){
+        document.body.classList.remove('pdf-exporting');
+        if (res && res.savedPath) toast('已导出：' + res.savedPath);
+        else exportPrint();
+      }).catch(function(err){
+        document.body.classList.remove('pdf-exporting');
+        toast('直接导出失败，改用打印：' + (err && err.message || err), true);
+        exportPrint();
+      });
+    } else {
+      document.body.classList.remove('pdf-exporting');
+      toast('未检测到工作台桥接，改用系统打印（可选「另存为 PDF」）');
+      exportPrint();
+    }
+  }
+  function openPreview(){
+    var block = pdfBlocker();
+    if (block){ toast(block, true); return; }
+    buildPrint();
+    document.getElementById('previewBody').innerHTML = document.getElementById('printRoot').innerHTML;
+    document.getElementById('previewMask').classList.add('show');
+  }
+  function closePreview(){
+    document.getElementById('previewMask').classList.remove('show');
+    document.getElementById('previewBody').innerHTML = '';
+  }
+  window.addEventListener('afterprint', function(){
+    setTimeout(function(){ document.getElementById('printRoot').innerHTML = ''; }, 300);
+  });
+
+  /* ---------- 交互 ---------- */
+  function openWorkbench(){
+    try {
+      if (window.sbBridge && typeof window.sbBridge.openTool === 'function'){
+        window.sbBridge.openTool('formula-workbench');
+      } else {
+        toast('请在工作台内打开配方工作台', true);
+      }
+    } catch (e) { toast('跳转失败：' + e.message, true); }
+  }
+  function copyText(text, okMsg){
+    if (!text){ toast('没有可复制的内容', true); return; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ toast(okMsg || '已复制'); }, function(){ fallbackCopy(text, okMsg); });
+        return;
+      }
+    } catch (e) { /* 走兜底 */ }
+    fallbackCopy(text, okMsg);
+  }
+  function fallbackCopy(text, okMsg){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast(okMsg || '已复制'); }
+    catch (e) { toast('复制失败，请手动选择', true); }
+    ta.remove();
+  }
+  function findRow(id){
+    for (var i = 0; i < state.rows.length; i++){
+      if (state.rows[i].id === id) return state.rows[i];
+    }
+    return null;
+  }
+  function moveRow(id, dir){
+    var row = findRow(id);
+    if (!row) return;
+    var ph = normPhase(row.phase);
+    var same = state.rows.filter(function(r){ return normPhase(r.phase) === ph; })
+      .sort(function(a,b){ return (Number(a.order)||0) - (Number(b.order)||0); });
+    var idx = same.indexOf(row);
+    var swap = same[idx + dir];
+    if (!swap) return;
+    var a = Number(row.order) || 0, b = Number(swap.order) || 0;
+    row.order = String(b);
+    swap.order = String(a);
+    renderTable();
+    save();
+  }
+  function setStatus(next){
+    if (STEPS.indexOf(next) !== STEPS.indexOf(state.status) + 1){ toast('状态只能按 草稿 → 已下达 → 已打样 → 已归档 顺序流转', true); return; }
+    if (next !== 'draft' && !signedAll()){ toast('三方未全部签署，状态只能保持草稿', true); return; }
+    var from = state.status;
+    state.status = next;
+    audit('状态变更：' + STEP_LABEL[from] + ' → ' + STEP_LABEL[next]);
+    renderStatus();
+    save();
+    toast('状态已更新为「' + STEP_LABEL[next] + '」');
+  }
+  function doSign(role){
+    var input = document.querySelector('[data-sign="' + role + '"]');
+    var name = input ? String(input.value || '').trim() : '';
+    if (!name){ toast('请先填写签署人姓名', true); return; }
+    var label = role === 'rnd' ? '配方工程师' : (role === 'prod' ? '生产负责人' : '质量负责人');
+    state.signs[role] = { name: name, at: nowStr() };
+    audit(label + '签署：' + name);
+    renderStatus();
+    save();
+    toast(label + '已签署');
+  }
+
+  function bind(){
+    document.getElementById('metaWrap').addEventListener('input', function(e){
+      var k = e.target.getAttribute('data-meta');
+      if (!k) return;
+      state.meta[k] = e.target.value;
+      if (k === 'batch' || k === 'batchUnit' || k === 'density'){
+        renderTable();
+      }
+      if (k === 'batchUnit'){
+        /* 切换 ml 时显示密度字段，默认 1.00 */
+        if (state.meta.batchUnit === 'ml' && !String(state.meta.density).trim()) state.meta.density = '1.00';
+        var df = document.getElementById('densityField');
+        if (df) df.style.display = (state.meta.batchUnit === 'ml') ? '' : 'none';
+      }
+      if (k === 'code'){
+        /* 输入框只承载主码；若用户直接贴入完整编号，则以其末段作为后缀徽章 */
+        var typed = String(e.target.value || '').trim().toUpperCase();
+        var own = splitCode(typed);
+        var badge = own.badge || splitCode(state.meta.code).badge;
+        var main = own.badge ? own.main : typed;
+        state.meta.code = main + (badge ? '-' + badge : '');
+        var cb = document.getElementById('codeBadge');
+        if (badge){ cb.hidden = false; cb.textContent = badge; } else { cb.hidden = true; }
+      }
+      if (k === 'product' || k === 'form' || k === 'code') renderSource();
+      recalc();
+      save();
+    });
+    document.getElementById('metaWrap').addEventListener('focusin', function(e){
+      if (e.target.getAttribute && e.target.getAttribute('data-meta') === 'code'){
+        e.target.dataset.prevCode = state.meta.code || '';
+      }
+    });
+    document.getElementById('metaWrap').addEventListener('change', function(e){
+      var k = e.target.getAttribute('data-meta');
+      if (k === 'code'){
+        state.meta.code = String(state.meta.code || '').trim().toUpperCase();
+        var mainBefore = splitCode(e.target.dataset.prevCode || '').main;
+        var mainNow = splitCode(state.meta.code).main;
+        /* 只有主码真的变了才重新编号，避免仅修改大小写或后缀就跳号 */
+        if (!state.meta.noSuffix || mainBefore !== mainNow) state.meta.noSuffix = genOrderSuffix() || state.meta.noSuffix;
+        ensureLotSuffix();
+        renderMeta();
+        renderSource();
+        renderTable();
+        save();
+      }
+      if (k === 'batchUnit' || k === 'batch') renderParams();
+    });
+
+    document.querySelector('.toolbar').addEventListener('click', function(e){
+      var btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.id === 'btnPDF') exportPDFDirect();
+      if (btn.id === 'btnPreview') openPreview();
+      if (btn.id === 'btnExpJSON') exportJSON();
+      if (btn.id === 'btnClear') clearAll();
+    });
+
+    document.getElementById('btnAddRow').addEventListener('click', function(){
+      var last = state.rows.slice().sort(function(a,b){ return (Number(a.order)||0) - (Number(b.order)||0); }).slice(-1)[0];
+      state.rows.push(normalizeRow({
+        id: uid(), phase:'unk', name:'', inci:'', cat:'', amt:'',
+        order: String(last ? (Number(last.order) || 0) + 10 : 10),
+        point: PHASE_POINT.unk, op:'', remark:''
+      }));
+      renderTable();
+      save();
+    });
+
+    var tbody = document.getElementById('tbody');
+    tbody.addEventListener('input', function(e){
+      var ctl = e.target.getAttribute && e.target.getAttribute('data-ctl');
+      if (ctl){
+        state.phaseCtl[ctl] = e.target.value;
+        save();
+        return;
+      }
+      if (e.target.tagName !== 'INPUT') return;
+      var tr = e.target.closest('tr[data-id]');
+      if (!tr) return;
+      var row = findRow(tr.getAttribute('data-id'));
+      var field = e.target.getAttribute('data-field');
+      if (!row || !field) return;
+      row[field] = e.target.value;
+      if (field === 'point' || field === 'op' || field === 'remark'){
+        e.target.setAttribute('title', e.target.value);
+      }
+      if (field === 'amt'){
+        var td = tr.querySelector('.qty');
+        if (td) td.innerHTML = qtyText(row) + '<span class="u">g</span>';
+      }
+      recalc();
+      save();
+    });
+    tbody.addEventListener('click', function(e){
+      var del = e.target.getAttribute && e.target.getAttribute('data-del');
+      if (del){
+        state.rows = state.rows.filter(function(r){ return r.id !== del; });
+        renderTable();
+        save();
+        return;
+      }
+      var mv = e.target.getAttribute && e.target.getAttribute('data-move');
+      if (mv){
+        moveRow(e.target.getAttribute('data-id'), mv === 'up' ? -1 : 1);
+      }
+    });
+
+    document.getElementById('paramWrap').addEventListener('input', function(e){
+      var k = e.target.getAttribute('data-param');
+      if (!k) return;
+      state.params[k] = e.target.value;
+      state.paramSrc[k] = 'manual';
+      save();
+      renderParams();
+      recalc();
+    });
+    document.getElementById('btnResetParams').addEventListener('click', resetParams);
+
+    document.getElementById('devBar').addEventListener('change', function(e){
+      if (e.target && e.target.id === 'devAck'){
+        state.deviationAck = !!e.target.checked;
+        save();
+      }
+    });
+    document.getElementById('devBar').addEventListener('click', function(e){
+      var go = e.target.getAttribute && e.target.getAttribute('data-gofw');
+      if (go) openWorkbench();
+    });
+
+    document.getElementById('btnSyncSrc').addEventListener('click', function(){ importFromCfw(false); });
+    document.getElementById('btnBackFw').addEventListener('click', openWorkbench);
+
+    document.getElementById('flowActions').addEventListener('click', function(e){
+      var next = e.target.getAttribute && e.target.getAttribute('data-flow');
+      if (next) setStatus(next);
+    });
+    document.getElementById('signWrap').addEventListener('click', function(e){
+      var role = e.target.getAttribute && e.target.getAttribute('data-dosign');
+      if (role) doSign(role);
+    });
+
+    document.getElementById('metaWrap').addEventListener('click', function(e){
+      var t = e.target;
+      if (!t.classList || !t.classList.contains('copy')) return;
+      var what = t.getAttribute('data-copy');
+      if (what === 'code') copyText(state.meta.code, '已复制完整编号');
+      if (what === 'order') copyText(orderFull(), '已复制完整编号');
+      if (what === 'lot') copyText(lotFull(), '已复制完整编号');
+      t.classList.add('copied');
+      var oldText = t.textContent;
+      t.textContent = '已复制';
+      setTimeout(function(){ t.classList.remove('copied'); t.textContent = oldText; }, 1200);
+    });
+
+    var fileFormula = document.getElementById('fileFormula');
+    document.getElementById('btnImpFormula').addEventListener('click', function(){ fileFormula.click(); });
+    fileFormula.addEventListener('change', function(e){
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      readJSONFile(f).then(function(payload){
+        importFormula(payload);
+        toast('已导入配方：' + state.rows.length + ' 个成分');
+      }).catch(function(err){
+        toast('导入失败：' + err.message, true);
+      }).then(function(){ e.target.value = ''; });
+    });
+
+    var fileOrder = document.getElementById('fileOrder');
+    document.getElementById('btnImpOrder').addEventListener('click', function(){ fileOrder.click(); });
+    fileOrder.addEventListener('change', function(e){
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      readJSONFile(f).then(function(payload){
+        importOrder(payload);
+        toast('已导入工单：' + state.rows.length + ' 个成分');
+      }).catch(function(err){
+        toast('导入失败：' + err.message, true);
+      }).then(function(){ e.target.value = ''; });
+    });
+
+    document.getElementById('driftSync').addEventListener('click', function(){
+      document.getElementById('driftMask').classList.remove('show');
+      importFromCfw(false);
+    });
+    document.getElementById('driftIgnore').addEventListener('click', function(){
+      state.dismissedSig = srcSig();
+      save();
+      document.getElementById('driftMask').classList.remove('show');
+      renderSource();
+    });
+    document.getElementById('previewClose').addEventListener('click', closePreview);
+    document.getElementById('previewPrint').addEventListener('click', function(){ closePreview(); exportPrint(); });
+    document.getElementById('previewDirect').addEventListener('click', function(){ closePreview(); exportPDFDirect(); });
+  }
+
+  function clearAll(){
+    if (!window.confirm('清空当前工单？本机已保存的草稿也会一并清除。')) return;
+    state.meta = emptyMeta();
+    state.rows = [];
+    state.params = Object.assign({}, DEFAULT_PARAMS);
+    state.paramSrc = {};
+    state.phaseCtl = Object.assign({}, PHASE_CTL);
+    state.source = null;
+    state.status = 'draft';
+    state.signs = {};
+    state.audit = [];
+    state.deviationAck = false;
+    state.dismissedSig = '';
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    renderAll();
+    toast('已清空');
+  }
+
+  function readHashPayload(){
+    var hash = location.hash || '';
+    var idx = hash.indexOf('sb=');
+    if (idx < 0) return null;
+    try { return JSON.parse(decodeURIComponent(hash.slice(idx + 3))); }
+    catch (e) {
+      console.error('[SkinBuddy] 联动数据解析失败', e);
+      toast('联动数据解析失败：hash 数据无法解码或 JSON 格式不正确', true);
+      return null;
+    }
+  }
+  function applyHashPayload(){
+    try {
+      var payload = readHashPayload();
+      if (!payload) return false;
+      importFormula(payload);
+      if (!state.meta.noSuffix) state.meta.noSuffix = genOrderSuffix() || 'SO01';
+      ensureLotSuffix();
+      renderAll();
+      save();
+      toast('已接收配方：' + state.rows.length + ' 个成分');
+      return true;
+    } catch (err) {
+      toast('联动数据解析失败：' + err.message, true);
+      return false;
+    } finally {
+      if ((location.hash || '').indexOf('sb=') >= 0){
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      }
+    }
+  }
+
+  function boot(){
+    var restored = restore();
+    var hasHash = (location.hash || '').indexOf('sb=') >= 0;
+    var applied = hasHash ? applyHashPayload() : false;
+
+    if (!applied){
+      if (restored){
+        renderAll();
+      } else {
+        state.meta.noSuffix = genOrderSuffix() || 'SO01';
+        ensureLotSuffix();
+        renderAll();
+        save();
+      }
+    }
+
+    bind();
+    window.addEventListener('hashchange', applyHashPayload);
+    /* 从配方工作台切回时重新比对来源快照：窗口获焦 / 页面可见 / storage 变更 */
+    window.addEventListener('focus', function(){ setTimeout(checkDrift, 120); });
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(checkDrift, 120); });
+    window.addEventListener('storage', function(){ setTimeout(checkDrift, 120); });
+    setTimeout(checkDrift, 350);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
