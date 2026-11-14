@@ -88,3 +88,5 @@ if (process.contextIsolated) {
   // 非隔离模式（仅调试用）直接挂全局
   ;(window as unknown as Record<string, unknown>).sbBridge = bridge
 }
+
+console.log('[WorkbenchBridge] exposed keys:', Object.keys(bridge))

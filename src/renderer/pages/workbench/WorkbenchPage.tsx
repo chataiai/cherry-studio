@@ -185,10 +185,13 @@ export default function WorkbenchPage() {
 
       if (request?.method === 'printToPdf') {
         const args = request.args as { filename?: string } | undefined
-        // webview.printToPDF 返回 Node Buffer（renderer 中可直接 toString）
         void (
           webview as unknown as {
-            printToPDF: (opts: { printBackground: boolean; pageSize: string; marginsType: number }) => Promise<Buffer>
+            printToPDF: (opts: {
+              printBackground: boolean
+              pageSize: string
+              marginsType: number
+            }) => Promise<Uint8Array>
           }
         )
           .printToPDF({
@@ -196,12 +199,16 @@ export default function WorkbenchPage() {
             pageSize: 'A4',
             marginsType: 0
           })
-          .then((buf: Buffer) =>
-            window.api.workbench.savePdf({
-              dataBase64: buf.toString('base64'),
+          .then((buf) => {
+            let binary = ''
+            for (let offset = 0; offset < buf.length; offset += 0x8000) {
+              binary += String.fromCharCode(...buf.subarray(offset, offset + 0x8000))
+            }
+            return window.api.workbench.savePdf({
+              dataBase64: btoa(binary),
               defaultName: args?.filename || 'sample-order.pdf'
             })
-          )
+          })
           .then((data: { savedPath: string }) => respond(id, { ok: true, data }))
           .catch((error: unknown) => {
             logger.error('Workbench bridge printToPdf failed', { requestId: id, error })

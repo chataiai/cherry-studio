@@ -318,35 +318,35 @@ const api = {
         }
       }
       throw new Error('Invalid IpcApi result')
-    }
-  },
-  /** Save a base64-encoded PDF buffer to a user-chosen path. */
-  savePdf: async (payload: { dataBase64: string; defaultName: string }): Promise<{ savedPath: string }> => {
-    const result = await ipcApi.request('workbench.save_pdf', payload)
-    if (typeof result !== 'object' || result === null || !('ok' in result)) {
+    },
+    /** Save a base64-encoded PDF buffer to a user-chosen path. */
+    savePdf: async (payload: { dataBase64: string; defaultName: string }): Promise<{ savedPath: string }> => {
+      const result = await ipcApi.request('workbench.save_pdf', payload)
+      if (typeof result !== 'object' || result === null || !('ok' in result)) {
+        throw new Error('Invalid IpcApi result')
+      }
+      if (result.ok === true && 'data' in result) {
+        return result.data as { savedPath: string }
+      }
+      if (result.ok === false && 'error' in result) {
+        const error = result.error
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          typeof error.code === 'string' &&
+          'message' in error &&
+          typeof error.message === 'string'
+        ) {
+          throw IpcError.fromJSON({
+            code: error.code,
+            message: error.message,
+            data: 'data' in error ? error.data : undefined
+          })
+        }
+      }
       throw new Error('Invalid IpcApi result')
     }
-    if (result.ok === true && 'data' in result) {
-      return result.data as { savedPath: string }
-    }
-    if (result.ok === false && 'error' in result) {
-      const error = result.error
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'code' in error &&
-        typeof error.code === 'string' &&
-        'message' in error &&
-        typeof error.message === 'string'
-      ) {
-        throw IpcError.fromJSON({
-          code: error.code,
-          message: error.message,
-          data: 'data' in error ? error.data : undefined
-        })
-      }
-    }
-    throw new Error('Invalid IpcApi result')
   },
   // IpcApi RPC channel — generic forwarder; the typed facade lives in src/renderer/ipc
   ipcApi
@@ -366,5 +366,7 @@ if (process.contextIsolated) {
   window.electron = electronAPI
   window.api = api
 }
+
+console.log('[Preload] Workbench API keys:', Object.keys(api.workbench))
 
 export type WindowApiType = typeof api

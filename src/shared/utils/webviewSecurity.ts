@@ -3,7 +3,8 @@ export const WebviewSecurityProfile = {
   AgentBrowser: 'agent-browser',
   AgentDevPreview: 'agent-dev-preview',
   AgentHtmlArtifact: 'agent-html-artifact',
-  HtmlArtifactPreview: 'html-artifact-preview'
+  HtmlArtifactPreview: 'html-artifact-preview',
+  WorkbenchTool: 'workbench-tool'
 } as const
 
 export type WebviewSecurityProfile = (typeof WebviewSecurityProfile)[keyof typeof WebviewSecurityProfile]
@@ -13,7 +14,8 @@ export const WEBVIEW_SECURITY_PARTITIONS = {
   [WebviewSecurityProfile.MiniApp]: 'persist:webview',
   [WebviewSecurityProfile.AgentDevPreview]: 'agent-dev-preview',
   [WebviewSecurityProfile.AgentHtmlArtifact]: 'agent-html-artifact',
-  [WebviewSecurityProfile.HtmlArtifactPreview]: 'html-artifact-preview'
+  [WebviewSecurityProfile.HtmlArtifactPreview]: 'html-artifact-preview',
+  [WebviewSecurityProfile.WorkbenchTool]: 'persist:workbench-tool'
 } as const satisfies Record<WebviewSecurityProfile, string>
 
 export type WebviewSecurityPartition = (typeof WEBVIEW_SECURITY_PARTITIONS)[WebviewSecurityProfile]

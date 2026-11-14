@@ -1,5 +1,46 @@
 # CHANGES
 
+## v1.2.5 补四 · 打样工单实战验收修复批次（2026-11-15）
+
+> 范围：`resources/tools/sample-order.html` 与工作台 PDF / webview 桥接；配方工作台与配方导出板块本批未改。仅出 `win-unpacked`，未刷新 `latest.yml`、未生成正式 setup。
+
+### Bug-1（P0）温度解析与来源一致
+- `parsePhaseTemps()` 按相名归属步骤文本，优先绑定该相「加热至」温度；后续「降温至」不再错作加热温度，多相温度不串相
+- 行文案动作与提取来源一致；无「加热至」时取该相首个温度并标注「取自工艺文本」，完全无温度则留空并提示，不编造
+- 兼容半角 / 全角连接符与 `℃ / °C`；未调整建议阈值、未硬编码本案温度
+
+### Bug-2（P0）PDF 桥接与真实文件
+- 三处键名固定为 guest `printToPdf` → renderer `window.api.workbench.savePdf` → 主进程 `workbench.save_pdf`；修正 `savePdf` 在 preload 中的所属层级
+- `MainWindowService` 对本地工作台 webview 固定注入 `resolveBridgePreload()` 并打印实际路径；启动输出主窗口与 guest bridge 键清单
+- 修复真机验收新发现的字节编码问题：`webview.printToPDF()` 返回 `Uint8Array`，renderer 改为分块二进制字符串 + `btoa`，不再误用 Node `Buffer.toString('base64')` 生成损坏 PDF
+- 保留应用内预览、原生保存对话框及桥接失败后的打印降级与留痕
+
+### Bug-3 / Bug-4（P1）签署、状态与只读
+- 三方有效签齐后即时允许下达；草稿 → 已下达 → 已打样 → 已归档顺序解锁，状态变更全部留痕
+- 任一签署后变更投料行、添加量、投料量、批量、密度或工艺参数，全部已有签名灰显作废并禁止下达；重新签署后方可继续
+- 已下达起整单只读；退回草稿恢复编辑、签名全部作废并入留痕；操作人为空时不显示「未署名·」
+
+### 改进-5 / Bug-6 单位与 PDF 版式
+- 打样批量单位顺序改为 `ml / g / kg`
+- 兜底打印与直导共用自然流式打印 DOM：首页紧跟投料表，每页单套页眉页脚且页脚沉底；相组优先不拆页，超长相组允许行级拆分、重复列头并标「相名（续）」
+- 页眉工单号与页脚编号均使用等宽字体；温度区间、数值与单位 nowrap；两段免责声明完整，签署区保留
+
+### 验证与证据
+- 工具 smoke：`node .verify/v125/smoke-sample-order.mjs` → **48/48**；含 Bug-1 A～E、D2 与相别 / 小计 / 投料量回归，及真实 Chromium 普通 PDF、5 页超长相组 PDF（重复列头、相名（续）、每页页眉页脚、两段免责声明）
+- preload 契约：`node node_modules/vitest/vitest.mjs run --project preload src/preload/__tests__/preload.test.ts --silent` → **12/12**
+- 生产真机：`node .verify/v125/live-acceptance.mjs` → **29/29，completed=true**；使用真实默认 profile 的完整副本，仅通过生产 UI 控件与真实桥事件验收，未注入假业务数据
+- 真机温度链：工作台保存工艺 → 工单来源更新仅列工艺步骤 / 参数 → 同步后水相参数及 9 行均为 `加热至 70-80℃`，红色误警 0，同步留痕更新
+- 真机 PDF：应用内预览 → 原生保存对话框 → `CHR-NJ-2603-F03-SO01_打样工单_20261115.pdf`；2 页、213094 字节，SHA256 `D0F646E80DE6A6156EE82384EC7206297093BE44891E3740684C769B8807B04B`；每页单套页眉页脚、页脚沉底、等宽页眉、两段免责声明完整、首页含投料表，无 toast / 降级文字
+- 真机状态链：三签、签后改批量作废并禁下达、重签、下达、只读、已打样、已归档、退回草稿全部通过
+- 铁律 14：精确含量需求本地拦截，真实桥事件 `0`、主进程外发日志 `11 → 11`；普通提问真实返回 2297 字，桥事件 `1`、外发日志 `11 → 12`，载荷无精确百分比
+- 最新 `app.asar` 已解包搜索，`savePdf / printToPdf / workbench.save_pdf` 与 renderer `printToPDF` 均命中；证据 `.verify/v125/asar-bridge-evidence.txt`、`51-production-console.png`、`52-production-guest-console.png`
+- `resources/tools/sample-order.html` 与包内副本 SHA256 均为 `743A665E53E5E1BC8FF208B073B4BD1D2A29ADACC31F63B815F698182E751713`
+- `dist/win-unpacked/SkinBuddy Studio.exe`：FileVersion `1.2.5`，LastWriteTime `2026-11-15 01:05:11.403 +08:00`，SHA256 `80A66BE53944AB492376E9EA4139DC6968F22EE51269B379D317AF4362A6C219`
+
+### 未做 / 手动项
+- 未刷新 `latest.yml`（仍为 2026-11-13 21:23 旧文件）、未生成正式 setup / portable
+- 原件仓由用户手动同步：`Copy-Item d:\dev\skinbuddy\resources\tools\sample-order.html D:\SkinBuddy-Tools\sample-order.html.html -Force`，核对上述源文件 SHA256
+
 ## v1.2.5 补三 · 打样工单实战验收修复（2026-11-14）
 
 > 范围：仅 `resources/tools/sample-order.html` + 工作台桥接（`printToPdf`）；配方工作台 / 配方导出继续冻结。未刷新 `latest.yml`、未出正式 setup。

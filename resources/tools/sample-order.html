@@ -109,6 +109,10 @@ body{
 .sign-box input{flex:1;min-width:0;height:32px;border:1px solid transparent;background:#fff;border-radius:8px;padding:0 9px;font-family:inherit;font-size:12.5px;outline:none}
 .sign-box input:focus{border-color:var(--brand)}
 .sign-box .done{font-size:12px;color:var(--brand);margin-top:7px}
+.sign-box.invalid{background:#F0F0F2}
+.sign-box.invalid .done{color:var(--t3)}
+.sign-box .invalid-note{font-size:12px;color:var(--danger);margin:6px 0}
+.sign-box input:disabled{background:var(--soft);color:var(--t3)}
 
 /* ---------- 投料表 ---------- */
 .tbl-wrap{overflow-x:auto}
@@ -179,8 +183,9 @@ table.bt tr.grp td{background:#FAFCFB;border-top:2px solid var(--brand-soft);bor
 .pfield.hot{background:var(--brand-soft)}
 .pfield.hot input{color:var(--brand)}
 .pfield .src{position:absolute;right:9px;top:8px;font-size:10px;padding:1px 6px;border-radius:999px;background:#fff;color:var(--t3)}
-.pfield .src.inherit{color:#1D6FA8;background:#EAF3FA}
+.pfield .src.inherit,.pfield .src.text{color:#1D6FA8;background:#EAF3FA}
 .pfield .src.manual{color:var(--brand);background:#fff}
+.pfield .src.missing{color:#7A5B00;background:#FFF8E6}
 .pfield.bad{box-shadow:0 0 0 1px var(--danger) inset}
 .pfield .tip{font-size:10.5px;color:var(--danger);margin-top:3px;line-height:1.3}
 
@@ -217,20 +222,22 @@ table.bt tr.grp td{background:#FAFCFB;border-top:2px solid var(--brand-soft);bor
 .modal ul{margin:0 0 14px;padding-left:20px;font-size:12.5px;color:var(--t2);line-height:1.9;max-height:220px;overflow:auto}
 .modal .acts{display:flex;justify-content:flex-end;gap:10px}
 
-/* ---------- 打印 ---------- */
+/* ---------- 打印：单一流式文档，页眉页脚由打印引擎在每页重复 ---------- */
 #printRoot{display:none}
-#printMeasure{position:absolute;left:-9999px;top:0;width:186mm;visibility:hidden}
-/* 直接导出 PDF（webview.printToPDF）时强制按打印版式渲染，避免屏幕 UI 进入纸张 */
-body.pdf-exporting .wrap, body.pdf-exporting .no-print, body.pdf-exporting #toast, body.pdf-exporting .modal-mask{display:none!important}
+#printMeasure{position:absolute;left:-10000px;top:0;width:186mm;visibility:hidden}
+body.pdf-exporting .wrap,body.pdf-exporting .no-print,body.pdf-exporting #toast,body.pdf-exporting .modal-mask{display:none!important}
 body.pdf-exporting #printRoot{display:block}
 body.pdf-exporting{background:#fff}
-.print-page{height:273mm;display:flex;flex-direction:column}
-#previewBody .print-page{height:auto;width:186mm;margin:0 auto 10px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.12);padding:0}
-.pg-hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.2px solid #000;padding-bottom:4px;font-size:10px;color:#333;height:30px}
+.print-sheet{position:relative;width:186mm;margin:0 auto;background:#fff;border-collapse:collapse;border-spacing:0}
+.print-sheet>thead>tr>th,.print-sheet>tfoot>tr>td,.print-sheet>tbody>tr>td{padding:0;border:0;text-align:left;font-weight:400}
+#previewBody .print-sheet{box-shadow:0 2px 12px rgba(0,0,0,.12);padding:8mm 6mm}
+.pg-hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.2px solid #000;padding:0 0 4px;font-size:10px;color:#333;height:30px;background:#fff}
 .pg-hd .l{font-weight:700}
-.pg-bd{flex:1;overflow:hidden;padding-top:6px}
-.pg-ft{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #999;padding-top:4px;font-size:9.5px;color:#444;height:24px}
-.pblock{margin-bottom:8px}
+.pg-bd{padding-top:6px}
+.pg-ft{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #999;padding:4px 0 0;font-size:9.5px;color:#444;height:24px;background:#fff}
+.pg-hd .l,.pg-ft,.pinfo .fullcode{font-family:Consolas,"Liberation Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.pblock{margin:0 0 8px;break-inside:avoid;page-break-inside:avoid}
+.pblock.phase-flow{break-inside:auto;page-break-inside:auto}
 .pblock h4{margin:0 0 5px;font-size:11px;font-weight:700}
 .pinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 12px;font-size:10px;border:1px solid #BBB;padding:6px 8px}
 .pinfo div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -241,26 +248,32 @@ table.pt th{background:#EFEFEF;font-weight:700;text-align:left;white-space:nowra
 table.pt td.c{text-align:center}
 table.pt tr.grp td{background:#F3F3F3;font-weight:700}
 table.pt .ctl{font-weight:400;color:#444}
+.nowrap{white-space:nowrap}
 .psign{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:10px;margin-top:6px}
 .psign .box{border:1px solid #999;padding:6px;min-height:52px}
 .psign .box .t{font-weight:700;margin-bottom:14px}
+.psign .box.invalid{color:#777;background:#F3F3F3}
 .pnote{font-size:9px;color:#444;line-height:1.7;border:1px solid #CCC;padding:6px 8px;margin-top:6px}
+.pnote p{margin:0 0 4px}
+.pnote p:last-child{margin-bottom:0}
 
 @media print{
-  @page{size:A4 portrait;margin:12mm}
+  @page{size:A4 portrait;margin:14mm 12mm}
   html,body{background:#fff;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .wrap,.no-print,#toast,.modal-mask{display:none!important}
   #printRoot{display:block}
-  .print-page{page-break-after:always;height:auto!important}
-  .print-page:last-child{page-break-after:auto}
-  /* 编号字符精确：强制等宽，避免 0/O 混淆 */
-  .pg-ft,.pg-hd .code,table.bt td code,.pinfo .fullcode{font-family:Consolas,"Liberation Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.2px}
-  /* 表格跨页：重复表头、相别分组不拆页、单元格完整换行 */
-  table.bt thead{display:table-header-group}
-  table.bt tr{page-break-inside:avoid}
-  table.bt tr.grp{page-break-after:avoid}
-  table.bt td{white-space:normal;word-break:break-word;overflow:visible}
-  .pnote,.psign{page-break-inside:avoid}
+  .print-sheet{width:auto;margin:0}
+  .print-sheet>thead{display:table-header-group}
+  .print-sheet>tfoot{display:table-footer-group}
+  .print-sheet>tfoot>tr>td{height:24px}
+  .pg-ft{position:fixed;bottom:0;left:0;right:0;z-index:2}
+  table.pt thead{display:table-header-group}
+  table.pt tr{break-inside:avoid;page-break-inside:avoid}
+  table.pt tr.grp{break-after:avoid;page-break-after:avoid}
+  table.pt.phase-table{break-inside:avoid;page-break-inside:avoid}
+  .phase-continuation{break-before:page;page-break-before:always}
+  table.pt td{white-space:normal;word-break:break-word;overflow:visible}
+  .pnote,.psign,.sign-section{break-inside:avoid;page-break-inside:avoid}
 }
 </style>
 </head>
@@ -341,7 +354,7 @@ table.pt .ctl{font-weight:400;color:#444}
         <div class="field"><label>剂型</label><input data-meta="form" placeholder="如：O/W 乳霜"></div>
         <div class="field"><label>打样批量<span class="req">*</span></label>
           <div class="code-line"><input data-meta="batch" placeholder="如：500" inputmode="decimal">
-            <select data-meta="batchUnit" style="width:74px;flex:none"><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option></select>
+            <select data-meta="batchUnit" style="width:74px;flex:none"><option value="ml">ml</option><option value="g">g</option><option value="kg">kg</option></select>
           </div>
         </div>
         <div class="field" id="densityField" style="display:none"><label>密度 (g/ml)</label>
@@ -476,7 +489,7 @@ table.pt .ctl{font-weight:400;color:#444}
   ARCH_G.forEach(function(g){ PHASE_LABEL[g.k] = g.f; PHASE_SHORT[g.k] = g.s; });
 
   var PHASE_POINT = {
-    water:'加热至 75-80℃ 投入', oil:'加热至 75-80℃ 投入', emu:'与油相混合 / 乳化',
+    water:'', oil:'', emu:'与油相混合 / 乳化',
     act:'降温 ≤45℃ 加入', post:'降温 ≤45℃ 加入', unk:'相别待确认'
   };
   var PHASE_CTL = {
@@ -747,7 +760,8 @@ table.pt .ctl{font-weight:400;color:#444}
     wrap.innerHTML = list.map(function(p){
       var m = PARAM_META[p];
       var src = state.paramSrc[p] || 'default';
-      var label = src === 'inherit' ? '继承配方' : (src === 'manual' ? '手动修改' : '默认');
+      var label = src === 'inherit' ? '继承配方'
+        : (src === 'text' ? '取自工艺文本' : (src === 'missing' ? '待填写' : (src === 'manual' ? '手动修改' : '默认')));
       var tip = paramBad(p);
       var hot = (p === 'emulTemp') ? ' hot' : '';
       return '<div class="pfield' + hot + (tip ? ' bad' : '') + '">'
@@ -760,6 +774,8 @@ table.pt .ctl{font-weight:400;color:#444}
     }).join('');
   }
   function resetParams(){
+    if (isReadOnly()){ toast('已下达工单为只读，请先退回草稿', true); return; }
+    contentChanged('工艺参数已变更');
     state.params = Object.assign({}, DEFAULT_PARAMS);
     state.paramSrc = {};
     renderParams();
@@ -767,20 +783,30 @@ table.pt .ctl{font-weight:400;color:#444}
     save();
     toast('工艺参数已重置为模板');
   }
-  function inheritParams(d, procText){
+  function inheritParams(d, procText, temps){
     var txt = String(ARCHTXT || '') + ' ' + String(procText || '');
     var src = {};
+    temps = temps || parsePhaseTemps(procText);
+    ['water', 'oil'].forEach(function(ph){
+      var key = ph + 'Temp';
+      var info = temps[ph];
+      if (info){
+        state.params[key] = info.value;
+        src[key] = info.fromText ? 'text' : 'inherit';
+      } else {
+        state.params[key] = '';
+        src[key] = 'missing';
+      }
+    });
     function set(k, v){
       var m = PARAM_META[k];
       var n = num(v);
       if (n >= m.min && n <= m.max) { state.params[k] = String(n); src[k] = 'inherit'; }
     }
     var m;
-    if ((m = /水相[^。；]{0,24}?(\d{2,3})\s*[-~至]\s*(\d{2,3})\s*℃/.exec(txt))) set('waterTemp', m[2]);
-    if ((m = /油相[^。；]{0,24}?(\d{2,3})\s*[-~至]\s*(\d{2,3})\s*℃/.exec(txt))) set('oilTemp', m[2]);
-    if ((m = /(\d{2,3})\s*[-~至]\s*(\d{2,3})\s*℃[^。；]{0,12}(均质|乳化)/.exec(txt))) set('emulTemp', m[2]);
-    if ((m = /(\d{3,5})\s*[-~至]\s*(\d{3,5})\s*rpm[^。；]{0,10}均质/.exec(txt))) set('homoRpm', m[2]);
-    if ((m = /均质\s*(\d{1,2})\s*[-~至]\s*(\d{1,2})\s*分钟/.exec(txt))) set('homoMin', m[2]);
+    if ((m = /(\d{2,3})\s*[-~至到]\s*(\d{2,3})\s*(?:℃|°C)[^。；]{0,12}(均质|乳化)/i.exec(txt))) set('emulTemp', m[2]);
+    if ((m = /(\d{3,5})\s*[-~至到]\s*(\d{3,5})\s*rpm[^。；]{0,10}均质/i.exec(txt))) set('homoRpm', m[2]);
+    if ((m = /均质\s*(\d{1,2})\s*[-~至到]\s*(\d{1,2})\s*分钟/.exec(txt))) set('homoMin', m[2]);
     if (d && d.meta && String(d.meta.ph || '').trim()){
       state.params.phTarget = String(d.meta.ph).trim();
       src.phTarget = 'inherit';
@@ -855,29 +881,62 @@ table.pt .ctl{font-weight:400;color:#444}
     acts.push('<button class="btn mini" data-flow="issued"' + (state.status !== 'draft' || !signed ? ' disabled' : '') + '>下达</button>');
     acts.push('<button class="btn mini" data-flow="sampled"' + (state.status !== 'issued' ? ' disabled' : '') + '>已打样</button>');
     acts.push('<button class="btn mini" data-flow="archived"' + (state.status !== 'sampled' ? ' disabled' : '') + '>归档</button>');
-    if (!signed) acts.push('<span style="font-size:12px;color:#8E8E96;margin-left:6px">三方签署完成后才可下达</span>');
+    if (state.status !== 'draft') acts.push('<button class="btn mini danger" data-return-draft="1">退回草稿</button>');
+    if (state.status === 'draft' && !signed) acts.push('<span style="font-size:12px;color:#8E8E96;margin-left:6px">三方有效签署完成后才可下达</span>');
     document.getElementById('flowActions').innerHTML = acts.join('');
 
     var roles = [['rnd','配方工程师'], ['prod','生产负责人'], ['qa','质量负责人']];
     document.getElementById('signWrap').innerHTML = roles.map(function(x){
       var sg = state.signs[x[0]];
-      if (sg && sg.at){
+      if (validSign(sg)){
         return '<div class="sign-box"><div class="t">' + x[1] + '</div><div class="done">已签署：' + esc(sg.name) + ' · ' + esc(sg.at) + '</div></div>';
       }
-      return '<div class="sign-box"><div class="t">' + x[1] + '</div><div class="row">'
-        + '<input data-sign="' + x[0] + '" placeholder="签署人姓名">'
-        + '<button class="btn mini" data-dosign="' + x[0] + '">签署</button></div></div>';
+      var old = sg && sg.at
+        ? '<div class="done">原签署：' + esc(sg.name) + ' · ' + esc(sg.at) + '</div><div class="invalid-note">内容已变更，需重新签署</div>'
+        : '';
+      return '<div class="sign-box' + (old ? ' invalid' : '') + '"><div class="t">' + x[1] + '</div>' + old
+        + (isReadOnly() ? '' : '<div class="row"><input data-sign="' + x[0] + '" placeholder="签署人姓名">'
+        + '<button class="btn mini" data-dosign="' + x[0] + '">' + (old ? '重新签署' : '签署') + '</button></div>') + '</div>';
     }).join('');
 
     var list = (state.audit || []).slice(-8).reverse();
     document.getElementById('auditWrap').innerHTML = list.length
       ? '<b>变更留痕</b>（最近 ' + list.length + ' 条）<br>' + list.map(function(a){
-          return esc(a.at) + ' · ' + esc(a.by || '未署名') + ' · ' + esc(a.what);
+          return esc(a.at) + ' · ' + (a.by ? esc(a.by) + ' · ' : '') + esc(a.what);
         }).join('<br>')
       : '<b>变更留痕</b>：暂无';
+    renderReadOnly();
   }
+  function isReadOnly(){ return state.status !== 'draft'; }
+  function validSign(sg){ return !!(sg && sg.at && !sg.invalid); }
   function signedAll(){
-    return !!(state.signs.rnd && state.signs.rnd.at && state.signs.prod && state.signs.prod.at && state.signs.qa && state.signs.qa.at);
+    return validSign(state.signs.rnd) && validSign(state.signs.prod) && validSign(state.signs.qa);
+  }
+  function invalidateSignatures(reason){
+    var names = [];
+    [['rnd','配方工程师'], ['prod','生产负责人'], ['qa','质量负责人']].forEach(function(x){
+      var sg = state.signs[x[0]];
+      if (validSign(sg)){
+        sg.invalid = true;
+        sg.invalidAt = nowStr();
+        sg.invalidReason = reason;
+        names.push(x[1]);
+      }
+    });
+    if (!names.length) return false;
+    audit('签名作废：' + names.join('、') + '；' + reason + '，需重新签署');
+    return true;
+  }
+  function contentChanged(reason){
+    if (invalidateSignatures(reason)) renderStatus();
+  }
+  function renderReadOnly(){
+    var ro = isReadOnly();
+    document.querySelectorAll('#metaWrap input,#metaWrap select,#tbody input,#tbody button,#paramWrap input,#devBar input').forEach(function(el){ el.disabled = ro; });
+    ['btnAddRow','btnResetParams','btnSyncSrc','btnImpFormula','btnImpOrder','btnClear'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.disabled = ro;
+    });
   }
   function audit(what, by){
     state.audit.push({ at: nowStr(), by: by || state.meta.operator || '', what: what });
@@ -962,6 +1021,13 @@ table.pt .ctl{font-weight:400;color:#444}
       if (missing.length) warns.push('有 ' + missing.length + ' 行添加量缺失或为 0：请回配方工作台核对后再下发。');
       var unk = rows.filter(function(r){ return normPhase(r.phase) === 'unk'; });
       if (unk.length) warns.push('有 ' + unk.length + ' 行相别未判定，请在配方工作台指定相别后再同步。');
+      ['water', 'oil'].forEach(function(ph){
+        var hasPhase = rows.some(function(r){ return normPhase(r.phase) === ph; });
+        var missingPoint = rows.some(function(r){ return normPhase(r.phase) === ph && !String(r.point || '').trim(); });
+        if (hasPhase && (missingPoint || !String(state.params[ph + 'Temp'] || '').trim())){
+          warns.push('未从工艺文本识别' + PHASE_LABEL[ph] + '加热温度，加入时点与工艺参数已留空，请人工填写。');
+        }
+      });
     }
     document.getElementById('warnBar').innerHTML = warns.map(function(w){
       return '<div class="warn-item">⚠ ' + esc(w) + '</div>';
@@ -1006,7 +1072,7 @@ table.pt .ctl{font-weight:400;color:#444}
       cat: (r && (r.cat || r.role)) || '',
       amt: (r && r.amt != null) ? String(r.amt) : '',
       order: (r && r.order != null) ? String(r.order) : '',
-      point: (r && r.point) || PHASE_POINT[ph],
+      point: (r && r.point != null) ? String(r.point) : (PHASE_POINT[ph] || ''),
       op: (r && (r.op || r.note)) || '',
       remark: (r && (r.remark || r.eff)) || ''
     };
@@ -1059,9 +1125,14 @@ table.pt .ctl{font-weight:400;color:#444}
     archLoad();
     temps = temps || {};
     function pointOf(ph){
-      var t = temps[ph];
-      if (ph === 'water') return '加热至 ' + (t || '75-80') + '℃ 投入';
-      if (ph === 'oil') return '加热至 ' + (t || '75-80') + '℃ 投入';
+      var info = temps[ph];
+      if (ph === 'water' || ph === 'oil'){
+        if (!info) return '';
+        var suffix = info.fromText ? '（取自工艺文本）' : '';
+        if (info.action === 'heat') return '加热至 ' + info.value + '℃ 投' + suffix;
+        if (info.action === 'cool') return '降温至 ' + info.value + '℃ 投' + suffix;
+        return info.value + '℃ 投' + suffix;
+      }
       if (ph === 'emu') return '与油相混合 / 乳化';
       if (ph === 'act') return '降温 ≤45℃ 加入';
       if (ph === 'post') return '降温 ≤45℃ 加入';
@@ -1079,19 +1150,55 @@ table.pt .ctl{font-weight:400;color:#444}
       });
     });
   }
-  function parsePhaseTemps(){
+  function parsePhaseTemps(procText){
+    var text = String(ARCHTXT || '') + '；' + String(procText || '');
+    var segments = text.split(/[①-⑳。；;\r\n]+/);
+    var candidates = { water:[], oil:[] };
+    var tempRe = /(\d{1,3}(?:\.\d+)?)\s*(?:[-–—－~～]\s*(\d{1,3}(?:\.\d+)?)|(?:至|到)\s*(\d{1,3}(?:\.\d+)?))?\s*(?:℃|°C)/gi;
+    segments.forEach(function(segment){
+      var labels = [];
+      [['water','水相'], ['oil','油相']].forEach(function(item){
+        var re = new RegExp(item[1], 'g'), hit;
+        while ((hit = re.exec(segment))) labels.push({ phase:item[0], index:hit.index });
+      });
+      if (!labels.length) return;
+      labels.sort(function(a,b){ return a.index - b.index; });
+      tempRe.lastIndex = 0;
+      var m;
+      while ((m = tempRe.exec(segment))){
+        var owner = null;
+        for (var i = 0; i < labels.length; i++){
+          if (labels[i].index < m.index) owner = labels[i];
+          else break;
+        }
+        if (!owner && labels.length === 1) owner = labels[0];
+        if (!owner) continue;
+        var between = segment.slice(owner.index + 2, m.index);
+        var actionRe = /(加热|升温|降温|冷却)\s*(?:至|到)/g, actionMatch, action = '';
+        while ((actionMatch = actionRe.exec(between))) action = actionMatch[1];
+        var kind = (action === '加热' || action === '升温') ? 'heat' : ((action === '降温' || action === '冷却') ? 'cool' : 'text');
+        var hi = m[2] || m[3] || '';
+        candidates[owner.phase].push({
+          value:m[1] + (hi ? '-' + hi : ''), action:kind, fromText:kind !== 'heat'
+        });
+      }
+    });
     var temps = {};
-    var m;
-    if ((m = /水相[^。；]{0,24}?(\d{2,3})\s*[-~至]\s*(\d{2,3})\s*℃/.exec(ARCHTXT || ''))) temps.water = m[1] + '-' + m[2];
-    else if ((m = /水相[^。；]{0,24}?(\d{2,3})\s*℃/.exec(ARCHTXT || ''))) temps.water = m[1];
-    if ((m = /油相[^。；]{0,24}?(\d{2,3})\s*[-~至]\s*(\d{2,3})\s*℃/.exec(ARCHTXT || ''))) temps.oil = m[1] + '-' + m[2];
-    else if ((m = /油相[^。；]{0,24}?(\d{2,3})\s*℃/.exec(ARCHTXT || ''))) temps.oil = m[1];
+    ['water', 'oil'].forEach(function(ph){
+      var list = candidates[ph];
+      for (var i = 0; i < list.length; i++){
+        if (list[i].action === 'heat') { temps[ph] = list[i]; return; }
+      }
+      if (list.length) temps[ph] = list[0];
+    });
     return temps;
   }
   function importFormula(payload, silent){
+    if (isReadOnly()){ toast('已下达工单为只读，请先退回草稿', true); return; }
     var meta = (payload && payload.meta) || {};
     var recipe = (payload && payload.recipe) || (payload && payload.rows) || [];
     if (!Array.isArray(recipe) || !recipe.length) throw new Error('未找到配方成分数组');
+    contentChanged('投料行与工艺参数已变更');
     archLoad();
     state.rows = recipe.map(function(it, i){
       var cat = String(it.cat || it.category || it.role || '');
@@ -1123,10 +1230,12 @@ table.pt .ctl{font-weight:400;color:#444}
   }
 
   function importFromCfw(silent){
+    if (isReadOnly()){ toast('已下达工单为只读，请先退回草稿', true); return false; }
     var d = cfwRaw();
     if (!d){ toast('未找到配方工作台配方：请先在配方工作台保存当前配方', true); return false; }
     archLoad();
-    var temps = parsePhaseTemps();
+    contentChanged('来源同步导致投料行或工艺参数变更');
+    var temps = parsePhaseTemps((d.meta || {}).proc);
     state.rows = rowsFromCfw(d, temps);
     var m = d.meta || {};
     var code = String(m.code || '').trim().toUpperCase();
@@ -1139,13 +1248,11 @@ table.pt .ctl{font-weight:400;color:#444}
       state.meta.noSuffix = genOrderSuffix() || state.meta.noSuffix;
     }
     ensureLotSuffix();
-    inheritParams(d, m.proc);
-    /* 温度统一：以来源配方快照为唯一事实源，参数与投料行文案保持一致 */
-    if (temps.water) { state.params.waterTemp = String(temps.water); state.paramSrc.waterTemp = 'inherit'; }
-    if (temps.oil) { state.params.oilTemp = String(temps.oil); state.paramSrc.oilTemp = 'inherit'; }
+    inheritParams(d, m.proc, temps);
+    /* 温度统一：参数与投料行共用 parsePhaseTemps 的同一份结果。 */
     state.source = {
       code: state.meta.code, product: state.meta.product, form: m.form || '',
-      ph: String(m.ph || ''),
+      ph: String(m.ph || ''), proc: String(m.proc || ''),
       syncAt: nowStr(), sig: srcSig(), arch: String(ARCHTXT || '')
     };
     state.dismissedSig = '';
@@ -1172,14 +1279,16 @@ table.pt .ctl{font-weight:400;color:#444}
     Object.keys(oldMap).forEach(function(k){
       if (k && !newMap[k]) list.push('成分移除：' + oldMap[k].name);
     });
+    var d = cfwRaw();
     var oldArch = (state.source && state.source.arch) || '';
     var newArch = String(ARCHTXT || '');
-    if (newArch !== oldArch){
+    var oldProc = (state.source && state.source.proc) || '';
+    var newProc = d && d.meta ? String(d.meta.proc || '') : '';
+    if (newArch !== oldArch || newProc !== oldProc){
       /* 配方工作台不结构化存储工艺参数，温度/转速等都在标准工艺步骤文本内 */
       list.push('标准工艺步骤 / 工艺参数已修改');
     }
     var oldPh = (state.source && state.source.ph) || '';
-    var d = cfwRaw();
     var newPh = d && d.meta ? String(d.meta.ph || '') : '';
     if (newPh && newPh !== oldPh) list.push('目标 pH 变更：' + oldPh + ' → ' + newPh);
     return list;
@@ -1193,7 +1302,7 @@ table.pt .ctl{font-weight:400;color:#444}
     if (!sig || sig === state.source.sig || sig === state.dismissedSig) return;
     var d = cfwRaw();
     if (!d) return;
-    var temps = parsePhaseTemps();
+    var temps = parsePhaseTemps((d.meta || {}).proc);
     var newRows = rowsFromCfw(d, temps);
     var list = diffRows(state.rows, newRows);
     if (!list.length) return;
@@ -1204,6 +1313,7 @@ table.pt .ctl{font-weight:400;color:#444}
 
   /* ---------- 导入 / 导出 ---------- */
   function importOrder(payload){
+    if (isReadOnly()){ toast('已下达工单为只读，请先退回草稿', true); return; }
     if (!payload || typeof payload !== 'object') throw new Error('工单 JSON 格式不正确');
     if (!Array.isArray(payload.rows)) return importFormula(payload);
     state.meta = Object.assign(emptyMeta(), payload.meta || {});
@@ -1274,34 +1384,63 @@ table.pt .ctl{font-weight:400;color:#444}
       ['合计添加量', fmt(state.rows.reduce(function(a,r){return a+num(r.amt);},0),2) + '%']
     ];
     return '<div class="pblock"><h4>工单信息</h4><div class="pinfo">' + rows.map(function(x){
-      return '<div>' + esc(x[0]) + '：<b>' + esc(x[1]) + '</b></div>';
+      return '<div>' + esc(x[0]) + '：<b>' + printText(x[1]) + '</b></div>';
     }).join('') + '</div></div>';
   }
-  function printPhaseBlocks(){
-    var groups = groupedRows();
-    if (!groups.length) return '<div class="pblock">暂无投料行</div>';
-    return groups.map(function(g){
-      var sub = g.rows.reduce(function(a,r){ return a + num(r.amt); }, 0);
-      var head = '<tr class="grp"><td colspan="8">' + PHASE_LABEL[g.phase] + ' · 项数 ' + g.rows.length
-        + ' · 本相小计 ' + fmt(sub,2) + '%<br><span class="ctl">控制条件：' + esc(state.phaseCtl[g.phase] || '') + '</span></td></tr>';
-      var body = g.rows.map(function(r, i){
-        return '<tr>'
-          + '<td class="c">' + (i+1) + '</td>'
-          + '<td>' + esc(r.name) + (r.inci ? '<br><span style="color:#555">' + esc(r.inci) + '</span>' : '') + '</td>'
-          + '<td>' + esc(r.cat) + '</td>'
-          + '<td class="c">' + (r.amt ? fmt(num(r.amt),2) + '%' : '—') + '</td>'
-          + '<td class="c">' + (qtyText(r) === '—' ? '—' : qtyText(r) + ' g') + '</td>'
-          + '<td>' + esc(r.point) + '</td>'
-          + '<td>' + esc(r.op) + '</td>'
-          + '<td>' + esc(r.remark) + '</td>'
-          + '</tr>';
-      }).join('');
-      return '<div class="pblock"><table class="pt"><thead><tr>'
-        + '<th style="width:26px">顺序</th><th>原料 / INCI</th><th style="width:66px">类别 / 作用</th>'
-        + '<th style="width:42px">添加量</th><th style="width:48px">投料量</th><th style="width:70px">加入时点 / 温度</th>'
-        + '<th>投料操作</th><th style="width:56px">备注</th></tr></thead><tbody>'
-        + head + body + '</tbody></table></div>';
+  function printText(v){
+    return esc(v).replace(/(\d+(?:\.\d+)?\s*(?:[-–—－~～]\s*\d+(?:\.\d+)?)?\s*(?:℃|°C|%|kg|ml|mg|g))/gi, '<span class="nowrap">$1</span>');
+  }
+  function printPhaseTable(g, rows, continued, start){
+    var sub = g.rows.reduce(function(a,r){ return a + num(r.amt); }, 0);
+    var title = PHASE_LABEL[g.phase] + (continued ? '（续）' : '');
+    var head = '<tr class="grp"><th colspan="8">' + title + ' · 项数 ' + g.rows.length
+      + ' · 本相小计 <span class="nowrap">' + fmt(sub,2) + '%</span><br><span class="ctl">控制条件：' + printText(state.phaseCtl[g.phase] || '') + '</span></th></tr>'
+      + '<tr><th style="width:26px">顺序</th><th>原料 / INCI</th><th style="width:66px">类别 / 作用</th>'
+      + '<th style="width:42px">添加量</th><th style="width:48px">投料量</th><th style="width:70px">加入时点 / 温度</th>'
+      + '<th>投料操作</th><th style="width:56px">备注</th></tr>';
+    var body = rows.map(function(r, i){
+      return '<tr>'
+        + '<td class="c">' + (start + i + 1) + '</td>'
+        + '<td>' + printText(r.name) + (r.inci ? '<br><span style="color:#555">' + printText(r.inci) + '</span>' : '') + '</td>'
+        + '<td>' + printText(r.cat) + '</td>'
+        + '<td class="c">' + (r.amt ? '<span class="nowrap">' + fmt(num(r.amt),2) + '%</span>' : '—') + '</td>'
+        + '<td class="c">' + (qtyText(r) === '—' ? '—' : '<span class="nowrap">' + qtyText(r) + ' g</span>') + '</td>'
+        + '<td>' + printText(r.point) + '</td>'
+        + '<td>' + printText(r.op) + '</td>'
+        + '<td>' + printText(r.remark) + '</td>'
+        + '</tr>';
     }).join('');
+    return '<div class="pblock phase-flow' + (continued ? ' phase-continuation' : '') + '"><table class="pt phase-table"><thead>'
+      + head + '</thead><tbody>' + body + '</tbody></table></div>';
+  }
+  function printPhaseBlocks(measure, firstMaxH){
+    var groups = groupedRows();
+    if (!groups.length) return ['<div class="pblock">暂无投料行</div>'];
+    var mm = measure.offsetWidth / 186 || 3.7795;
+    var maxH = Math.round(230 * mm);
+    var out = [];
+    groups.forEach(function(g){
+      var whole = printPhaseTable(g, g.rows, false, 0);
+      measure.innerHTML = whole;
+      if (measure.firstElementChild.offsetHeight <= maxH){ out.push(whole); return; }
+
+      /* 仅拆分超过整页容量的相组；首段可利用首页剩余空间，后续段另起一页。 */
+      var chunks = [], rows = [], start = 0;
+      g.rows.forEach(function(r, i){
+        var candidate = rows.concat([r]);
+        var html = printPhaseTable(g, candidate, chunks.length > 0, start);
+        measure.innerHTML = html;
+        var limit = !out.length && !chunks.length && firstMaxH ? firstMaxH : maxH;
+        if (rows.length && measure.firstElementChild.offsetHeight > limit){
+          chunks.push({ rows:rows, start:start });
+          rows = [r];
+          start = i;
+        } else rows = candidate;
+      });
+      if (rows.length) chunks.push({ rows:rows, start:start });
+      chunks.forEach(function(chunk, i){ out.push(printPhaseTable(g, chunk.rows, i > 0, chunk.start)); });
+    });
+    return out;
   }
   function printParamBlock(){
     var list = visibleParams();
@@ -1309,55 +1448,40 @@ table.pt .ctl{font-weight:400;color:#444}
     return '<div class="pblock"><h4>工艺参数</h4><table class="pt"><tbody>'
       + list.map(function(p){
         var m = PARAM_META[p];
-        var src = state.paramSrc[p] === 'inherit' ? '继承配方' : (state.paramSrc[p] === 'manual' ? '手动修改' : '默认');
-        return '<tr><td style="width:90px">' + m.label + '</td><td>' + esc(state.params[p]) + (m.unit ? ' ' + m.unit : '') + '</td><td style="width:70px">' + src + '</td></tr>';
+        var src = state.paramSrc[p] === 'inherit' ? '继承配方' : (state.paramSrc[p] === 'manual' ? '手动修改' : (state.paramSrc[p] === 'text' ? '取自工艺文本' : (state.paramSrc[p] === 'missing' ? '待填写' : '默认')));
+        return '<tr><td style="width:90px">' + m.label + '</td><td>' + printText(state.params[p] + (m.unit ? ' ' + m.unit : '')) + '</td><td style="width:70px">' + src + '</td></tr>';
       }).join('')
       + '</tbody></table></div>';
   }
   function printSignBlock(){
     var roles = [['rnd','配方工程师'], ['prod','生产负责人'], ['qa','质量负责人']];
-    return '<div class="pblock"><h4>三方签署</h4><div class="psign">'
+    return '<div class="pblock sign-section"><h4>三方签署</h4><div class="psign">'
       + roles.map(function(x){
         var sg = state.signs[x[0]];
-        return '<div class="box"><div class="t">' + x[1] + ' 复核 / 日期</div>'
-          + (sg && sg.at ? esc(sg.name) + ' · ' + esc(sg.at) : '') + '</div>';
+        var invalid = sg && sg.at && sg.invalid;
+        return '<div class="box' + (invalid ? ' invalid' : '') + '"><div class="t">' + x[1] + ' 复核 / 日期</div>'
+          + (sg && sg.at ? esc(sg.name) + ' · ' + esc(sg.at) : '')
+          + (invalid ? '<div>内容已变更，需重新签署</div>' : '') + '</div>';
       }).join('')
-      + '</div><div class="pnote">本工单为打样草案，不构成生产放行依据。投产前必须由配方工程师逐项复核投料量与工艺参数，并完成防腐挑战测试及稳定性验证，合格后方可投产。</div></div>';
+      + '</div><div class="pnote"><p>本工单为打样草案，不构成生产放行依据。投产前必须由配方工程师逐项复核投料量与工艺参数，并完成防腐挑战测试及稳定性验证，合格后方可投产。</p>'
+      + '<p>本工单由规则引擎与人工输入共同生成，未包含微生物、相容性与安全性验证结论。任何直接据此投产造成的质量事故，责任由使用者承担。</p></div></div>';
   }
 
   function buildPrint(){
     var root = document.getElementById('printRoot');
     var measure = document.getElementById('printMeasure');
-    root.innerHTML = '';
-    measure.innerHTML = '';
+    var info = printInfoBlock();
+    measure.innerHTML = info;
     var mm = measure.offsetWidth / 186 || 3.7795;
-    var pageH = Math.round(273 * mm) - 30 - 24;
-    var blocks = [printInfoBlock()].concat(printPhaseBlocks()).concat([printParamBlock(), printSignBlock()]);
-
-    var pages = [[]], used = 0;
-    blocks.forEach(function(html){
-      if (!html) return;
-      measure.innerHTML = '<div style="width:186mm">' + html + '</div>';
-      var h = measure.firstChild.offsetHeight + 8;
-      if (used > 0 && used + h > pageH){
-        pages.push([]);
-        used = 0;
-      }
-      pages[pages.length - 1].push(html);
-      used += h;
-    });
-
-    var total = pages.length;
+    var firstMaxH = Math.max(0, Math.round(230 * mm) - measure.firstElementChild.offsetHeight - 8);
+    var blocks = [info].concat(printPhaseBlocks(measure, firstMaxH)).concat([printParamBlock(), printSignBlock()]);
     var codeFull = [orderFull(), lotFull()].filter(Boolean).join(' / ');
-    root.innerHTML = pages.map(function(pg, i){
-      return '<div class="print-page">'
-        + '<div class="pg-hd"><span class="l">工单号：' + esc(orderFull() || '—') + '</span>'
-        + '<span>打样生产指令单 · ' + esc(state.meta.date || todayStr()) + '</span></div>'
-        + '<div class="pg-bd">' + pg.join('') + '</div>'
-        + '<div class="pg-ft"><span>完整编号：' + esc(codeFull || '—') + '</span>'
-        + '<span>第 ' + (i + 1) + ' 页 / 共 ' + total + ' 页</span></div>'
-        + '</div>';
-    }).join('');
+    root.innerHTML = '<table class="print-sheet"><thead><tr><th>'
+      + '<div class="pg-hd"><span class="l">工单号：' + esc(orderFull() || '—') + '</span>'
+      + '<span>打样生产指令单 · ' + esc(state.meta.date || todayStr()) + '</span></div></th></tr></thead>'
+      + '<tfoot><tr><td><div class="pg-ft"><span>完整编号：' + esc(codeFull || '—') + '</span>'
+      + '<span>打样工单 · 复核后执行</span></div></td></tr></tfoot>'
+      + '<tbody><tr><td><div class="pg-bd">' + blocks.filter(Boolean).join('') + '</div></td></tr></tbody></table>';
     measure.innerHTML = '';
   }
   function defaultPdfName(){
@@ -1455,6 +1579,7 @@ table.pt .ctl{font-weight:400;color:#444}
     return null;
   }
   function moveRow(id, dir){
+    if (isReadOnly()) return;
     var row = findRow(id);
     if (!row) return;
     var ph = normPhase(row.phase);
@@ -1466,26 +1591,38 @@ table.pt .ctl{font-weight:400;color:#444}
     var a = Number(row.order) || 0, b = Number(swap.order) || 0;
     row.order = String(b);
     swap.order = String(a);
+    contentChanged('投料行顺序已变更');
     renderTable();
     save();
   }
   function setStatus(next){
     if (STEPS.indexOf(next) !== STEPS.indexOf(state.status) + 1){ toast('状态只能按 草稿 → 已下达 → 已打样 → 已归档 顺序流转', true); return; }
-    if (next !== 'draft' && !signedAll()){ toast('三方未全部签署，状态只能保持草稿', true); return; }
+    if (!signedAll()){ toast('三方未全部有效签署，状态只能保持草稿', true); return; }
     var from = state.status;
     state.status = next;
     audit('状态变更：' + STEP_LABEL[from] + ' → ' + STEP_LABEL[next]);
-    renderStatus();
+    renderAll();
     save();
     toast('状态已更新为「' + STEP_LABEL[next] + '」');
   }
+  function returnToDraft(){
+    if (state.status === 'draft') return;
+    var from = state.status;
+    invalidateSignatures('工单退回草稿');
+    state.status = 'draft';
+    audit('状态变更：' + STEP_LABEL[from] + ' → 草稿（退回）');
+    renderAll();
+    save();
+    toast('已退回草稿，原有签名全部作废');
+  }
   function doSign(role){
+    if (isReadOnly()){ toast('已下达工单为只读，请先退回草稿', true); return; }
     var input = document.querySelector('[data-sign="' + role + '"]');
     var name = input ? String(input.value || '').trim() : '';
     if (!name){ toast('请先填写签署人姓名', true); return; }
     var label = role === 'rnd' ? '配方工程师' : (role === 'prod' ? '生产负责人' : '质量负责人');
     state.signs[role] = { name: name, at: nowStr() };
-    audit(label + '签署：' + name);
+    audit(label + '签署：' + name, name);
     renderStatus();
     save();
     toast(label + '已签署');
@@ -1493,8 +1630,10 @@ table.pt .ctl{font-weight:400;color:#444}
 
   function bind(){
     document.getElementById('metaWrap').addEventListener('input', function(e){
+      if (isReadOnly()){ renderMeta(); return; }
       var k = e.target.getAttribute('data-meta');
       if (!k) return;
+      var oldValue = state.meta[k];
       state.meta[k] = e.target.value;
       if (k === 'batch' || k === 'batchUnit' || k === 'density'){
         renderTable();
@@ -1514,6 +1653,9 @@ table.pt .ctl{font-weight:400;color:#444}
         state.meta.code = main + (badge ? '-' + badge : '');
         var cb = document.getElementById('codeBadge');
         if (badge){ cb.hidden = false; cb.textContent = badge; } else { cb.hidden = true; }
+      }
+      if ((k === 'batch' || k === 'batchUnit' || k === 'density') && String(oldValue || '') !== String(state.meta[k] || '')){
+        contentChanged('打样批量 / 单位 / 密度已变更');
       }
       if (k === 'product' || k === 'form' || k === 'code') renderSource();
       recalc();
@@ -1544,27 +1686,31 @@ table.pt .ctl{font-weight:400;color:#444}
     document.querySelector('.toolbar').addEventListener('click', function(e){
       var btn = e.target.closest('button');
       if (!btn) return;
-      if (btn.id === 'btnPDF') exportPDFDirect();
+      if (btn.id === 'btnPDF') openPreview();
       if (btn.id === 'btnPreview') openPreview();
       if (btn.id === 'btnExpJSON') exportJSON();
       if (btn.id === 'btnClear') clearAll();
     });
 
     document.getElementById('btnAddRow').addEventListener('click', function(){
+      if (isReadOnly()) return;
       var last = state.rows.slice().sort(function(a,b){ return (Number(a.order)||0) - (Number(b.order)||0); }).slice(-1)[0];
       state.rows.push(normalizeRow({
         id: uid(), phase:'unk', name:'', inci:'', cat:'', amt:'',
         order: String(last ? (Number(last.order) || 0) + 10 : 10),
         point: PHASE_POINT.unk, op:'', remark:''
       }));
+      contentChanged('新增投料行');
       renderTable();
       save();
     });
 
     var tbody = document.getElementById('tbody');
     tbody.addEventListener('input', function(e){
+      if (isReadOnly()){ renderTable(); return; }
       var ctl = e.target.getAttribute && e.target.getAttribute('data-ctl');
       if (ctl){
+        if (String(state.phaseCtl[ctl] || '') !== String(e.target.value || '')) contentChanged('相别控制条件已变更');
         state.phaseCtl[ctl] = e.target.value;
         save();
         return;
@@ -1575,6 +1721,7 @@ table.pt .ctl{font-weight:400;color:#444}
       var row = findRow(tr.getAttribute('data-id'));
       var field = e.target.getAttribute('data-field');
       if (!row || !field) return;
+      if (String(row[field] || '') !== String(e.target.value || '')) contentChanged('投料行 / 添加量已变更');
       row[field] = e.target.value;
       if (field === 'point' || field === 'op' || field === 'remark'){
         e.target.setAttribute('title', e.target.value);
@@ -1587,22 +1734,28 @@ table.pt .ctl{font-weight:400;color:#444}
       save();
     });
     tbody.addEventListener('click', function(e){
-      var del = e.target.getAttribute && e.target.getAttribute('data-del');
+      if (isReadOnly()) return;
+      var del = e.target.closest && e.target.closest('[data-del]');
+      if (del) del = del.getAttribute('data-del');
       if (del){
         state.rows = state.rows.filter(function(r){ return r.id !== del; });
+        contentChanged('删除投料行');
         renderTable();
         save();
         return;
       }
-      var mv = e.target.getAttribute && e.target.getAttribute('data-move');
+      var mvEl = e.target.closest && e.target.closest('[data-move]');
+      var mv = mvEl && mvEl.getAttribute('data-move');
       if (mv){
-        moveRow(e.target.getAttribute('data-id'), mv === 'up' ? -1 : 1);
+        moveRow(mvEl.getAttribute('data-id'), mv === 'up' ? -1 : 1);
       }
     });
 
     document.getElementById('paramWrap').addEventListener('input', function(e){
+      if (isReadOnly()){ renderParams(); return; }
       var k = e.target.getAttribute('data-param');
       if (!k) return;
+      if (String(state.params[k] || '') !== String(e.target.value || '')) contentChanged('工艺参数已变更');
       state.params[k] = e.target.value;
       state.paramSrc[k] = 'manual';
       save();
@@ -1626,11 +1779,15 @@ table.pt .ctl{font-weight:400;color:#444}
     document.getElementById('btnBackFw').addEventListener('click', openWorkbench);
 
     document.getElementById('flowActions').addEventListener('click', function(e){
-      var next = e.target.getAttribute && e.target.getAttribute('data-flow');
+      var returnBtn = e.target.closest && e.target.closest('[data-return-draft]');
+      if (returnBtn){ returnToDraft(); return; }
+      var flowBtn = e.target.closest && e.target.closest('[data-flow]');
+      var next = flowBtn && flowBtn.getAttribute('data-flow');
       if (next) setStatus(next);
     });
     document.getElementById('signWrap').addEventListener('click', function(e){
-      var role = e.target.getAttribute && e.target.getAttribute('data-dosign');
+      var signBtn = e.target.closest && e.target.closest('[data-dosign]');
+      var role = signBtn && signBtn.getAttribute('data-dosign');
       if (role) doSign(role);
     });
 
@@ -1689,6 +1846,7 @@ table.pt .ctl{font-weight:400;color:#444}
   }
 
   function clearAll(){
+    if (isReadOnly()){ toast('已下达工单为只读，请先退回草稿', true); return; }
     if (!window.confirm('清空当前工单？本机已保存的草稿也会一并清除。')) return;
     state.meta = emptyMeta();
     state.rows = [];

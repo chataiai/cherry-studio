@@ -20,6 +20,7 @@ Object.defineProperty(process, 'contextIsolated', { value: true, configurable: t
 await import('../preload')
 const api = exposed.get('api') as {
   shell: { openExternal: (url: string, options?: Electron.OpenExternalOptions) => Promise<void> }
+  workbench: { savePdf: (payload: { dataBase64: string; defaultName: string }) => Promise<{ savedPath: string }> }
 }
 
 describe('preload external URL bridge', () => {
@@ -67,5 +68,17 @@ describe('preload external URL bridge', () => {
     invoke.mockResolvedValue(envelope)
     await expect(api.shell.openExternal('https://example.test')).rejects.toThrow('Invalid IpcApi result')
     expect(openExternal).not.toHaveBeenCalled()
+  })
+})
+
+describe('preload workbench PDF bridge', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    invoke.mockResolvedValue({ ok: true, data: { savedPath: 'D:/orders/SO01.pdf' } })
+  })
+  it('exposes savePdf under workbench and forwards workbench.save_pdf', async () => {
+    const payload = { dataBase64: 'JVBERi0xLjQ=', defaultName: 'SO01.pdf' }
+    await expect(api.workbench.savePdf(payload)).resolves.toEqual({ savedPath: 'D:/orders/SO01.pdf' })
+    expect(invoke).toHaveBeenCalledExactlyOnceWith(IpcChannel.IpcApi_Request, 'workbench.save_pdf', payload, undefined)
   })
 })

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 import path from 'path'
 
 import { optimizer } from '@electron-toolkit/utils'
@@ -15,6 +16,7 @@ import { getTitleBarOverlay, syncTitleBarOverlayWithTheme } from '@main/core/win
 import { WindowType } from '@main/core/window/types'
 import { isMiniAppPartition } from '@main/features/miniApp/runtime/partition'
 import { t } from '@main/i18n'
+import { resolveBridgePreload, resolveToolsDir } from '@main/ipc/handlers/workbench'
 import { openRequestPath } from '@main/services/file'
 import { openTabInMainWindow, resetMainRendererTabAttachDelivery } from '@main/services/mainWindowNavigation'
 import {
@@ -443,11 +445,28 @@ export class MainWindowService extends BaseService {
     }
   }
 
+  private isAllowedWorkbenchToolUrl(url: string): boolean {
+    // Bundled workbench tools are local HTML files under resources/tools.
+    // Allow only file:// URLs inside that directory so the webview cannot be
+    // repointed at arbitrary local files or remote content.
+    if (!url.startsWith('file://')) return false
+    let filePath: string
+    try {
+      filePath = fileURLToPath(url)
+    } catch {
+      return false
+    }
+    const toolsDir = resolveToolsDir()
+    const rel = path.relative(toolsDir, filePath)
+    return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))
+  }
+
   private setupWebviewSecurityProfiles(mainWindow: BrowserWindow) {
     const previewSession = session.fromPartition(HTML_ARTIFACT_PREVIEW_PARTITION)
     const agentBrowserSession = session.fromPartition(getWebviewPartition(WebviewSecurityProfile.AgentBrowser))
     const agentDevSession = session.fromPartition(getWebviewPartition(WebviewSecurityProfile.AgentDevPreview))
     const agentArtifactSession = session.fromPartition(getWebviewPartition(WebviewSecurityProfile.AgentHtmlArtifact))
+    const workbenchSession = session.fromPartition(getWebviewPartition(WebviewSecurityProfile.WorkbenchTool))
 
     mainWindow.webContents.on('will-attach-webview', (event, webPreferences, params) => {
       const securityProfile = getWebviewSecurityProfile(params.partition ?? '')
@@ -467,7 +486,8 @@ export class MainWindowService extends BaseService {
           !params.src.startsWith(HTML_ARTIFACT_PREVIEW_DATA_URL_PREFIX)) ||
         (securityProfile === WebviewSecurityProfile.AgentDevPreview && !isAllowedAgentDevPreviewEntryUrl(params.src)) ||
         (securityProfile === WebviewSecurityProfile.AgentHtmlArtifact &&
-          !isAllowedAgentHtmlArtifactEntryUrl(params.src))
+          !isAllowedAgentHtmlArtifactEntryUrl(params.src)) ||
+        (securityProfile === WebviewSecurityProfile.WorkbenchTool && !this.isAllowedWorkbenchToolUrl(params.src))
       ) {
         event.preventDefault()
         return
@@ -475,6 +495,14 @@ export class MainWindowService extends BaseService {
 
       if (securityProfile === WebviewSecurityProfile.HtmlArtifactPreview) {
         delete webPreferences.preload
+      } else if (securityProfile === WebviewSecurityProfile.WorkbenchTool) {
+        // Bundled tools need the workbench bridge for openTool / askAI. Pin it to
+        // the shipped bridge file instead of trusting params.preload, so the guest
+        // cannot inject an arbitrary script through the element attribute.
+        const bridgePreload = resolveBridgePreload()
+        logger.info('Resolved workbench webview preload', { bridgePreload: bridgePreload || null })
+        if (bridgePreload) webPreferences.preload = bridgePreload
+        else delete webPreferences.preload
       } else {
         webPreferences.preload = application.getPath('feature.webview.preload_file')
       }
@@ -498,6 +526,13 @@ export class MainWindowService extends BaseService {
           this.agentDevPreviewRequestPolicy.forget(webContents.id)
           this.agentHtmlArtifactRequestPolicy.forget(webContents.id)
         })
+        return
+      }
+      if (webContents.session === workbenchSession) {
+        // Bundled tools are static single-file pages: deny popups and any
+        // in-page navigation so the embedded tool cannot escape its frame.
+        webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+        webContents.on('will-navigate', (event) => event.preventDefault())
         return
       }
       if (webContents.session !== previewSession) return
