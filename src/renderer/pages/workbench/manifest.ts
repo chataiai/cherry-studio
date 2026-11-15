@@ -58,6 +58,14 @@ export const WORKBENCH_TOOLS: WorkbenchTool[] = [
     iconId: 'SearchCheck'
   },
   {
+    id: 'product-archive',
+    file: 'product-archive.html',
+    title: '产品档案库',
+    group: '研发组',
+    desc: '花洲艾坊产品档案主数据：17 列 TSV 导入、功效码校验、图片引用、快照交换与回滚',
+    iconId: 'FolderArchive'
+  },
+  {
     id: 'compliance-checker',
     file: 'compliance-checker.html',
     title: '合规文案审核',
