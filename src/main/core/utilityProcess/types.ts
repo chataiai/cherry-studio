@@ -76,8 +76,11 @@ export type UtilityProcessDefinition<Contract extends UtilityProcessContract, In
   /** Lowercase build-manifest key; core resolves the emitted `out/utility-process/<entry>.js`. */
   entry: string
   cancellation: UtilityProcessCancellation
-  /** Positive integer; absent = live until `stop()` or app quit. */
-  idleTimeoutMs?: number
+  /**
+   * Positive integer, or a resolver evaluated each time the idle timer is armed (so the
+   * threshold can follow a live preference); absent = live until `stop()` or app quit.
+   */
+  idleTimeoutMs?: number | (() => number)
   /** Extra environment variables, evaluated per generation; additive only (see host/environment.ts). */
   createEnv?: () => Readonly<Record<string, string>>
   /**

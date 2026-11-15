@@ -363,7 +363,7 @@ const DeviceConnectionsSettings: FC = () => {
                     </div>
                   )}
 
-                  <div className="flex flex-col items-start gap-2">
+                  <div className="flex flex-col items-center gap-2 self-center text-center">
                     <div className="rounded-lg border border-border bg-white p-3">
                       <QRCodeSVG
                         value={MOBILE_PLACEHOLDER_QR}

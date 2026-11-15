@@ -672,6 +672,7 @@
   "backup.error.active_data_writers": "Una conversazione o un agente è ancora in esecuzione. Attendi che termini, quindi riprova.",
   "backup.error.background_tasks": "Le attività in background (come l'indicizzazione della base di conoscenza) non sono terminate entro il tempo previsto. Per proteggere l'integrità dei dati, il backup o il ripristino è stato interrotto. Attendi che le attività terminino, quindi riprova. Se il problema persiste, controlla lo stato delle attività e gli errori nella funzionalità interessata.",
   "backup.error.disk_full": "Spazio su disco insufficiente. Libera spazio e riprova.",
+  "backup.error.no_write_permission": "La cartella di destinazione non è scrivibile. Scegli un'altra cartella o esegui l'app come amministratore.",
   "backup.error.disk_full_with_available": "Spazio su disco insufficiente ({{available}} disponibili). Libera spazio e riprova.",
   "backup.error.newer_version": "Questo backup è stato creato con una versione più recente di SkinBuddy Studio e non può essere ripristinato con questa versione. Aggiorna SkinBuddy Studio e riprova.",
   "backup.error.operation_busy": "È già in corso un'altra operazione di backup o ripristino. Attendi che termini e riprova.",

@@ -672,6 +672,7 @@
   "backup.error.active_data_writers": "Uma conversa ou agente ainda está em execução. Aguarde até que termine e tente novamente.",
   "backup.error.background_tasks": "As tarefas em segundo plano (como a indexação da base de conhecimento) não terminaram dentro do tempo de espera. Para proteger a integridade dos dados, esta cópia de segurança ou restauro foi interrompido. Aguarde a conclusão das tarefas e tente novamente. Se o problema persistir, verifique o estado das tarefas e os erros na funcionalidade correspondente.",
   "backup.error.disk_full": "Não há espaço suficiente no disco. Liberte espaço e tente novamente.",
+  "backup.error.no_write_permission": "A pasta de destino não tem permissão de escrita. Escolha outra pasta ou execute a aplicação como administrador.",
   "backup.error.disk_full_with_available": "Não há espaço suficiente no disco ({{available}} disponíveis). Liberte espaço e tente novamente.",
   "backup.error.newer_version": "This backup was created by a newer version of SkinBuddy Studio and cannot be restored on this version. Please update SkinBuddy Studio and try again.",
   "backup.error.operation_busy": "Another backup or restore operation is already in progress. Wait for it to finish and try again.",

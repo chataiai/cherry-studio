@@ -47,27 +47,48 @@ export function LocalBackupManager({ visible, onClose, localBackupDir, restoreMe
   const [restoring, setRestoring] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
 
-  const fetchBackupFiles = useCallback(async () => {
-    if (!localBackupDir) {
-      return
-    }
+  const fetchBackupFiles = useCallback(
+    async (silent = false) => {
+      if (!localBackupDir) {
+        return
+      }
 
-    setLoading(true)
-    try {
-      const files = await window.api.backup.listLocalBackupFiles(localBackupDir)
-      setBackupFiles(files)
-    } catch {
-      toast.error(t('settings.data.local.backup.manager.fetch.error'))
-    } finally {
-      setLoading(false)
-    }
-  }, [localBackupDir, t])
+      if (!silent) setLoading(true)
+      try {
+        const files = await window.api.backup.listLocalBackupFiles(localBackupDir)
+        setBackupFiles(files)
+      } catch {
+        if (!silent) toast.error(t('settings.data.local.backup.manager.fetch.error'))
+      } finally {
+        if (!silent) setLoading(false)
+      }
+    },
+    [localBackupDir, t]
+  )
 
   useEffect(() => {
     if (visible) {
       void fetchBackupFiles()
       setSelectedRowKeys([])
       setCurrentPage(1)
+    }
+  }, [visible, fetchBackupFiles])
+
+  // Files may be copied into the directory externally: poll quietly while the
+  // dialog is visible and refetch when the window regains focus/visibility.
+  useEffect(() => {
+    if (!visible) return
+    const interval = setInterval(() => void fetchBackupFiles(true), 3000)
+    const onFocus = () => void fetchBackupFiles(true)
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') void fetchBackupFiles(true)
+    }
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      clearInterval(interval)
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [visible, fetchBackupFiles])
 
@@ -297,7 +318,7 @@ export function LocalBackupManager({ visible, onClose, localBackupDir, restoreMe
           )}
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={fetchBackupFiles} disabled={loading}>
+          <Button type="button" variant="outline" onClick={() => void fetchBackupFiles()} disabled={loading}>
             <RefreshCw className="size-4" />
             {t('settings.data.local.backup.manager.refresh')}
           </Button>

@@ -672,6 +672,7 @@
   "backup.error.active_data_writers": "Bir konuşma veya ajan hâlâ çalışıyor. Tamamlanmasını bekleyip yeniden deneyin.",
   "backup.error.background_tasks": "Arka plan görevleri (bilgi tabanı dizinleme gibi) bekleme süresi içinde tamamlanmadı. Veri bütünlüğünü korumak için bu yedekleme veya geri yükleme durduruldu. Görevlerin tamamlanmasını bekleyip tekrar deneyin. Sorun devam ederse ilgili özellikteki görev durumunu ve hataları kontrol edin.",
   "backup.error.disk_full": "Yeterli disk alanı yok. Yer açıp tekrar deneyin.",
+  "backup.error.no_write_permission": "Hedef klasör yazılabilir değil. Başka bir klasör seçin veya uygulamayı yönetici olarak çalıştırın.",
   "backup.error.disk_full_with_available": "Yeterli disk alanı yok ({{available}} kullanılabilir). Yer açıp tekrar deneyin.",
   "backup.error.newer_version": "Bu yedek, SkinBuddy Studio'nun daha yeni bir sürümü tarafından oluşturuldu ve bu sürümde geri yüklenemez. Lütfen SkinBuddy Studio'yu güncelleyip tekrar deneyin.",
   "backup.error.operation_busy": "Başka bir yedekleme veya geri yükleme işlemi zaten devam ediyor. Tamamlanmasını bekleyip tekrar deneyin.",

@@ -422,6 +422,8 @@ export interface PreferenceSchemas {
     'feature.file_processing.overrides': PreferenceTypes.FileProcessorOverrides
     // target-key-definitions/complex/complex
     'feature.local_model.hardware_acceleration.enabled': boolean
+    // idle local inference runtime unload threshold (minutes)
+    'feature.local_model.idle_unload_minutes': number
     // target-key-definitions/complex/complex
     'feature.mini_app.check_updates_on_open': boolean
     // redux/settings/maxKeepAliveMinapps
@@ -843,6 +845,7 @@ export const DefaultPreferences: PreferenceSchemas = {
     'feature.file_processing.default_image_to_text': null,
     'feature.file_processing.overrides': {},
     'feature.local_model.hardware_acceleration.enabled': true,
+    'feature.local_model.idle_unload_minutes': 5,
     'feature.mini_app.check_updates_on_open': true,
     'feature.mini_app.max_keep_alive': 3,
     'feature.mini_app.open_link_external': false,

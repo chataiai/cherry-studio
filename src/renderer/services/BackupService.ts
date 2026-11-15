@@ -320,7 +320,9 @@ export async function backupToLocal({ customFileName = '' }: ManualBackupOptions
       localBackupMaxBackups: 'data.backup.local.max_backups',
       localBackupSkipBackupFile: 'data.backup.local.skip_backup_file'
     })
-  const localBackupDir = await window.api.resolvePath(localBackupDirSetting)
+  // Empty setting must not be resolved: resolvePath('') would return the main
+  // process CWD and bypass the main-side `|| this.backupDir` fallback.
+  const localBackupDir = localBackupDirSetting?.trim() ? await window.api.resolvePath(localBackupDirSetting) : undefined
   const finalFileName = customFileName
     ? customFileName.endsWith('.zip')
       ? customFileName
@@ -379,7 +381,10 @@ export async function backupToLocal({ customFileName = '' }: ManualBackupOptions
 
 export async function restoreFromLocal(fileName: string) {
   const localBackupDirSetting = await preferenceService.get('data.backup.local.dir')
-  const localBackupDir = await window.api.resolvePath(localBackupDirSetting)
+  const localBackupDir = localBackupDirSetting?.trim() ? await window.api.resolvePath(localBackupDirSetting) : undefined
+  if (!localBackupDir) {
+    throw new Error('Local backup directory is not configured')
+  }
   await window.api.backup.restoreFromLocalBackup(fileName, localBackupDir)
   logger.info('[LocalBackup] Backup restore staged, app will restart')
 

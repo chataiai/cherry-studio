@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="1800" viewBox="0 0 828 1800" fill="none">
+  <rect width="828" height="1800" fill="#F6F7F8"/>
+  <text x="96" y="108" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="42" font-weight="600" fill="#111827">09:41</text>
+  <g transform="translate(636,84)" fill="#111827">
+    <rect x="0" y="10" width="10" height="10" rx="3"/>
+    <rect x="18" y="6" width="10" height="14" rx="3"/>
+    <rect x="36" y="2" width="10" height="18" rx="3"/>
+    <rect x="60" y="6" width="36" height="22" rx="6" opacity=".9"/>
+    <rect x="100" y="12" width="4" height="10" rx="2" opacity=".4"/>
+  </g>
+
+  <circle cx="132" cy="212" r="36" fill="#E9EDF0"/>
+  <path d="M144 224l-24-24M120 224l24-24" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+  <text x="414" y="224" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="34" font-weight="600" fill="#111827">编辑智能体</text>
+
+  <circle cx="414" cy="404" r="92" fill="#E4EEEB"/>
+  <g transform="translate(362,352)">
+    <rect width="104" height="104" rx="28" fill="#0F6E56"/>
+    <path d="M52 22c8 0 14 6 14 14s-6 14-14 14-14-6-14-14 6-14 14-14zm-22 58c0-11 10-19 22-19s22 8 22 19" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <text x="414" y="556" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="30" fill="#0F6E56">设置头像</text>
+
+  <rect x="96" y="620" width="636" height="104" rx="16" fill="#fff" stroke="#E5E7EB"/>
+  <text x="132" y="684" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="30" fill="#111827">配方研发助手</text>
+
+  <rect x="96" y="756" width="636" height="204" rx="16" fill="#fff" stroke="#E5E7EB"/>
+  <text font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="28" fill="#374151">
+    <tspan x="132" y="816">把零散的配方想法整理成清晰、可执行</tspan>
+    <tspan x="132" y="864">的方案；提供配比建议，并按目标人群</tspan>
+    <tspan x="132" y="912">调整成分与功效表述。</tspan>
+  </text>
+
+  <rect x="96" y="992" width="636" height="104" rx="16" fill="#fff" stroke="#E5E7EB"/>
+  <text x="132" y="1056" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="28" fill="#111827">模型选择</text>
+  <text x="700" y="1056" text-anchor="end" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="28" fill="#374151">DeepSeek V4 Flash</text>
+
+  <rect x="96" y="1128" width="636" height="104" rx="16" fill="#fff" stroke="#E5E7EB"/>
+  <text x="132" y="1192" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="28" fill="#111827">工具审批</text>
+  <text x="700" y="1192" text-anchor="end" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="28" fill="#374151">自动批准</text>
+
+  <text x="96" y="1300" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="26" fill="#9CA3AF">系统能力</text>
+
+  <rect x="96" y="1340" width="636" height="96" rx="16" fill="#fff" stroke="#E5E7EB"/>
+  <text x="132" y="1398" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="28" fill="#111827">联网搜索</text>
+  <rect x="596" y="1366" width="96" height="44" rx="22" fill="#0F6E56"/>
+  <circle cx="670" cy="1388" r="18" fill="#fff"/>
+
+  <rect x="96" y="1456" width="636" height="96" rx="16" fill="#fff" stroke="#E5E7EB"/>
+  <text x="132" y="1514" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="28" fill="#111827">图像生成</text>
+  <rect x="596" y="1482" width="96" height="44" rx="22" fill="#0F6E56"/>
+  <circle cx="670" cy="1504" r="18" fill="#fff"/>
+
+  <text x="414" y="1660" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="26" fill="#9CA3AF">让智能体更懂你</text>
+</svg>

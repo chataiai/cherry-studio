@@ -672,6 +672,7 @@
   "backup.error.active_data_writers": "Идёт выполнение разговора или агента. Дождитесь его завершения и попробуйте снова.",
   "backup.error.background_tasks": "Фоновые задачи (например, индексация базы знаний) не завершились за время ожидания. Для сохранения целостности данных резервное копирование или восстановление остановлено. Дождитесь завершения задач и повторите попытку. Если проблема сохраняется, проверьте состояние задач и ошибки в соответствующем разделе.",
   "backup.error.disk_full": "Недостаточно места на диске. Освободите место и повторите попытку.",
+  "backup.error.no_write_permission": "Целевая папка недоступна для записи. Выберите другую папку или запустите приложение от имени администратора.",
   "backup.error.disk_full_with_available": "Недостаточно места на диске (доступно {{available}}). Освободите место и повторите попытку.",
   "backup.error.newer_version": "This backup was created by a newer version of SkinBuddy Studio and cannot be restored on this version. Please update SkinBuddy Studio and try again.",
   "backup.error.operation_busy": "Another backup or restore operation is already in progress. Wait for it to finish and try again.",

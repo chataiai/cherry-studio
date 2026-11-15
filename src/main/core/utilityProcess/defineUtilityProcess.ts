@@ -21,7 +21,7 @@ export function validateUtilityProcessDefinition(definition: UtilityProcessDefin
       `utility process '${definition.id}': cancellation must be 'terminate' or 'cooperative', got ${JSON.stringify(definition.cancellation)}`
     )
   }
-  if (definition.idleTimeoutMs !== undefined) {
+  if (definition.idleTimeoutMs !== undefined && typeof definition.idleTimeoutMs !== 'function') {
     if (!Number.isInteger(definition.idleTimeoutMs) || definition.idleTimeoutMs <= 0) {
       throw new TypeError(
         `utility process '${definition.id}': idleTimeoutMs must be a positive integer, got ${JSON.stringify(definition.idleTimeoutMs)}`

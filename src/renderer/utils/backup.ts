@@ -41,6 +41,7 @@ type BackupMessageKey =
   | 'backup.error.background_tasks'
   | 'backup.error.disk_full'
   | 'backup.error.newer_version'
+  | 'backup.error.no_write_permission'
   | 'backup.error.operation_busy'
   | 'backup.error.webdav_tls_certificate'
 
@@ -93,6 +94,8 @@ export function getLocalizedBackupErrorMessage(
   let messageKey: BackupMessageKey = fallbackKey
   if (errorCode === 'ENOSPC' || errorMessage.includes('ENOSPC') || /no space left on device/i.test(errorMessage)) {
     messageKey = 'backup.error.disk_full'
+  } else if (errorCode === 'EPERM' || errorCode === 'EACCES' || /\b(EPERM|EACCES)\b/.test(errorMessage)) {
+    messageKey = 'backup.error.no_write_permission'
   } else if (options?.tlsCertificateHint === true && isTlsCertificateFailure(error)) {
     // Scoped to WebDAV callers: the guidance points at the WebDAV self-signed
     // switch, which does not exist for S3/local/nutstore transports.

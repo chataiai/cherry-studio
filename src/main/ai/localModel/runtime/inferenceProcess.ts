@@ -46,7 +46,26 @@ export type AsrInferenceContract = {
   }
 }
 
-const INFERENCE_IDLE_TIMEOUT_MS = 60 * 1000
+const DEFAULT_IDLE_UNLOAD_MINUTES = 5
+const MIN_IDLE_UNLOAD_MINUTES = 1
+const MAX_IDLE_UNLOAD_MINUTES = 24 * 60
+
+/**
+ * Idle threshold for tearing down a local inference process (releasing its VRAM),
+ * resolved each time the host arms the idle timer so the user preference applies
+ * without a restart. Invalid / out-of-range values fall back to the default.
+ */
+function resolveIdleUnloadMs(): number {
+  try {
+    const minutes = application.get('PreferenceService').get('feature.local_model.idle_unload_minutes')
+    const normalized = Number.isFinite(minutes)
+      ? Math.min(Math.max(Math.round(minutes), MIN_IDLE_UNLOAD_MINUTES), MAX_IDLE_UNLOAD_MINUTES)
+      : DEFAULT_IDLE_UNLOAD_MINUTES
+    return normalized * 60 * 1000
+  } catch {
+    return DEFAULT_IDLE_UNLOAD_MINUTES * 60 * 1000
+  }
+}
 
 type RuntimeProfileResolver = () => LocalInferenceRuntimeProfile
 
@@ -88,7 +107,7 @@ export function defineInferenceProcess<Contract extends UtilityProcessContract>(
     id,
     entry,
     cancellation: 'terminate',
-    idleTimeoutMs: INFERENCE_IDLE_TIMEOUT_MS,
+    idleTimeoutMs: resolveIdleUnloadMs,
     createInitData: () => createInferenceInitData(artifacts, resolveRuntimeProfile)
   })
   return Object.freeze({ ...definition, resolveRuntimeProfile })

@@ -836,8 +836,15 @@ export class ProcessHost<Contract extends UtilityProcessContract, InitData> {
   }
 
   private maybeArmIdle(generation: Generation): void {
-    const idleTimeoutMs = this.definition.idleTimeoutMs
-    if (idleTimeoutMs === undefined || !this.isIdle(generation)) return
+    const configured = this.definition.idleTimeoutMs
+    const idleTimeoutMs = typeof configured === 'function' ? configured() : configured
+    if (
+      idleTimeoutMs === undefined ||
+      !Number.isInteger(idleTimeoutMs) ||
+      idleTimeoutMs <= 0 ||
+      !this.isIdle(generation)
+    )
+      return
     this.clearIdleTimer()
     this.idleTimer = setTimeout(() => {
       this.idleTimer = null

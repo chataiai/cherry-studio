@@ -14,6 +14,7 @@ const DmxapiSettings = lazy(() => import('./DmxapiSettings'))
 const GithubCopilotSettings = lazy(() => import('./GithubCopilotSettings'))
 const GpuStackSettings = lazy(() => import('./GpuStackSettings'))
 const LmStudioSettings = lazy(() => import('./LmStudioSettings'))
+const OllamaSettings = lazy(() => import('./OllamaSettings'))
 const LoginOauthPanel = lazy(() => import('./LoginOauthPanel'))
 const OvmsSettings = lazy(() => import('./OvmsSettings'))
 const ProviderOauth = lazy(() => import('./ProviderOauth'))
@@ -76,6 +77,11 @@ export const PROVIDER_SPECIFIC_SETTINGS_REGISTRY: Record<ProviderSpecificPlaceme
       key: 'lmstudio-settings',
       when: ({ provider }) => matchesPreset(provider, 'lmstudio'),
       render: (providerId) => <LmStudioSettings providerId={providerId} />
+    },
+    {
+      key: 'ollama-settings',
+      when: ({ provider }) => matchesPreset(provider, 'ollama'),
+      render: (providerId) => <OllamaSettings providerId={providerId} />
     },
     {
       key: 'gpustack-settings',

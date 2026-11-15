@@ -3,16 +3,28 @@ import type { FC, ReactNode } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Badge, Button, DescriptionSwitch } from '@cherrystudio/ui'
+import {
+  Badge,
+  Button,
+  DescriptionSwitch,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInputNumber,
+  InputGroupText
+} from '@cherrystudio/ui'
 import { usePreference } from '@data/hooks/usePreference'
 import { loggerService } from '@logger'
 import { useLocalModel } from '@renderer/hooks/useLocalModel'
 import { ipcApi } from '@renderer/ipc'
 import { popup } from '@renderer/services/popup'
+import { toast } from '@renderer/services/toast'
 import { cn } from '@renderer/utils/style'
 import type { LocalModelBundleId, LocalModelCapability, LocalModelStatus } from '@shared/data/presets/localModel'
 
 const logger = loggerService.withContext('LocalModelsSection')
+
+const DEFAULT_IDLE_UNLOAD_MINUTES = 5
+const MAX_IDLE_UNLOAD_MINUTES = 24 * 60
 
 const CARD_NOTICE_KEYS = {
   downloadFailed: 'settings.dependencies.localModels.notice.downloadFailed',
@@ -236,6 +248,7 @@ const LocalModelsSection: FC = () => {
   const [hardwareAccelerationEnabled, setHardwareAccelerationEnabled] = usePreference(
     'feature.local_model.hardware_acceleration.enabled'
   )
+  const [idleUnloadMinutes, setIdleUnloadMinutes] = usePreference('feature.local_model.idle_unload_minutes')
   const [accelerationSupported, setAccelerationSupported] = useState(false)
   const [models, setModels] = useState<ListedModel[]>([])
   const [statuses, setStatuses] = useState<Partial<Record<LocalModelBundleId, LocalModelStatus>>>({})
@@ -265,6 +278,17 @@ const LocalModelsSection: FC = () => {
 
   const unsupported = models.length > 0 && models.every((model) => statuses[model.id] === 'unsupported')
 
+  const handleIdleUnloadCommit = async (value: number | null) => {
+    const next = Math.min(Math.max(Math.floor(value ?? DEFAULT_IDLE_UNLOAD_MINUTES), 1), MAX_IDLE_UNLOAD_MINUTES)
+    if (next === idleUnloadMinutes) return
+    try {
+      await setIdleUnloadMinutes(next)
+    } catch (error) {
+      logger.error('Failed to save local model idle unload minutes', error as Error)
+      toast.error(t('settings.provider.save_failed'))
+    }
+  }
+
   return (
     <div className="min-w-0">
       <h2 className="font-semibold text-[15px] text-foreground leading-6">
@@ -282,6 +306,33 @@ const LocalModelsSection: FC = () => {
             checked={hardwareAccelerationEnabled}
             onCheckedChange={(enabled) => void setHardwareAccelerationEnabled(enabled)}
           />
+        </div>
+      ) : null}
+      {!unsupported ? (
+        <div className="mb-3 border-border border-y py-2">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-foreground text-sm leading-5">
+                {t('settings.dependencies.localModels.idleUnload.label')}
+              </div>
+              <div className="mt-0.5 text-muted-foreground text-xs leading-5">
+                {t('settings.dependencies.localModels.idleUnload.description')}
+              </div>
+            </div>
+            <InputGroup className="w-28 shrink-0">
+              <InputGroupInputNumber
+                aria-label={t('settings.dependencies.localModels.idleUnload.label')}
+                value={idleUnloadMinutes}
+                min={1}
+                max={MAX_IDLE_UNLOAD_MINUTES}
+                step={1}
+                onBlur={handleIdleUnloadCommit}
+              />
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>{t('settings.dependencies.localModels.idleUnload.unit')}</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
+          </div>
         </div>
       ) : null}
       {unsupported ? (

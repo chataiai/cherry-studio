@@ -46,6 +46,8 @@ const LocalBackupSettings: React.FC = () => {
   useEffect(() => {
     if (localBackupDir) {
       void window.api.resolvePath(localBackupDir).then(setResolvedLocalBackupDir)
+    } else {
+      setResolvedLocalBackupDir(undefined)
     }
   }, [localBackupDir])
 
@@ -148,6 +150,7 @@ const LocalBackupSettings: React.FC = () => {
     setLocalBackupDirDraft('')
     await setLocalBackupDir('')
     await setLocalBackupAutoSync(false)
+    setResolvedLocalBackupDir(undefined)
   }
 
   const renderSyncStatus = () => {
