@@ -1714,8 +1714,10 @@ background-color: #166A50 !important; /* 品牌绿的加深色 */
 
     <div class="tools" style="margin-top:12px">
       <button class="btn primary" onclick="toggleImport()">导入数据</button>
-      <button class="btn" onclick="document.getElementById('matFile').click()" title="直接上传 Excel（.xlsx）或 CSV 文件：自动识别表头、按备案号去重，导入后立刻保存到本机">⬆ 上传表格文件</button>
-      <input type="file" id="matFile" accept=".csv,.txt,.xlsx,.xlsm" style="display:none" onchange="matImportFile(event)">
+      <button class="btn" onclick="document.getElementById('matFile').click()" title="直接上传 Excel（.xlsx）、CSV 或 TSV 文件：自动识别表头、按备案号去重，导入后立刻保存到本机">⬆ 上传表格文件</button>
+      <input type="file" id="matFile" accept=".csv,.txt,.tsv,.xlsx,.xlsm" style="display:none" onchange="matImportFile(event)">
+      <button class="btn" onclick="document.getElementById('matWarnFile').click()" title="上传监管预警 txt：每行「备案号 + Tab + 提示」，按备案号写入对应记录的预警备注，未匹配的会汇总提示">上传预警 txt</button>
+      <input type="file" id="matWarnFile" accept=".txt,.tsv" style="display:none" onchange="matImportWarnFile(event)">
       <input type="text" id="matSearch" placeholder="搜索：名称 / INCI / 备案号 / 备案人" oninput="renderMats()" style="width:260px">
       <input type="text" id="matDateKey" placeholder="备案日期筛选：如 2026 或 2026-09" oninput="renderMats()" style="width:220px">
       <select id="matStatusSel" onchange="renderMats()" style="width:140px"></select>
@@ -3878,11 +3880,11 @@ var MAT_STATUS=['监测期内','已纳入目录','监测期满待确认','已注
 var MAT_ORDER=['cn','inci','no','owner','date','status'];
 var HEADDEF=[
  {k:['标准中文名称','中文名称','原料名称','名称'],f:'cn'},
- {k:['inci'],f:'inci'},
+ {k:['inci','INCI 名称','INCI名称'],f:'inci'},
  {k:['备案号','注册号','备案编号'],f:'no'},
- {k:['备案人','注册人','备案人名称','企业名称'],f:'owner'},
+ {k:['备案人','注册人','备案人名称','企业名称','持有人'],f:'owner'},
  {k:['备案日期','注册日期','日期'],f:'date'},
- {k:['状态'],f:'status'}
+ {k:['状态','目录状态'],f:'status'}
 ];
 
 function switchTab(t){
@@ -4135,6 +4137,12 @@ function matImportFile(e){
    rd.onload=function(){
     try{
      var txt=String(rd.result||'').replace(/^\uFEFF/,'');
+     /* 编码只承诺 UTF-8：GBK/ANSI 会解出替换字符，明确报错，不做嗅探 */
+     if(txt.indexOf('\uFFFD')>=0){
+      if(msg)msg.textContent='导入失败：文件不是 UTF-8 编码，请另存为 UTF-8 后重试';
+      alert('文件不是 UTF-8 编码，请另存为 UTF-8（含 BOM 也可）后重试。');
+      e.target.value='';return;
+     }
      var lines=txt.split(/\r?\n/).filter(function(x){return x.trim()!=='';});
      if(!lines.length){if(msg)msg.textContent='文件里没有可解析的内容。';e.target.value='';return;}
      var arr=[],i;
@@ -4146,6 +4154,57 @@ function matImportFile(e){
    rd.readAsText(f,'utf-8');
   }
  }catch(err){fail(err);}
+}
+/* 监管预警 txt：每行「备案号<TAB>提示」，命中写 monitorNote（新字段，不参与六列渲染与导出） */
+function matImportWarnFile(e){
+ var f=e.target.files[0];if(!f)return;
+ var msg=document.getElementById('pasteMsg');
+ var box=document.getElementById('importBox');
+ if(box&&box.style.display==='none')box.style.display='';
+ var rd=new FileReader();
+ rd.onload=function(){
+  try{
+   var txt=String(rd.result||'').replace(/^\uFEFF/,'');
+   if(txt.indexOf('\uFFFD')>=0){
+    if(msg)msg.textContent='预警导入失败：文件不是 UTF-8 编码，请另存为 UTF-8 后重试';
+    alert('预警文件不是 UTF-8 编码，请另存为 UTF-8（含 BOM 也可）后重试。');
+    e.target.value='';return;
+   }
+   var lines=txt.split(/\r?\n/).filter(function(x){return x.trim()!=='';});
+   if(!lines.length){
+    if(msg)msg.textContent='预警文件里没有可解析的内容。';
+    e.target.value='';return;
+   }
+   var exist={},i;
+   for(i=0;i<mats.length;i++){if(mats[i].no)exist[String(mats[i].no).trim()]=1;}
+   var hit=0,miss=[],k;
+   for(var r=0;r<lines.length;r++){
+    var cells=csvCells(lines[r]);
+    var no=String(cells[0]==null?'':cells[0]).trim();
+    if(!no)continue;
+    var note=String(cells.slice(1).join(' ')).trim()||'预警';
+    if(!exist[no]){miss.push(no);continue;}
+    for(k=0;k<mats.length;k++){
+     if(String(mats[k].no||'').trim()===no)mats[k].monitorNote=note;
+    }
+    hit++;
+   }
+   if(hit){saveMats();renderMats();}
+   var out='预警命中 '+hit+' 条'+(miss.length?('，'+miss.length+' 条未匹配，已列入待核对：'+miss.slice(0,5).join('、')+(miss.length>5?' 等':'')):'');
+   if(msg)msg.textContent=out;
+   if(miss.length)console.warn('[新原料预警] 未匹配备案号：'+miss.join('、'));
+   toast(out);
+  }catch(err){
+   if(msg)msg.textContent='预警导入失败：'+err.message;
+   alert('预警文件解析失败：'+err.message);
+  }
+  e.target.value='';
+ };
+ rd.onerror=function(){
+  if(msg)msg.textContent='预警文件读取失败，请重试';
+  e.target.value='';
+ };
+ rd.readAsText(f,'utf-8');
 }
 function monitorText(m){
  if(m.status==='已纳入目录')return {t:'已纳入目录Ⅱ',c:'ok'};
@@ -4196,7 +4255,8 @@ function renderMats(){
    '<td><input type="text" data-f="owner" value="'+esc(m.owner)+'" title="'+esc(m.owner)+'"></td>'+
    '<td><input type="date" data-f="date" value="'+esc(m.date)+'" title="'+esc(m.date)+'"></td>'+
    '<td><select data-f="status" title="'+esc(m.status)+'">'+MAT_STATUS.map(function(x){
-     return '<option'+(x===m.status?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td>'+
+     return '<option'+(x===m.status?' selected':'')+'>'+x+'</option>';}).join('')+'</select>'+
+     (m.monitorNote?'<span class="tag warn" style="margin-left:6px;cursor:help" title="'+esc(m.monitorNote)+'">预警</span>':'')+'</td>'+
    '<td><span class="tag '+mt.c+'" title="'+esc(mt.t)+'">'+esc(mt.t)+'</span></td>'+
    '<td class="act"><button class="del" title="删除">×</button></td>';
   tb.appendChild(tr);
