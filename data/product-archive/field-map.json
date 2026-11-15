@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "headerRow": 1,
+  "source": "花洲艾坊产品档案库（飞书多维表格导出 TSV）",
+  "columns": [
+    { "index": 0, "header": "SKU编号", "key": "sku", "required": true },
+    { "index": 1, "header": "产品名称", "key": "name", "required": true },
+    { "index": 2, "header": "产品系列", "key": "series", "required": false },
+    { "index": 3, "header": "产品类别", "key": "category", "required": false },
+    { "index": 4, "header": "规格净含量", "key": "spec", "required": false },
+    { "index": 5, "header": "全成分表", "key": "incis", "required": false },
+    { "index": 6, "header": "功效码", "key": "effCode", "required": false },
+    { "index": 7, "header": "核心卖点逻辑链", "key": "claims", "required": false },
+    { "index": 8, "header": "适用肌肤问题", "key": "concerns", "required": false },
+    { "index": 9, "header": "使用流程位置", "key": "flowPos", "required": false },
+    { "index": 10, "header": "搭配角色", "key": "mechanism", "required": false },
+    { "index": 11, "header": "建议零售价", "key": "priceRetail", "required": false },
+    { "index": 12, "header": "供货价", "key": "priceSupply", "required": false },
+    { "index": 13, "header": "备案编号", "key": "recordNo", "required": false },
+    { "index": 14, "header": "白底图文件名", "key": "image", "required": false },
+    { "index": 15, "header": "海报图文件名", "key": "posterImage", "required": false },
+    { "index": 16, "header": "备注", "key": "remark", "required": false }
+  ]
+}

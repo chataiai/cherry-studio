@@ -106,3 +106,10 @@ YOUR_MEMORY_FILE_PATH
 
 # 真包验收证据（截图/日志），不入库
 .verify/
+
+# 产品档案库本地数据（v1.3）：仅契约文件入库
+data/product-archive/*
+!data/product-archive/README.md
+!data/product-archive/field-map.json
+!data/product-archive/sample.tsv
+build/catalog/
