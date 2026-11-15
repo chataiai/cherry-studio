@@ -130,6 +130,8 @@
   .badge-code.unknown{background:rgba(255,59,48,.1);color:#B3261E}
   .badge-miss{background:rgba(184,134,11,.12);color:#8A6508}
   .badge-note{background:rgba(0,113,227,.1);color:#0058B0}
+  .badge-pend{background:rgba(255,149,0,.16);color:#8A5300}
+  .btn-ghost.on{background:rgba(255,149,0,.16);color:#8A5300}
   .muted{color:var(--t3)}
   .mono{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:12px}
   .empty{
@@ -249,6 +251,7 @@
 
   <div class="toolbar">
     <span class="muted" id="toolHint" style="font-size:12.5px">模板：花洲艾坊产品档案库 · 17 列 UTF-8 TSV</span>
+    <button class="btn btn-ghost" id="btnPending" title="只看待人工确认的功效码">待确认 <b id="pendCount">0</b></button>
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="搜索 SKU / 名称 / 问题 / 备案号" autocomplete="off" />
@@ -349,7 +352,7 @@
   var STATUSES = ['在售', '停售', '研发中'];
 
   function emptyItem() {
-    var it = { status: '在售', code: '', monitorNote: '' };
+    var it = { status: '在售', code: '', monitorNote: '', effCodeRaw: '', pending: false, pendingReason: '' };
     FIELD_MAP.forEach(function (c) { it[c.key] = ''; });
     return it;
   }
@@ -392,6 +395,9 @@
         it.status = STATUSES.indexOf(raw.status) >= 0 ? raw.status : '在售';
         it.code = blank(raw.code);
         it.monitorNote = String(raw.monitorNote || '');
+        it.effCodeRaw = String(raw.effCodeRaw || raw.effCode || '');
+        it.pending = !!raw.pending;
+        it.pendingReason = String(raw.pendingReason || '');
         return it;
       })
     };
@@ -527,6 +533,47 @@
     return { ok: true, items: items };
   }
 
+  /* ---------- 功效码对齐（T1-6）：只查注册表，不做模糊猜测 ---------- */
+  function splitCodes(v) {
+    return String(v || '').split(/[,，/、;；\s]+/).filter(Boolean);
+  }
+  function resolveEffCodes(raw, old) {
+    var text = blank(raw);
+    /* 存量行原值未变 → 原样保留（含 legacy 封存码），不重复判定 */
+    if (old && old.effCode && splitCodes(old.effCode).join(',') === splitCodes(text).map(function (t) { return t.toUpperCase(); }).join(',')) {
+      return { effCode: old.effCode, raw: text || old.effCodeRaw || '', pending: !!old.pending, reason: old.pendingReason || '' };
+    }
+    if (!text) return { effCode: '', raw: '', pending: true, reason: '功效码为空，待人工确认' };
+    var picked = [];
+    var problem = '';
+    splitCodes(text).forEach(function (token) {
+      if (problem) return;
+      if (/^[A-Za-z]{2}$/.test(token)) {
+        var hit = SbCode.get(token);
+        if (!hit) { problem = '未注册功效码 ' + token.toUpperCase(); return; }
+        if (hit.status === '封存') { problem = '封存码 ' + hit.code + ' 新增行禁用'; return; }
+        picked.push(hit.code);
+        return;
+      }
+      var exact = SbCode.byCn(token);
+      if (exact) { picked.push(exact.code); return; }
+      var hits = SbCode.list().filter(function (it) {
+        return it.status === '在用' && it.cn && token.indexOf(it.cn) >= 0;
+      });
+      if (hits.length === 1) { picked.push(hits[0].code); return; }
+      problem = hits.length > 1 ? '「' + token + '」命中多个功效' : '「' + token + '」无匹配功效码';
+    });
+    picked = picked.filter(function (c, i) { return picked.indexOf(c) === i; });
+    if (problem) return { effCode: '', raw: text, pending: true, reason: problem };
+    if (picked.length === 1) return { effCode: picked[0], raw: text, pending: false, reason: '' };
+    return {
+      effCode: '',
+      raw: text,
+      pending: true,
+      reason: picked.length ? '多义功效：' + picked.join('+') + '，请人工确认' : '无匹配功效码'
+    };
+  }
+
   /* ---------- 导入（全量替换 + 幂等 + 备份） ---------- */
   function importTSV(text, filename) {
     var normalized = normalizeText(text);
@@ -552,6 +599,11 @@
         it.status = old.status || '在售';
         it.monitorNote = old.monitorNote || '';
       }
+      var r = resolveEffCodes(it.effCode, old);
+      it.effCode = r.effCode;
+      it.effCodeRaw = r.raw;
+      it.pending = r.pending;
+      it.pendingReason = r.reason;
     });
     var now = Date.now();
     var next = {
@@ -590,6 +642,17 @@
       it.status = r && STATUSES.indexOf(r.status) >= 0 ? r.status : '在售';
       it.code = blank(r && r.code);
       it.monitorNote = String((r && r.monitorNote) || '');
+      if (r && (r.pending || r.effCodeRaw != null)) {
+        it.effCodeRaw = String(r.effCodeRaw || it.effCode || '');
+        it.pending = !!r.pending;
+        it.pendingReason = String(r.pendingReason || '');
+      } else {
+        var rr = resolveEffCodes(it.effCode, null);
+        it.effCode = rr.effCode;
+        it.effCodeRaw = rr.raw;
+        it.pending = rr.pending;
+        it.pendingReason = rr.reason;
+      }
       if (!it.sku) errors.push('第 ' + (i + 1) + ' 条：sku 为空');
       if (!it.name) errors.push('第 ' + (i + 1) + ' 条：name 为空');
       if (it.sku && seen[it.sku]) errors.push('第 ' + (i + 1) + ' 条：sku ' + it.sku + ' 重复');
@@ -659,12 +722,16 @@
   }
 
   /* ---------- 视图 ---------- */
-  var state = { doc: load(), keyword: '', editing: null };
+  var state = { doc: load(), keyword: '', pendingOnly: false, editing: null, originalEff: [] };
 
-  function codeBadges(effCode) {
-    var tokens = String(effCode || '').split(/[,，/、;；\s]+/).filter(Boolean);
-    if (!tokens.length) return '<span class="badge badge-code sealed">未落码</span>';
-    return tokens.map(function (tk) {
+  function codeBadges(item) {
+    var tokens = splitCodes(item.effCode);
+    var pend = item.pending
+      ? '<span class="badge badge-pend" title="' + esc(item.pendingReason || '待人工确认') + '">待确认' +
+        (item.effCodeRaw ? '：' + esc(clip(item.effCodeRaw, 10)) : '') + '</span>'
+      : '';
+    if (!tokens.length) return pend || '<span class="badge badge-code sealed">未落码</span>';
+    return pend + tokens.map(function (tk) {
       var it = SbCode.get(tk);
       if (!it) return '<span class="badge badge-code unknown" title="未注册功效码">' + esc(tk) + ' ?</span>';
       var cls = it.status === '封存' ? ' sealed' : '';
@@ -690,8 +757,9 @@
   function renderTable() {
     var kw = state.keyword.trim().toLowerCase();
     var items = state.doc.items.filter(function (it) {
+      if (state.pendingOnly && !it.pending) return false;
       if (!kw) return true;
-      return [it.sku, it.name, it.concerns, it.category, it.recordNo, it.mechanism, it.series, it.effCode]
+      return [it.sku, it.name, it.concerns, it.category, it.recordNo, it.mechanism, it.series, it.effCode, it.effCodeRaw]
         .join(' ').toLowerCase().indexOf(kw) >= 0;
     });
     var tbody = document.getElementById('tbody');
@@ -701,7 +769,7 @@
         '<td class="sticky"><div class="cell-main">' + thumb(it) +
           '<div class="cell-txt"><span class="cell-name">' + esc(it.name) + '</span>' +
           '<span class="cell-sku">' + esc(it.sku) + (it.code ? ' · ' + esc(it.code) : '') + '</span>' +
-          '<span class="badges">' + codeBadges(it.effCode) +
+          '<span class="badges">' + codeBadges(it) +
             (missImg ? '<span class="badge badge-miss">图片缺失</span>' : '') +
             (it.monitorNote ? '<span class="badge badge-note" title="' + esc(it.monitorNote) + '">预警</span>' : '') +
           '</span></div></div></td>' +
@@ -721,7 +789,7 @@
     empty.classList.toggle('hidden', hasRows);
     empty.querySelector('h3').textContent = hasRows && !items.length ? '没有匹配的记录' : '还没有产品档案';
     empty.querySelector('p').innerHTML = hasRows && !items.length
-      ? '换个关键词试试，或清空搜索框。'
+      ? (state.pendingOnly ? '当前没有待人工确认的功效码。' : '换个关键词试试，或清空搜索框。')
       : '导入飞书导出的 17 列 UTF-8 TSV（模板见 data/product-archive/sample.tsv）。<br/>导入为全量替换：同一文件重复导入会提示「无变化」，写库前自动备份上一版。';
     document.getElementById('btnEmptyImport').classList.toggle('hidden', hasRows && !items.length);
     renderStatus();
@@ -737,11 +805,19 @@
     var src = d.source || {};
     var hash8 = src.sha256 ? src.sha256.slice(0, 8) : '—';
     var prev = readJSON(PREV_KEY);
+    var pending = d.items.filter(function (it) { return it.pending; }).length;
+    var pendBtn = document.getElementById('btnPending');
+    if (pendBtn) {
+      pendBtn.classList.toggle('on', state.pendingOnly);
+      pendBtn.innerHTML = '待确认 <b id="pendCount">' + pending + '</b>';
+    }
     var el = document.getElementById('statusbar');
     el.innerHTML =
       '<span>上次导入 <b>' + esc(src.importedAt ? fmtTime(src.importedAt) : '尚未导入') + '</b></span>' +
       '<span class="dot-sep"></span>' +
       '<span>行数 <b>' + d.items.length + '</b></span>' +
+      '<span class="dot-sep"></span>' +
+      '<span>待确认 <b>' + pending + '</b></span>' +
       '<span class="dot-sep"></span>' +
       '<span>快照哈希 <b class="mono">' + esc(hash8) + '</b></span>' +
       '<span class="dot-sep"></span>' +
@@ -796,7 +872,12 @@
   ];
 
   function buildForm() {
-    var html = '<div class="field"><label>状态（本地维护，导入不覆盖）</label><select id="f_status">' +
+    var html = '<div class="field full"><label>内部编号（CHR-*）</label>' +
+      '<div style="display:flex;gap:8px;align-items:center">' +
+      '<input id="f_code" readonly placeholder="未生成" style="flex:1" />' +
+      '<button class="btn btn-ghost" id="btnGenCode" type="button">生成内部编号</button>' +
+      '</div><span class="hint" id="codeHint">仅通过 SbCode.planProductCode 生成，禁止本地拼串</span></div>' +
+      '<div class="field"><label>状态（本地维护，导入不覆盖）</label><select id="f_status">' +
       STATUSES.map(function (s) { return '<option value="' + s + '">' + s + '</option>'; }).join('') +
       '</select></div><div class="field"><label>文件预览</label><div class="preview" id="previewBox"></div></div>';
     html += DRAWER_FIELDS.map(function (f, i) {
@@ -807,6 +888,14 @@
       return '<div class="field' + (f.full ? ' full' : '') + '"><label for="' + id + '">' + esc(f.label) + '</label>' + input + '</div>';
     }).join('');
     document.getElementById('form').innerHTML = html;
+    var effEl = document.getElementById('f_effCode');
+    if (effEl) {
+      var effHint = document.createElement('span');
+      effHint.className = 'hint';
+      effHint.id = 'effHint';
+      effEl.parentNode.appendChild(effHint);
+    }
+    document.getElementById('btnGenCode').addEventListener('click', genCode);
     var list = document.getElementById('codeList');
     list.innerHTML = SbCode.list().map(function (it) {
       return '<option value="' + esc(it.code) + '">' + esc(it.code + ' = ' + it.cn + (it.status === '封存' ? '（封存）' : '')) + '</option>';
@@ -824,6 +913,16 @@
       var el = document.getElementById('f_' + f.key);
       if (el) el.value = it[f.key] || '';
     });
+    state.originalEff = splitCodes(it.effCode);
+    document.getElementById('f_code').value = it.code || '';
+    var fixed = /^HZAF-00[1-4]$/i.test(it.sku);
+    document.getElementById('codeHint').textContent = fixed
+      ? 'HZAF 系列编号由命名表固定，不生成 CHR 编号'
+      : (it.code ? '已生成：' + it.code : '仅通过 SbCode.planProductCode 生成，禁止本地拼串');
+    document.getElementById('btnGenCode').disabled = fixed;
+    document.getElementById('effHint').textContent = it.pending
+      ? '待确认原因：' + (it.pendingReason || '待人工确认')
+      : '导出与 catalog 只认注册表内的在用码';
     renderPreview(it);
     document.getElementById('mask').classList.add('on');
     var dw = document.getElementById('drawer');
@@ -852,14 +951,65 @@
       '<div class="preview-meta"><b>' + esc(name) + '</b>相对路径 data/product-archive/images/' + esc(name) + '</div>';
   }
 
+  /* 人工输入功效码 → 注册表校验（封存码仅存量行原值可留） */
+  function normalizeEffInput(raw, orig) {
+    var text = blank(raw);
+    if (!text) return { ok: true, code: '', raw: '', pending: true, reason: '功效码为空，待人工确认' };
+    var out = [];
+    var tokens = splitCodes(text);
+    for (var i = 0; i < tokens.length; i++) {
+      var tk = tokens[i];
+      var code = '';
+      if (/^[A-Za-z]{2}$/.test(tk)) {
+        var hit = SbCode.get(tk);
+        if (!hit) return { ok: false, message: '未注册功效码：' + tk.toUpperCase() };
+        if (hit.status === '封存' && orig.indexOf(hit.code) < 0) {
+          var alt = SbCode.byCn(hit.cn);
+          return { ok: false, message: '封存码 ' + hit.code + ' 仅存量行保留' + (alt ? '，请改用 ' + alt.code + '（' + alt.cn + '）' : '') };
+        }
+        code = hit.code;
+      } else {
+        var exact = SbCode.byCn(tk);
+        if (exact) code = exact.code;
+        else {
+          var hits = SbCode.list().filter(function (x) { return x.status === '在用' && x.cn && tk.indexOf(x.cn) >= 0; });
+          if (hits.length !== 1) {
+            return { ok: false, message: hits.length > 1 ? '「' + tk + '」命中多个功效，请手选码值' : '「' + tk + '」无匹配功效码' };
+          }
+          code = hits[0].code;
+        }
+      }
+      if (out.indexOf(code) < 0) out.push(code);
+    }
+    return { ok: true, code: out.join(','), raw: out.join(','), pending: false, reason: '' };
+  }
+
+  function genCode() {
+    var it = state.editing;
+    if (!it) return;
+    if (/^HZAF-00[1-4]$/i.test(it.sku)) return flash('HZAF 系列编号由命名表固定，不生成 CHR 编号', 'err');
+    var name = blank(document.getElementById('f_name').value) || it.name;
+    var eff = splitCodes(document.getElementById('f_effCode').value)[0] || '';
+    var res = SbCode.planProductCode(name, state.doc.items, eff);
+    if (!res || !res.code) return flash(res && res.hint ? res.hint : '自动编号失败：请先补全产品名称或选择功效码', 'err');
+    document.getElementById('f_code').value = res.code;
+    document.getElementById('codeHint').textContent = '已生成：' + res.code + '（保存后写入档案）';
+  }
+
   function saveDrawer() {
     var it = state.editing;
     if (!it) return;
     var next = emptyItem();
     FIELD_MAP.forEach(function (c) { next[c.key] = blank(document.getElementById('f_' + c.key).value); });
     next.status = document.getElementById('f_status').value;
-    next.code = it.code;
+    next.code = blank(document.getElementById('f_code').value);
     next.monitorNote = it.monitorNote;
+    var eff = normalizeEffInput(document.getElementById('f_effCode').value, state.originalEff);
+    if (!eff.ok) return flash(eff.message, 'err');
+    next.effCode = eff.code;
+    next.effCodeRaw = eff.raw;
+    next.pending = eff.pending;
+    next.pendingReason = eff.reason;
     if (!next.sku) return flash('SKU 编号不能为空', 'err');
     if (!next.name) return flash('产品名称不能为空', 'err');
     var dup = state.doc.items.filter(function (x) { return x.sku === next.sku && x !== it; });
@@ -877,6 +1027,11 @@
   /* ---------- 事件绑定 ---------- */
   document.getElementById('q').addEventListener('input', function (e) {
     state.keyword = e.target.value || '';
+    renderTable();
+  });
+
+  document.getElementById('btnPending').addEventListener('click', function () {
+    state.pendingOnly = !state.pendingOnly;
     renderTable();
   });
 
@@ -985,6 +1140,8 @@
     load: load,
     importTSV: importTSV,
     importSnapshotJSON: importSnapshotJSON,
+    resolveEffCodes: resolveEffCodes,
+    normalizeEffInput: normalizeEffInput,
     snapshotJSON: snapshotJSON,
     importWarnings: importWarnings,
     rollback: rollback,
