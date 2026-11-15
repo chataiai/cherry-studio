@@ -11,12 +11,9 @@
   var LEGACY_KEY = 'sb_fw_effect_codes_v1';
   var DEFAULT_BRAND = 'CHR';
 
-  /* 种子（用户拍板，一字不改）。legacy=true 为存量编码：永不复用、永不改指。 */
+  /* 种子（用户拍板，一字不改）。legacy=true 为存量编码：永不复用、永不改指。
+     v1.3：在用 12 码 / 封存 4 码。SO 由「在用」改判「封存」，舒缓由 SW 承接。 */
   var SEED = [
-    { code: 'SO', cn: '舒缓', en: 'soothe', status: '在用', cls: '舒缓', legacy: true, note: '存量编码，永不复用、永不改指' },
-    { code: 'NJ', cn: '净颜', en: '', status: '封存', cls: '', legacy: true, note: '存量编码，永不复用、永不改指' },
-    { code: 'JZ', cn: '紧致', en: '', status: '封存', cls: '紧致', legacy: true, note: '存量编码，永不复用、永不改指' },
-    { code: 'KZ', cn: '抗皱', en: '', status: '封存', cls: '抗皱', legacy: true, note: '存量编码，永不复用、永不改指' },
     { code: 'WH', cn: '美白', en: 'whitening', status: '在用', cls: '祛斑美白类', legacy: false, note: '' },
     { code: 'DS', cn: '祛斑', en: 'dark spot', status: '在用', cls: '祛斑美白类', legacy: false, note: '' },
     { code: 'AC', cn: '祛痘', en: 'acne', status: '在用', cls: '祛痘', legacy: false, note: '' },
@@ -25,7 +22,14 @@
     { code: 'OC', cn: '控油', en: 'oil control', status: '在用', cls: '控油', legacy: false, note: '' },
     { code: 'SU', cn: '防晒', en: 'sunscreen', status: '在用', cls: '防晒', legacy: false, note: '' },
     { code: 'CL', cn: '清洁', en: 'cleansing', status: '在用', cls: '清洁', legacy: false, note: '' },
-    { code: 'EX', cn: '去角质', en: 'exfoliating', status: '在用', cls: '去角质', legacy: false, note: '' }
+    { code: 'EX', cn: '去角质', en: 'exfoliating', status: '在用', cls: '去角质', legacy: false, note: '' },
+    { code: 'SW', cn: '舒缓', en: 'soothing', status: '在用', cls: '舒缓', legacy: false, note: 'v1.3 新增，承接原 SO' },
+    { code: 'FI', cn: '紧致', en: 'firming', status: '在用', cls: '紧致', legacy: false, note: 'v1.3 新增' },
+    { code: 'AW', cn: '抗皱', en: 'anti-wrinkle', status: '在用', cls: '抗皱', legacy: false, note: 'v1.3 新增' },
+    { code: 'SO', cn: '舒缓', en: 'soothe', status: '封存', cls: '舒缓', legacy: true, note: '存量编码，新行禁用' },
+    { code: 'NJ', cn: '净颜', en: '', status: '封存', cls: '', legacy: true, note: '存量编码，永不复用、永不改指；净颜由 CL+AC 覆盖' },
+    { code: 'JZ', cn: '紧致', en: '', status: '封存', cls: '紧致', legacy: true, note: '存量编码，永不复用、永不改指' },
+    { code: 'KZ', cn: '抗皱', en: '', status: '封存', cls: '抗皱', legacy: true, note: '存量编码，永不复用、永不改指' }
   ];
 
   /* ---------- 本机存储（不可用时退化为内存，避免工具白屏） ---------- */
@@ -59,7 +63,8 @@
     var out = [];
     var codes = {};
     var cns = {};
-    SEED.forEach(function (s) { codes[s.code] = true; cns[s.cn] = true; });
+    /* 码值占用全部种子；中文名只由「在用」种子占用（口径：SW/FI/AW 可与封存 SO/JZ/KZ 同名） */
+    SEED.forEach(function (s) { codes[s.code] = true; if (s.status === '在用') cns[s.cn] = true; });
     items.forEach(function (it) {
       if (!it || typeof it !== 'object') return;
       var code = normalizeCode(it.code);
@@ -125,11 +130,18 @@
     return null;
   }
 
-  function byCn(cn) {
+  /* 中文名 → 码。默认只返回「在用」码；封存码需显式 includeSealed:true。
+     同名场景（舒缓/紧致/抗皱）必须默认落在 SW/FI/AW，不能落到 SO/JZ/KZ。 */
+  function byCn(cn, opts) {
     var n = String(cn || '').trim();
     if (!n) return null;
+    var includeSealed = !!(opts && opts.includeSealed);
     var all = list();
-    for (var i = 0; i < all.length; i++) if (all[i].cn === n) return all[i];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].cn !== n) continue;
+      if (all[i].status === '封存' && !includeSealed) continue;
+      return all[i];
+    }
     return null;
   }
 
@@ -173,8 +185,8 @@
     var hit = matchEffects(name);
     var picked = null;
     if (effectCn) {
+      /* 显式指定：中文名只解析在用码；显式码值允许存量封存码（如 SO）继续派生编号 */
       picked = byCn(effectCn) || get(effectCn);
-      if (picked && picked.status !== '在用') picked = null;
     }
     if (!picked && hit.hits.length === 1) picked = hit.hits[0];
     var prefix = brandPrefix(products);
@@ -193,6 +205,7 @@
   function describe(code) {
     var it = get(code);
     if (!it) return '';
+    if (it.status === '封存') return it.code + ' = ' + it.cn + '（封存）';
     return it.code + ' = ' + it.cn + (it.en ? ' ' + it.en : '');
   }
 
@@ -201,8 +214,10 @@
     var n = String(cn || '').trim();
     if (!/^[A-Z]{2}$/.test(c)) return { ok: false, reason: '功效码需为两位大写字母' };
     if (!n) return { ok: false, reason: '中文功效不能为空' };
+    /* 码值必须全表唯一（在用 + 封存 + 历史自定义） */
     var byCode = get(c);
     if (byCode) return { ok: false, reason: '功效码 ' + c + ' 已被「' + byCode.cn + '」占用' };
+    /* 中文名只与「在用」码互斥；与封存码同名允许（如 SW 舒缓 / SO 舒缓） */
     var byName = byCn(n);
     if (byName) return { ok: false, reason: '中文功效「' + n + '」已使用编码 ' + byName.code };
     return { ok: true, reason: '' };
@@ -251,7 +266,7 @@
         '<td>' + esc(it.status) + '</td></tr>';
     }).join('');
     var note = opts.note === false ? '' :
-      '<p class="sb-eff-note">存量四码 SO / NJ / JZ / KZ 永不复用、永不改指；新码入库前全表碰撞检查，一码一功效唯一。</p>';
+      '<p class="sb-eff-note">v1.3 起在用 12 码、封存 4 码；封存码 SO / NJ / JZ / KZ 永不复用、永不改指，新行禁用。新码入库前全表碰撞检查，码值唯一；中文名可与封存码同名。</p>';
     return '<table class="sb-eff-table"><thead><tr><th>码</th><th>中文功效</th><th>英文词源</th><th>法规分类</th><th>状态</th></tr></thead><tbody>' +
       rows + '</tbody></table>' + note;
   }
