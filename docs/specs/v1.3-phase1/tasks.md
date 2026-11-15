@@ -1,6 +1,6 @@
-# SkinBuddy v1.3 · 任务拆解（文档门 v2 · 累加裁定版）
+# SkinBuddy v1.3 · 任务拆解（文档门 v3 · 终审通过版）
 
-> 配套 [spec.md](file:///d:/dev/skinbuddy/docs/specs/v1.3-phase1/spec.md)。状态：**文档门待终审**，通过前不写实现代码。
+> 配套 [spec.md](file:///d:/dev/skinbuddy/docs/specs/v1.3-phase1/spec.md)。状态：**Kimi 终审通过（2026-11-15）· 已获开工授权**，按编号顺序执行。
 > 通用铁律：铁律 14 三层校验链零改动；不碰启动密码/免密/`lock.bypass`；不做 `pnpm install`（钩子安装设 `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=none`）；pre-commit 全过不得跳过；一切执行非沙箱；不出包、不刷新 `latest.yml`。
 
 ## 依赖顺序
@@ -31,13 +31,13 @@ T4 仅登记
 
 ### T1-1 契约与目录（无业务代码）
 
-- [ ] `data/product-archive/field-map.json`（17 列，`header` 待模板；`sku`/`code` 必填）
+- [ ] `data/product-archive/field-map.json`：**17 列中文表头已锁定**（`sku`/`name` 必填；`series`/`flowPos`/`posterImage` 为新 key；模板无 `code` 列 → 可空）
 - [ ] `data/product-archive/README.md`（目录约定 + 不进 git 清单）
-- [ ] `data/product-archive/sample.tsv`（3 行脱敏）
+- [ ] `data/product-archive/sample.tsv`（3 行脱敏，17 列，`HZAF-` 前缀）
 - [ ] `.gitignore` 追加 4 条（`data/product-archive/*` 白名单 + `build/catalog/`）
 - [ ] `git check-ignore -v data/product-archive/archive.json` 命中
 
-**依赖**：17 列模板 / TSV。**验收**：`sample.tsv` 可被工具导入；契约文件均进 git。
+**依赖**：17 列模板已存在（不阻塞）。**验收**：`sample.tsv` 可被工具导入；契约文件均进 git。
 
 ### T1-2 功效码注册表 v1.3（16 码：在用 12 / 封存 4）
 
@@ -66,8 +66,8 @@ T4 仅登记
 - [ ] 品牌头 / 工具条 / 档案表（首列冻结）/ 详情抽屉 / 状态条
 - [ ] `resources/tools/manifest.json` 研发组登记 1 条
 - [ ] `src/renderer/pages/workbench/manifest.ts` 登记 1 条（含 `iconId`）
-- [ ] **不进原件仓**（`D:\SkinBuddy-Tools\` 不含本文件）
-- [ ] 打包后 `app.asar.unpacked/resources/tools/product-archive.html` SHA256 与源一致
+- [ ] **不进原件仓**：第 12/13 工具页不写入 `D:\SkinBuddy-Tools\`、不建双扩展名，本仓库为唯一原件
+- [ ] 打包后 `app.asar.unpacked/resources/tools/product-archive.html` SHA256 与源一致（唯一性保障）
 
 **验收**：工作台卡片可见可打开；`resources/**` 不受 oxfmt 管辖（已在 `.oxfmtrc.json` 确认）。
 
@@ -86,7 +86,7 @@ T4 仅登记
 - [ ] 中文功效 → `SbCode.byCn`（默认在用码）
 - [ ] 封存码 / 0 命中 / 多命中 → 「待人工确认」队列，0 条自动落码
 - [ ] 新增行禁用封存码；存量行保留 `legacy` 码
-- [ ] `CHR-*` 编号只走 `SbCode.planProductCode`；`HZA-00x` 由命名表固定不生成
+- [ ] `CHR-*` 编号只走 `SbCode.planProductCode`；`HZAF-00x` 由命名表固定不生成
 
 **验收**：构造 6 行（舒缓/封存/未知/多义/空/大小写）→ 仅在用码 1 行自动落码，其余 5 行待确认。
 
@@ -112,17 +112,18 @@ T4 仅登记
 - [ ] `FA-01~FA-13` 可加载；`FA-14+` 预留，编号只增不复用、删号不回收
 - [ ] 每条案例必须落到 ≥1 个在用码，否则进待确认
 - [ ] 原件存 `data/product-archive/schemes/`（不入 git），快照 `scheme-lib.json`
+- [ ] 种子已就位：`schemes/scheme-lib.seed.json`、`data/product-archive/name-map.seed.tsv`；加载时把 `sha256` 写入 `source.sha256`（供 T3 `--check`）
 - [ ] 引擎优先方案库，未覆盖才走关键词规则
 
-**依赖**：方案库原件（13 方案 + 113 行映射）。
+**依赖**：种子已就位（不阻塞）。
 
 ### T2-2 命名解析器 `sb-name-map.js`
 
-- [ ] 四张表：`hza4` / `kits` / `aliases` / `forms`（113 行映射为初始种子）
+- [ ] 四张表：`hzaf4` / `kits` / `aliases` / `forms`（113 行映射为初始种子）
 - [ ] R1 套盒内单品 `套盒名·位次(内单品)` 优先于 R2 标号
-- [ ] R2 `01~04号` → `HZA-001~004` + 小瓶版 `5ml×8瓶/盒`
+- [ ] R2 `01~04号` → `HZAF-001~004` + 小瓶版 `5ml×8瓶/盒`
 - [ ] R3 别名精确匹配（如 `疗伤绒毛花凝露`）；多命中 → `unresolved`
-- [ ] R4 无编号 → 单瓶正装 `30ml`（净肤线 `100ml`）
+- [ ] R4 **仅四款水光品名族**（御龄紧致/焕彩/舒缓/净肤）无编号 → 单瓶正装 `30ml`（净肤线 `100ml`）；其余未命中品名一律走 R5，不得套用 R4
 - [ ] R5 未命中/歧义 → `unresolved`，禁止模糊匹配自动落库、禁止 AI 推断
 - [ ] 每次解析输出 `reason`（命中表 + 规则 + 原值→标准值）
 
@@ -188,7 +189,7 @@ T4 仅登记
 
 ### T3-2 详情页模板
 
-- [ ] `scripts/catalog/templates/detail.html`，占位符 8 个
+- [ ] `scripts/catalog/templates/detail.html`，占位符 **9 个**：`{{sku}}` `{{name}}` `{{claims}}` `{{incis}}` `{{concerns}}` `{{category}}` `{{spec}}` `{{image}}` `{{scheme}}`
 - [ ] 字段白名单渲染；`priceSupply / factory / recordNo / remark` 禁出
 - [ ] 全部 HTML 转义
 
@@ -223,25 +224,27 @@ T4 仅登记
 
 ### T5-1 补六：历史条目数初始显 0
 
-- [ ] 首屏徽标数从 `sb_ai_history_v1` 直接计算
+- [ ] 首屏徽标数从 `sb_ai_history_v1` 直接计算（**允许触碰补六已交付文件**，范围限表列样式）
 - [ ] 展开不再触发重算；新增条目即时 +1
 - [ ] `aiSend` 通路 / 归档键 / 铁律 14 本地拦截零改动
+- [ ] 改完重跑补六 smoke 回归
 
 ### T5-2 补六：历史按钮与归档徽标未对齐
 
-- [ ] 同一基线、`gap:8px`、窄屏不换行
+- [ ] 同一基线、`gap:8px`、窄屏不换行（**允许触碰补六已交付文件**，仅样式）
 - [ ] 只动样式，不动 DOM 语义与数据
+- [ ] 改完重跑补六 smoke 回归
 
 ### T5-3 补七：单位下拉顺序（可编辑态）
 
 - [ ] 可编辑态与只读态顺序一致（`ml/g/kg`），选中后不重排
 - [ ] 不改 `phaseOfCat` / `readAmt` / 投料算法与单位语义
 
-### T5-4 补七：版本号/setup 冻结的 UI 呈现（条件并入）
+### T5-4 补七：版本号/setup 冻结的 UI 呈现
 
+- [ ] 落点 **设置-关于**（终审定点）
 - [ ] 只读展示 `FileVersion` + 「本轮不刷新 `latest.yml`、不出安装包」说明
 - [ ] 不触发更新检查、不改版本号、不动打包配置、不写日志
-- [ ] 落点待终审定点（设置-关于 / 工作台页脚）；未定点则排到实现批最后
 
 ---
 
@@ -257,9 +260,9 @@ T4 仅登记
 
 ## 执行门
 
-- [ ] 终审（Kimi）通过 spec.md + tasks.md 全文
-- [ ] 用户提供 17 列模板 / TSV、方案库 13 方案 + 113 行映射、catalog 现有页面源码
-- [ ] 用户确认 `HZA-00x` 落 `sku` 还是 `code`、T5-4 落点、T5-1/5-2 可动补六已交付文件
-- [ ] 用户明确授权开工（未授权不写一行实现代码）
+- [x] 终审（Kimi）通过 spec.md + tasks.md 全文（2026-11-15）
+- [x] 输入降级不阻塞：17 列模板已存在、方案种子已就位、catalog 源码延后（T3 自建模板）
+- [x] 已拍板：`HZAF-00x` 占 `sku`（`code` 可空）、T5-4 落设置-关于、5-1/5-2 可动补六文件
+- [x] 用户明确授权开工
 - [ ] 实现批每个 commit：全量 `git status` 盘点 → 精确 `git add` → pre-commit 全过
-- [ ] 不出包、不刷新 `latest.yml`、不宣称完成
+- [ ] 不出 setup、不刷新 `latest.yml`、不宣称完成；`win-unpacked` 自测须实跑 exe 到锁屏界面
