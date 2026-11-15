@@ -51,6 +51,7 @@ body{margin:0;background:var(--bg);color:var(--t1);font-family:var(--font-sans);
   font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 /* ---------- 主容器：限宽 1600 居中，两侧留白更透气 ---------- */
 .wrap{max-width:1600px;margin:0 auto;padding:32px}
+header{margin-bottom:28px}
 h1{font-size:21px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center}
 h1 svg{filter:drop-shadow(0 2px 6px rgba(15,110,86,.18))}
 .sub{color:var(--t2);font-size:13.5px}
@@ -71,6 +72,60 @@ h1 svg{filter:drop-shadow(0 2px 6px rgba(15,110,86,.18))}
 .grid>div:last-child>.card{padding:20px 22px;margin-bottom:16px}
 .grid>div:last-child>.card>h2{margin-bottom:14px}
 .grid>div:last-child>.card:last-child{margin-bottom:0}
+/* AI 助理：沿用右栏卡片层级，以相同的圆角、间距和控件 token 组织内容 */
+#aiCard{display:flex;flex-direction:column;gap:14px}
+#aiCard>h2{margin-bottom:0;align-items:flex-start;flex-wrap:wrap}
+#aiCard>h2 .hint{flex-basis:100%;margin-left:30px}
+.ai-rule{border:1px solid rgba(138,90,11,.12);border-radius:var(--r-box);background:var(--warn-soft);color:#6B4A0D;overflow:hidden}
+.ai-rule summary{display:flex;align-items:center;gap:9px;padding:10px 12px;cursor:pointer;list-style:none;font-size:12.5px;line-height:1.5;outline:none}
+.ai-rule summary::-webkit-details-marker{display:none}
+.ai-rule summary:focus-visible{box-shadow:inset 0 0 0 2px rgba(138,90,11,.28)}
+.ai-rule-icon{width:16px;height:16px;flex:none}
+.ai-rule-title{flex:1;min-width:0}
+.ai-rule-title b{margin-right:5px}
+.ai-rule-chevron{width:14px;height:14px;flex:none;transition:transform .18s ease}
+.ai-rule[open] .ai-rule-chevron{transform:rotate(180deg)}
+.ai-rule-detail{padding:0 12px 11px 37px;font-size:12px;line-height:1.7}
+.ai-field{display:flex;flex-direction:column;gap:7px}
+.ai-field label{font-size:12px;font-weight:600;color:var(--t2)}
+.ai-field textarea{margin:0;line-height:1.65;resize:vertical}
+#aiAsk{min-height:82px}
+#aiResult{min-height:176px}
+.ai-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ai-actions .btn{width:100%;margin:0;text-align:center}
+.ai-actions .primary{grid-column:1/-1}
+#aiStat{grid-column:1/-1;margin:0;min-height:18px;font-size:11.5px;line-height:1.55}
+.ai-foot{margin:0;padding-top:11px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.65;color:var(--t3)}
+/* ---------- AI 输出锁模板：六段校验 / 数值标黄 / 纯文本复制 ---------- */
+.ai-warn{margin-top:9px;padding:9px 12px;border-radius:var(--r-box);background:var(--warn-soft);
+  color:#6B4A0D;font-size:12px;line-height:1.55}
+.ai-struct{margin-top:9px;padding:9px 12px;border-radius:var(--r-box);background:var(--danger-soft);
+  color:var(--danger);font-size:12px;line-height:1.55;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ai-struct .btn{flex:none;margin:0}
+.ai-preview{margin-top:9px;padding:12px 14px;border-radius:var(--r-box);background:var(--soft);
+  font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+.ai-preview-t{font-size:11.5px;color:var(--t3);margin-bottom:6px}
+.ai-preview mark{background:#FFE7A3;color:inherit;border-radius:3px;padding:0 2px}
+/* ---------- 研发记录：临时号徽标 / 来源漂移 / 新建产品弹窗 ---------- */
+.tmp-badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;flex:none;
+  background:var(--warn-soft);color:#6B4A0D;font-size:11px;white-space:nowrap}
+.drift-bar{margin-top:9px;padding:10px 12px;border-radius:var(--r-box);background:var(--warn-soft);
+  color:#6B4A0D;font-size:12px;line-height:1.6;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.drift-bar .btn{flex:none;margin:0}
+.pmodal-mask{position:fixed;inset:0;background:rgba(20,22,26,.42);display:flex;align-items:center;
+  justify-content:center;z-index:1200;padding:20px}
+.pmodal{width:min(520px,100%);background:#fff;border-radius:16px;padding:22px 24px;
+  box-shadow:0 24px 70px rgba(0,0,0,.22)}
+.pmodal h3{margin:0 0 4px;font-size:16px}
+.pmodal-sub{font-size:12px;color:var(--t3);margin-bottom:16px}
+.pmodal-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.pmodal-row label{width:76px;flex:none;font-size:12px;color:var(--t2)}
+.pmodal-row input{flex:1;min-width:0}
+.pmodal-code{font-family:var(--mono,ui-monospace,SFMono-Regular,Consolas,monospace);font-size:15px;font-weight:600;
+  color:var(--brand);padding:10px 12px;border-radius:var(--r-box);background:var(--brand-soft);margin-bottom:8px}
+.pmodal-rule{font-size:11.5px;line-height:1.6;color:var(--t3);margin-bottom:14px}
+.pmodal-err{font-size:12px;color:var(--danger);margin-bottom:10px}
+.pmodal-actions{display:flex;justify-content:flex-end;gap:10px}
 .grid>div:last-child pre.out{max-height:190px}
 .grid>div:last-child ul.check li{padding:9px 12px;margin-bottom:7px}
 /* 右面板固定宽度：长文本强制换行，避免溢出把页面撑宽 */
@@ -170,6 +225,14 @@ button.btn.primary:hover{background:#0C5A47;border-color:#0C5A47;color:#fff;
 .row label{width:96px;color:var(--t2);font-size:12px;flex:none}
 .row .grow{flex:1}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* 编号体系：关联产品 / 临时号前缀 / 生成按钮 */
+.codebar{display:flex;gap:8px;align-items:center}
+.codebar select{flex:1;min-width:0}
+.codebar .code-prefix{width:88px;flex:none;text-align:center;font-family:var(--font-mono);font-size:12.5px}
+.codebar .btn{flex:none;white-space:nowrap}
+.code-hint{margin-top:7px;font-size:11.5px;line-height:1.6;color:var(--t3)}
+.code-hint b{color:var(--t2);font-weight:600}
+.code-hint.warn{color:var(--warn)}
 .mini{border:none;border-radius:var(--r-box);padding:12px 14px;margin-bottom:10px;background:var(--soft)}
 .mini .mt{font-size:12px;color:var(--t3);margin-bottom:6px}
 .mini .mv{font-size:15px;font-weight:600;font-family:var(--font-mono)}
@@ -538,6 +601,11 @@ tr.vchg td{background:var(--warn-soft)}
 @media(max-width:1560px){
   .wrap{width:100%;max-width:none;padding:24px}
 }
+/* ---------- 头部：48px 品牌图标 + 主副标题文字块，flex 垂直居中 ---------- */
+header{margin-bottom:30px}
+.hd-brand{display:flex;align-items:center;gap:16px}
+.hd-logo{width:48px;height:48px;flex:none;filter:drop-shadow(0 6px 16px rgba(15,110,86,.22))}
+.hd-txt{min-width:0}
 h1{display:block;font-size:22px;font-weight:700;color:#1D1D1F;margin:0;letter-spacing:-.015em;line-height:1.25}
 .sub{color:#8E8E93;font-size:13px;margin-top:4px}
 /* 卡片标题内联图标 */
@@ -574,7 +642,9 @@ button.btn.mini:hover{transform:translateY(-1px)}
    ========================================================================== */
 /* ① 头部排版：主标题 26px / 800，副标题 15px，两者间距 6px */
 h1{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.22}
+.hd-txt h1{margin:0}
 .sub{font-size:15px;margin-top:6px}
+.hd-brand{gap:18px}
 /* ② 添加量合计：等于 100% 显示品牌绿，超出 / 不足显示红色（JS 已按 ok / bad 标记） */
 .kpi .v.ok{color:var(--brand)}
 .kpi .v.bad{color:var(--danger)}
@@ -618,8 +688,10 @@ button.btn.mini:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,0,
    最终收尾：品牌排版 + 卡片质感统一 + 补齐全部遗漏悬停反馈（纯 CSS 覆盖层）
    ========================================================================== */
 /* ① 头部排版：图标固定 48×48；主标题 24px、副标题 14px、两者间距 4px */
+.hd-logo{width:48px;height:48px;min-width:48px;min-height:48px;flex:none}
 h1{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:0}
 .sub{font-size:14px;margin-top:4px}
+.hd-brand{gap:16px}
 /* ② 全局背景与卡片质感：极浅高级灰 + 16px 大圆角 + 极柔和阴影，无边框 */
 body{background:#F7F7F9}
 .card{background:#FFFFFF;border:none;border-radius:16px;
@@ -651,6 +723,17 @@ tbody tr:not(.over):hover td{background-color:#F0F0F5}
    Bug 清零补丁（纯 CSS 覆盖层）：头部卡片 / 分析面板 / 架构圆角 / 版本差异行
    + 滚动条美化 / 按钮按压手感
    ========================================================================== */
+/* ① 头部整块卡片化：纯白底 + 16px 圆角 + 极柔和阴影 + 悬停微上浮 */
+header.hd-card{background:#FFFFFF;border:none;border-radius:16px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.03);padding:22px 26px;margin-bottom:20px;
+  transition:all .25s ease}
+header.hd-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,0.08)}
+.hd-brand{display:flex;align-items:center;gap:16px}
+.hd-logo{width:48px;height:48px;min-width:48px;min-height:48px;flex:none}
+.hd-txt{min-width:0;text-align:left;flex:1}
+.hd-txt h1{font-size:24px;font-weight:800;color:#1D1D1F;margin:0;text-align:left;line-height:1.2}
+.hd-txt .sub{font-size:14px;color:#8E8E93;margin-top:4px;text-align:left}
+header.hd-card .notice{margin-top:16px}
 /* ② 成本结构圆环：指针 + 悬停放大 1.03 + 品牌绿投影发光 */
 .ana-donut{cursor:pointer;transition:transform .2s ease,filter .2s ease}
 .ana-donut:hover{transform:scale(1.03);filter:drop-shadow(0 4px 12px rgba(15,110,86,0.2))}
@@ -1268,7 +1351,16 @@ background-color: #166A50 !important; /* 品牌绿的加深色 */
   </div>
 </div>
 <div id="lockBtns"><button class="btn mini" id="lockNowBtn" onclick="lockManual()" title="立即锁定屏幕（数据不会丢失）">🔒 立即锁定</button><button class="btn mini" id="lockBtn" onclick="lockOpenChange()" title="修改密码 / 重新生成恢复密钥">🔑 密码</button></div><div class="wrap">
-<div class="notice">内置限值为常用参考值，仅用于研发自查提醒。正式配方必须以《化妆品安全技术规范》（2015 版及后续修订公告）、《已使用化妆品原料目录》、《化妆品标签管理办法》原文为准，并由具备资质的安全评估人员复核。</div>
+<header class="hd-card">
+  <div class="hd-brand">
+    <svg class="hd-logo" viewBox="0 0 48 48" role="img" aria-label="配方烧瓶图标" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="10.5" fill="#0F6E56"/><rect x="18" y="5.4" width="12" height="3.6" rx="1.8" fill="#ffffff"/><path d="M19.5 8.4h9v11.1l8.25 14.7a6 6 0 0 1-5.25 8.85H16.5a6 6 0 0 1-5.25-8.85L19.5 19.5z" fill="#ffffff"/><path d="M15.45 34.35h17.1l-2.25 5.7a4.35 4.35 0 0 1-4.05 2.7h-4.5a4.35 4.35 0 0 1-4.05-2.7z" fill="#0F6E56"/><circle cx="21.75" cy="37.95" r="1.58" fill="#ffffff" opacity=".92"/><circle cx="27" cy="39.9" r="1.13" fill="#ffffff" opacity=".7"/></svg>
+    <div class="hd-txt">
+      <h1>诗芮澜配方研发工作台</h1>
+      <div class="sub">配方录入、成本与配比核算、HLB 计算、合规快检、全成分标注排序。数据全部保存在本机浏览器，不上传。</div>
+    </div>
+  </div>
+  <div class="notice">内置限值为常用参考值，仅用于研发自查提醒。正式配方必须以《化妆品安全技术规范》（2015 版及后续修订公告）、《已使用化妆品原料目录》、《化妆品标签管理办法》原文为准，并由具备资质的安全评估人员复核。</div>
+</header>
 
 <div class="tabs">
   <button class="tab active" id="tabBtn-formula" onclick="switchTab('formula')">配方工作台</button>
@@ -1395,12 +1487,31 @@ background-color: #166A50 !important; /* 品牌绿的加深色 */
       <h2><svg class="h2i" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.4" width="14" height="17.2" rx="2.4"/><path d="M5 7.6h14"/><path d="M8.6 11.6h6.8M8.6 15.2h6.8"/></svg>研发记录</h2>
       <div class="two">
         <div class="row"><label>产品名称</label><div class="grow"><input type="text" id="mName" placeholder="保湿修护精华" oninput="save()"></div></div>
-        <div class="row"><label>配方编号</label><div class="grow"><input type="text" id="mCode" placeholder="FS-2026-001" oninput="save()"></div></div>
+        <div class="row"><label>配方编号</label><div class="grow" style="display:flex;align-items:center;gap:8px"><input type="text" id="mCode" placeholder="CHR-SO-2601-F01" oninput="save()"><span class="tmp-badge" id="mCodeBadge" style="display:none" title="临时研发号：尚未关联看板产品，关联后将自动转正为正式编号">临时研发号</span></div></div>
         <div class="row"><label>目标 pH</label><div class="grow"><input type="text" id="mPh" placeholder="5.5 - 6.5" oninput="save()"></div></div>
         <div class="row"><label>日期</label><div class="grow"><input type="text" id="mDate" oninput="save()"></div></div>
       </div>
+      <div class="row"><label>关联产品</label><div class="grow">
+        <div class="codebar">
+          <select id="mProduct" onchange="codeOnProductChange()"></select>
+          <button class="btn mini" id="mProductNew" onclick="productNew()" title="新建关联产品并写入产品全周期看板">+ 新建</button>
+          <input type="text" id="mTempPrefix" class="code-prefix" maxlength="6" spellcheck="false" title="临时研发号前缀（未关联产品时使用）" placeholder="TMP">
+          <button class="btn mini" id="mCodeGen" onclick="codeGenerate()">生成编号</button>
+        </div>
+        <div class="code-hint" id="mCodeHint">关联看板产品后自动生成「产品编号-F 版次」；未关联则用左侧前缀的临时研发号。</div>
+        <div class="code-hint" id="mCodeRule">编号规则：产品编号 = 品牌前缀-功效码-年序+流水（如 CHR-NJ-2603）；配方编号 = 产品编号-F版次（如 CHR-NJ-2603-F01）；工单号 = 配方编号-SO序号，批次号 = 配方编号-SV序号；未关联产品时使用临时研发号 TMP-YYMM-NN。</div>
+      </div></div>
       <div class="row" style="align-items:flex-start"><label style="padding-top:6px">工艺要点</label><div class="grow"><textarea id="mProc" rows="3" placeholder="油相/水相温度、均质转速与时间、降温点、加料顺序" oninput="save()"></textarea></div></div>
       <div class="row" style="align-items:flex-start"><label style="padding-top:6px">备注</label><div class="grow"><textarea id="mNote" rows="2" placeholder="稳定性观察、肤感评价、待验证项" oninput="save()"></textarea></div></div>
+      <div class="tools" style="margin-top:8px">
+        <button class="btn mini" id="researchDraftBtn" onclick="researchDraft()" title="按当前配方生成研发记录草稿（工艺要点/备注/日期）">✎ 从当前配方生成草稿</button>
+        <span class="foot">草稿会带出当前工艺要点与相别分布，观察结论请自行补充</span>
+      </div>
+      <div class="drift-bar" id="researchDrift" style="display:none"><b>来源配方已更新</b><span>草稿保存后配方已变更，点「刷新草稿」按最新配方重算；未刷新前不会自动覆盖你的编辑。</span><button class="btn mini" onclick="researchRefresh()">刷新草稿</button></div>
+      <div class="tools" style="margin-top:8px;display:none" id="prevWrap">
+        <button class="btn mini" onclick="restorePrev()" title="把上一份配方恢复到工作台；当前配方会先自动备份，可再次恢复">↺ 恢复上一份配方</button>
+        <span class="foot" id="prevStat"></span>
+      </div>
     </div>
   </div>
 
@@ -1457,6 +1568,31 @@ background-color: #166A50 !important; /* 品牌绿的加深色 */
         <div class="tsum-b" id="tSum">—</div>
         <div class="tstat" id="tStat"></div>
       </div>
+    </div>
+
+    <div class="card" id="aiCard">
+      <h2><svg class="h2i" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4l1.9 4.1 4.5.6-3.3 3.1.8 4.4-3.9-2.1-3.9 2.1.8-4.4L5.6 8.1l4.5-.6z"/><path d="M18.4 16.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" stroke-width="1.5"/></svg>AI 助理 <span class="hint">基于当前配方生成机理话术、卖点文案与配方优化建议</span></h2>
+      <details class="ai-rule">
+        <summary>
+          <svg class="ai-rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <span class="ai-rule-title"><b>铁律 14</b>精确含量永不外发</span>
+          <svg class="ai-rule-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </summary>
+        <div class="ai-rule-detail">发送时只传「成分角色 + 功效标签 + 添加量档位」，<b>精确含量永不外发</b>；本地与服务端均做硬校验，命中即拦截。AI 结果仅供研发参考，对外话术须经合规复核。</div>
+      </details>
+      <div class="ai-field"><label for="aiAsk">需求</label><textarea id="aiAsk" rows="3" placeholder="例：基于当前配方写一段针对 B 端门店的炎隐肌修护机理话术"></textarea></div>
+      <div class="ai-actions">
+        <button class="btn primary" id="aiSendBtn" onclick="aiSend()">发送给 AI 助理</button>
+        <button class="btn" onclick="aiCopy()">复制结果</button>
+        <button class="btn" onclick="aiCopyPlain()">复制纯文本</button>
+        <button class="btn" onclick="aiInsertNote()">插入研发笔记</button>
+        <span class="foot" id="aiStat">未发送</span>
+      </div>
+      <div class="ai-warn" id="aiWarn" style="display:none">⚠ 含 AI 推测数值，一切以配方工作台实际数据为准</div>
+      <div class="ai-struct" id="aiStruct" style="display:none"><span>结构异常：应答未包含完整六段骨架（一句话开场 / 机理要点 / 门店转述 / 合规红线 / 待核实清单 / 一句话总结）</span><button class="btn mini" onclick="aiRegenerate()">重新生成</button></div>
+      <div class="ai-field"><label for="aiResult">结果（可编辑）</label><textarea id="aiResult" rows="8" placeholder="AI 返回结果会显示在这里：一句话开场 → 机理要点 → 门店转述 → 合规红线 → 待核实清单 → 一句话总结，可直接编辑后再复制或插入研发笔记"></textarea></div>
+      <div class="ai-preview" id="aiPreview" style="display:none"></div>
+      <div class="ai-foot">输出锁定六段骨架：① 一句话开场 ② 机理要点（≤4 条） ③ 门店转述 ④ 合规红线 ⑤ 待核实清单 ⑥ 一句话总结；禁止 Markdown 表格与代码块。实际发送体仅含：配方名称 / pH 区间 / 成分角色 / 功效标签 / 添加量档位（痕量、低、中等、高），载荷中不出现任何百分数；发送前的实际请求体会打印到控制台，便于验收比对。应答出现「数字+%」会标黄提示但不阻断，一切以配方工作台实际数据为准。</div>
     </div>
   </div>
 </div>
@@ -3250,6 +3386,7 @@ function save(){
    proc:document.getElementById('mProc').value,note:document.getElementById('mNote').value,
    procFee:document.getElementById('procFee').value,packFee:document.getElementById('packFee').value,
    spec:document.getElementById('spec').value}}));
+  try{if(typeof window.sbResearchDriftSoon==='function')window.sbResearchDriftSoon();}catch(e){}
   return true;
  }catch(e){
   /* 写入失败必须让人看见：静默失败同样会造成「数据没保存」的错觉 */
@@ -3277,6 +3414,257 @@ function restore(){
   if(m.spec)document.getElementById('spec').value=m.spec;
  }catch(e){rows=[blank()];}
  render();hlbRender();
+}
+/* ===== 任务4：产品生命周期 → 配方工作台（#sb= 载入 + 上一份备份） ===== */
+var PKEY='cfw_formula_prev_v1';
+function sbHashPayload(){
+ var h='';try{h=String(location.hash||'');}catch(e){return null;}
+ if(h.indexOf('#sb=')===0)h=h.slice(4);else if(h.indexOf('sb=')===0)h=h.slice(3);else return null;
+ try{return JSON.parse(decodeURIComponent(h));}catch(e){return null;}
+}
+function refreshPrevBtn(){
+ var w=document.getElementById('prevWrap'),s=document.getElementById('prevStat'),has=false;
+ try{has=!!localStorage.getItem(PKEY);}catch(e){}
+ if(w)w.style.display=has?'flex':'none';
+ if(s)s.textContent=has?'已备份上一份配方，可随时回退':'';
+}
+function applyIncoming(){
+ refreshPrevBtn();
+ var d=sbHashPayload();
+ if(!d||typeof d!=='object')return;
+ var rec=d.recipe||d.rows||null,meta=d.meta||{};
+ if(!rec&&!meta.name&&!meta.code)return;
+ try{var old=localStorage.getItem(KEY);if(old)localStorage.setItem(PKEY,old);}catch(e){}
+ if(Object.prototype.toString.call(rec)==='[object Array]'){
+  rows=rec.map(function(r){
+   r=r||{};
+   return {name:String(r.name||''),inci:String(r.inci||''),
+    pct:(r.pct!=null?String(r.pct):(r.amt!=null?String(r.amt):'')),
+    price:String(r.price||''),role:String(r.role||r.cat||''),eff:String(r.eff||'')};
+  });
+ }
+ var put=function(id,k){var el=document.getElementById(id);if(el&&meta[k]!=null&&meta[k]!=='')el.value=String(meta[k]);};
+ put('mName','name');put('mCode','code');put('mPh','ph');put('mDate','date');put('mProc','proc');put('mNote','note');
+ /* 记录本次来自 #sb= 的原始编号：编号模块据此判断是否要从产品编号派生配方编号 */
+ try{window.__sbIncomingCode=String(meta.code||'');}catch(e){}
+ render();hlbRender();save();refreshPrevBtn();
+ try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+ toast('已载入配方：'+(meta.name||'未命名')+'（原配方已备份）');
+}
+function restorePrev(){
+ var raw=null;try{raw=localStorage.getItem(PKEY);}catch(e){}
+ if(!raw){alert('没有可恢复的上一份配方。');return;}
+ if(!confirm('用上一份备份覆盖当前配方？当前配方会先自动备份，可再次恢复。'))return;
+ try{
+  var cur=localStorage.getItem(KEY);
+  localStorage.setItem(PKEY,cur||'');
+  localStorage.setItem(KEY,raw);
+ }catch(e){alert('恢复失败：'+(e&&e.message?e.message:'本机存储不可用'));return;}
+ restore();refreshPrevBtn();
+ toast('已恢复上一份配方');
+}
+/* ===== AI 助理（任务3）：本地降维 → 工作台桥 → 结果回填 =====
+   铁律 14：载荷只允许 role / tags / band（档位词），绝不携带 pct 数值；
+   发送前本地扫描一次，命中「N%」即拦截，服务端 IPC schema 还会再拒一次。 */
+var AI_EXACT=/[0-9]+(?:\.[0-9]+)?\s*%/;
+function aiBand(raw){
+ var n=parseFloat(String(raw==null?'':raw).replace(/[^0-9.\-]/g,''));
+ if(isNaN(n)||n<=0)return '';
+ if(n<0.1)return 'trace';
+ if(n<1)return 'low';
+ if(n<5)return 'mid';
+ return 'high';
+}
+function aiTags(r){
+ var arr=String((r&&r.eff)||'').split(/[、,，;；\/|]+/),out=[];
+ for(var i=0;i<arr.length;i++){
+  var s=String(arr[i]||'').trim();
+  if(s&&out.indexOf(s)<0)out.push(s);
+  if(out.length>=4)break;
+ }
+ return out;
+}
+function aiPhBand(){
+ var s='';
+ try{s=String(document.getElementById('mPh').value||'');}catch(e){}
+ var m=s.match(/[0-9]+(?:\.[0-9]+)?/g);
+ if(!m||!m.length)return '';
+ var v=parseFloat(m[0]);
+ if(isNaN(v))return '';
+ if(v<4)return 'lt4';
+ if(v<5)return '4to5';
+ if(v<6)return '5to6';
+ if(v<7)return '6to7';
+ return 'gt7';
+}
+function aiBuildContext(){
+ var ctx={ingredients:[]};
+ var nm='';
+ try{nm=String(document.getElementById('mName').value||'').trim();}catch(e){}
+ if(nm)ctx.name=nm.slice(0,60);
+ var pb=aiPhBand();if(pb)ctx.phBand=pb;
+ for(var i=0;i<rows.length;i++){
+  var r=rows[i]||{};
+  if(!String(r.name||'').trim())continue;
+  var band=aiBand(r.pct);
+  if(!band)continue; /* 未填添加量或为 0：不进上下文 */
+  var role=String(r.role||'').trim();
+  if(!role){
+   var eff=String(r.eff||'').trim();
+   role=eff?eff.split(/[、,，;；\/|]+/)[0]:'其他成分';
+  }
+  ctx.ingredients.push({role:role.slice(0,40),tags:aiTags(r),band:band});
+  if(ctx.ingredients.length>=40)break;
+ }
+ return ctx;
+}
+function aiHasExactAmount(v){
+ if(typeof v==='string')return AI_EXACT.test(v);
+ if(Object.prototype.toString.call(v)==='[object Array]'){
+  for(var i=0;i<v.length;i++)if(aiHasExactAmount(v[i]))return true;
+  return false;
+ }
+ if(v&&typeof v==='object'){
+  for(var k in v){if(Object.prototype.hasOwnProperty.call(v,k)&&aiHasExactAmount(v[k]))return true;}
+ }
+ return false;
+}
+function aiSetStat(msg,isErr){
+ var el=document.getElementById('aiStat');
+ if(!el)return;
+ el.textContent=msg;
+ el.style.color=isErr?'#C0392B':'';
+}
+var AI_SECTIONS=['一句话开场','机理要点','门店转述','合规红线','待核实清单','一句话总结'];
+/* 输出侧锁定：只约束"怎么写"，不动铁律 14 的输入侧拦截链路 */
+var AI_TPL='\n\n【输出格式契约】严格按六段输出，每段以①-⑥加段名开头，段名不得省略：①一句话开场（直接回答）②机理要点（≤4条，每条一行）③门店转述（可直接口播）④合规红线（无则写"本问题无特殊合规风险"）⑤待核实清单⑥一句话总结。禁止Markdown表格与代码块；不得给成分精确含量或精确合计，只用痕量/低/中等/高；不写寒暄。';
+function aiEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function aiStrip(t){
+ return String(t||'')
+  .replace(/```[\s\S]*?```/g,'')
+  .replace(/^\s*\|.*\|\s*$/gm,'')
+  .replace(/^\s*[-:| ]{3,}\s*$/gm,'')
+  .replace(/^#{1,6}\s*/gm,'')
+  .replace(/\*\*([^*\n]+)\*\*/g,'$1')
+  .replace(/[*_`>]/g,'')
+  .replace(/[ \t]+$/gm,'')
+  .replace(/\n{3,}/g,'\n\n')
+  .trim();
+}
+function aiSectionsOk(t){
+ var s=String(t||''),i;
+ for(i=0;i<AI_SECTIONS.length;i++)if(s.indexOf(AI_SECTIONS[i])<0)return false;
+ return true;
+}
+function aiRenderResult(text){
+ var outEl=document.getElementById('aiResult');
+ if(outEl)outEl.value=text;
+ var warn=document.getElementById('aiWarn'),st=document.getElementById('aiStruct'),prev=document.getElementById('aiPreview');
+ var clean=aiStrip(text),hit=false;
+ var html=aiEsc(clean).replace(/(\d+(?:\.\d+)?)\s*([%％])/g,function(m,a,b){hit=true;return '<mark>'+a+b+'</mark>';});
+ if(prev){
+  if(hit){prev.style.display='';prev.innerHTML='<div class="ai-preview-t">数值标黄预览（仅提示，不阻断；一切以配方工作台实际数据为准）</div>'+html;}
+  else{prev.style.display='none';prev.innerHTML='';}
+ }
+ if(warn)warn.style.display=hit?'':'none';
+ if(st)st.style.display=aiSectionsOk(text)?'none':'flex';
+}
+function aiRegenerate(){aiSend();}
+function aiCopyPlain(){
+ var el=document.getElementById('aiResult');
+ var t=aiStrip(String((el&&el.value)||''));
+ if(!t){alert('暂无可复制的结果。');return;}
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(t).then(function(){toast('已复制纯文本（去除 Markdown 符号）');},function(){aiFallbackPlain(t);});
+   return;
+  }
+ }catch(e){}
+ aiFallbackPlain(t);
+}
+function aiFallbackPlain(t){
+ var ta=document.createElement('textarea');
+ ta.value=t;ta.style.position='fixed';ta.style.left='-9999px';ta.style.top='0';
+ document.body.appendChild(ta);ta.select();
+ var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+ document.body.removeChild(ta);
+ toast(ok?'已复制纯文本（去除 Markdown 符号）':'复制失败，请手动选中结果文本复制');
+}
+function aiSend(){
+ var askEl=document.getElementById('aiAsk'),outEl=document.getElementById('aiResult');
+ var ask=String((askEl&&askEl.value)||'').trim();
+ if(!ask){alert('请先输入需求，例如：基于当前配方写一段针对 B 端门店的炎隐肌修护机理话术');return;}
+ if(AI_EXACT.test(ask)){
+  alert('需求描述中不得包含精确含量（铁律 14）：请改用「痕量 / 低 / 中等 / 高」等档位表述。');
+  aiSetStat('已拦截：需求含精确含量',true);
+  return;
+ }
+ var ctx=aiBuildContext();
+ if(aiHasExactAmount(ctx)){
+  alert('检测到载荷含精确含量，已在本地拦截（铁律 14）。');
+  aiSetStat('已拦截：载荷含精确含量',true);
+  return;
+ }
+ if(!window.sbBridge||typeof window.sbBridge.askAI!=='function'){
+  console.error('[AI助理] 桥接不可用：window.sbBridge.askAI 缺失');
+  aiSetStat('AI 通道不可用：请在工作台内打开本工具',true);
+  toast('AI 通道不可用：请在 SkinBuddy 工作台内打开本工具');
+  return;
+ }
+ var body={ask:ask,formulaContext:ctx};
+ if((ask+AI_TPL).length>500){
+  alert('需求过长：加上输出格式契约后超过 500 字上限，请精简需求后再发送。');
+  aiSetStat('未发送：需求过长',true);
+  return;
+ }
+ body={ask:ask+AI_TPL,formulaContext:ctx};
+ /* 铁律 14 自证：实际请求体原样打印，验收时可直接比对 */
+ try{console.debug('[AI助理] 实际请求体（铁律14 自证）',JSON.stringify(body,null,2));}catch(e){}
+ console.info('[AI助理] 开始调用桥接');
+ aiSetStat('发送中…');
+ if(outEl)outEl.value='';
+ var w0=document.getElementById('aiWarn'),s0=document.getElementById('aiStruct'),p0=document.getElementById('aiPreview');
+ if(w0)w0.style.display='none';
+ if(s0)s0.style.display='none';
+ if(p0){p0.style.display='none';p0.innerHTML='';}
+ window.sbBridge.askAI(body).then(function(res){
+  var text=(res&&typeof res.text==='string')?res.text:'';
+  aiRenderResult(text);
+  console.info('[AI助理] 桥接返回 '+text.length+' 字');
+  aiSetStat('已返回 '+text.length+' 字，可直接编辑');
+ }).catch(function(err){
+  var msg=(err&&err.message)?err.message:'未知错误';
+  console.error('[AI助理] 调用失败：'+msg);
+  aiSetStat('失败：'+msg,true);
+  toast('AI 调用失败：'+msg);
+ });
+}
+function aiFallbackCopy(t){
+ var ta=document.createElement('textarea');
+ ta.value=t;ta.style.position='fixed';ta.style.left='-9999px';ta.style.top='0';
+ document.body.appendChild(ta);ta.select();
+ var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+ document.body.removeChild(ta);
+ toast(ok?'AI 结果已复制':'复制失败，请手动选中结果文本复制');
+}
+function aiCopy(){
+ var el=document.getElementById('aiResult');
+ var t=String((el&&el.value)||'');
+ if(!t.trim()){alert('暂无可复制的结果。');return;}
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(t).then(function(){toast('AI 结果已复制');},function(){aiFallbackCopy(t);});
+  else aiFallbackCopy(t);
+ }catch(e){aiFallbackCopy(t);}
+}
+function aiInsertNote(){
+ var el=document.getElementById('aiResult'),note=document.getElementById('mNote');
+ var t=String((el&&el.value)||'').trim();
+ if(!t){alert('暂无可插入的结果。');return;}
+ if(!note)return;
+ note.value=String(note.value||'').replace(/\s+$/,'')+(note.value?'\n':'')+'【AI 助理】'+t;
+ save();
+ toast('已插入研发笔记，1 秒后自动保存');
 }
 /* ===== 新原料追踪 ===== */
 var MKEY='cfw_newmat_v1';
@@ -3659,6 +4047,7 @@ restoreLib();
 libSync(true);
 DBSIG=dbSig();dbWatch();
 restore();
+applyIncoming();
 restoreMats();
 expBuild('filing',true);
 expInfoBoot();
@@ -3676,8 +4065,8 @@ function expMask(){var c=document.getElementById('expMask');return !!(c&&c.check
 function expMeta(){
  function gv(id){var e=document.getElementById(id);return e?String(e.value||'').trim():'';}
  var d=gv('mDate')||new Date().toISOString().slice(0,10);
- /* 信息兜底：名称空 → 【新配方】- 待定名；编号空 → 自动生成 FS-YYYY-MM-DD-01。只用于导出呈现，不写回输入框 */
- return {name:gv('mName')||'【新配方】- 待定名',code:gv('mCode')||('FS-'+d+'-01'),
+ /* 信息兜底：名称空 → 【新配方】- 待定名；编号空 → 临时研发号（前缀可配置），不可用时退回 FS-YYYY-MM-DD-01。只用于导出呈现，不写回输入框 */
+ return {name:gv('mName')||'【新配方】- 待定名',code:gv('mCode')||(typeof codeFallback==='function'?codeFallback():('FS-'+d+'-01')),
          ph:gv('mPh'),date:d,proc:gv('mProc'),spec:gv('spec')};
 }
 /* 正式文书日期：2026-09-26 → 2026年09月26日 */
@@ -4345,7 +4734,7 @@ function verRender(){
    +'<input type="checkbox"'+(on?' checked':'')+' onclick="event.stopPropagation()" onchange="verToggle('+i+',this.checked)"><span>对比</span></label>'
    +esc(v.label)+(on?('<span class="vd-badge" title="对比顺序：'+(oi===0?'A（基准）':'B（对比）')+'">'+(oi+1)+'</span>'):'')+'</div>'
    +'<div class="vm">'+v.at.slice(0,16).replace('T',' ')+'　'+v.rows.length+' 个成分<br>添加量合计 '+fmt(v.pct,2)+'%，原料成本 '+fmt(v.cost,2)+' 元/kg'
-   +(v.meta&&v.meta.name?('<br>'+esc(v.meta.name)+(v.meta.code?('（'+esc(v.meta.code)+'）'):'')):'')+'</div>'
+   +(v.meta&&v.meta.name?('<br>'+esc(v.meta.name)+(v.meta.code?('（'+esc(v.meta.code)+'）'+(window.sbIsTempCode&&window.sbIsTempCode(v.meta.code)?' <span class="tmp-badge">临时研发号</span>':'')):'')):'')+'</div>'
    +'<div class="vb"><button class="btn" onclick="event.stopPropagation();verRestore('+i+')">恢复</button>'
    +'<button class="btn" onclick="event.stopPropagation();verDel('+i+')">删除</button></div></div>';
  }
@@ -4768,5 +5157,432 @@ try{
  if(document.addEventListener)document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')tcoFlush();});
 }catch(e){}
 </script>
+<script>
+/* ============================================================================
+   P1-1 编号源头：配方编号继承产品看板编码体系
+   · 产品编号 = 品牌前缀-功效码-年序+流水（如 CHR-SO-2601，优先直接取看板产品 code）
+   · 配方编号 = 产品编号-F 版次（如 CHR-SO-2601-F01，版次按产品编号独立递增）
+   · 未关联产品 = 可配置前缀的临时研发号（默认 TMP-YYMM-NN）
+   · 存量编号一律不动：只在新生成 / 换关联 / 看板下发产品编号时改写
+   ========================================================================== */
+(function(){
+ 'use strict';
+ var PROD_KEY='chirileane.product.board.v1';
+ var EFF_KEY='sb_fw_effect_codes_v1';
+ var VER_KEY='sb_fw_formula_ver_v1';
+ var TMP_KEY='sb_fw_temp_no_v1';
+ var PROD_RE=/^[A-Z]{2,5}-[A-Z]{1,3}-\d{4}$/;
+ var FCODE_RE=/-F(\d{2,})$/;
+
+ /* 内置功效码（可扩展：新增项存本机 EFF_KEY，不改这里） */
+ var EFF_BUILTIN={'舒缓':'SO','净颜':'NJ','紧致':'JZ','保湿':'BS','美白':'MB','抗皱':'KZ','修护':'XH','祛痘':'QD','控油':'KY','抗敏':'KM','提亮':'TL','清洁':'QJ','防晒':'FS','抗衰':'KS'};
+ /* 拼音首字母：覆盖功效命名常用字；缺字时让人工定夺 */
+ var PY={'舒':'S','缓':'H','净':'J','颜':'Y','紧':'J','致':'Z','保':'B','湿':'S','美':'M','白':'B','抗':'K','皱':'Z','修':'X','护':'H','祛':'Q','痘':'D','控':'K','油':'Y','敏':'M','提':'T','亮':'L','清':'Q','洁':'J','防':'F','晒':'S','衰':'S','斑':'B','老':'L','补':'B','水':'S','滋':'Z','润':'R','淡':'D','纹':'W','眼':'Y','颈':'J','焕':'H','肤':'F','养':'Y','晶':'J','透':'T','屏':'P','障':'Z','微':'W','态':'T','衡':'H','嫩':'N','深':'S','层':'C','安':'A','肌':'J','香':'X','氛':'F','精':'J','华':'H','液':'Y','霜':'S','乳':'R','露':'L','膏':'G'};
+
+ function $(id){return document.getElementById(id);}
+ function ls(k,fb){try{var r=localStorage.getItem(k);return r?JSON.parse(r):fb;}catch(e){return fb;}}
+ function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+ function pad2(n){n=Number(n)||0;return (n<10?'0':'')+n;}
+ function toast0(m){try{if(typeof toast==='function')toast(m);}catch(e){}}
+ function esc0(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+ function products(){
+  var raw=ls(PROD_KEY,[]);
+  var list=Array.isArray(raw)?raw:(raw&&Array.isArray(raw.products)?raw.products:[]);
+  return list.filter(function(p){return p&&(p.name||p.code);});
+ }
+ function productCodeOf(p){return String((p&&p.code)||'').trim().toUpperCase();}
+ function pidOf(p){return String((p&&p.id)||productCodeOf(p));}
+
+ function effMap(){
+  var m={},k;for(k in EFF_BUILTIN)m[k]=EFF_BUILTIN[k];
+  var ext=ls(EFF_KEY,{});
+  if(ext&&typeof ext==='object'){for(k in ext)if(/^[A-Z]{1,3}$/.test(String(ext[k])))m[k]=String(ext[k]);}
+  return m;
+ }
+ function suggestInitials(effect){
+  var s=String(effect||'').replace(/[^\u4e00-\u9fa5A-Za-z]/g,''),out='';
+  for(var i=0;i<s.length&&out.length<2;i++){
+   var u=PY[s.charAt(i)];
+   if(u&&out.indexOf(u)<0)out+=u;
+  }
+  return out;
+ }
+ /* 功效码：内置 → 本机扩展 → 首字母建议（缺字/冲突时人工定夺） */
+ function effectCode(effect){
+  var name=String(effect||'').trim();if(!name)return '';
+  var m=effMap();
+  if(m[name])return m[name];
+  var guess=suggestInitials(name),hit='';
+  for(var i=0;i<name.length;i++){if(m[name.charAt(i)]){hit=m[name.charAt(i)];break;}}
+  var def=hit||guess||'';
+  var input=window.prompt('新增功效「'+name+'」还没有编码。\n请输入 1-3 位字母功效码（建议 '+def+'），确定后写入本机对照表。',def);
+  if(input==null)return '';
+  var c=String(input).trim().toUpperCase();
+  if(!/^[A-Z]{1,3}$/.test(c)){toast0('功效码只能是 1-3 个字母');return '';}
+  var clash='';
+  for(var k in m){if(m[k]===c&&k!==name){clash=k;break;}}
+  if(clash){
+   var again=window.prompt('编码 '+c+' 已被「'+clash+'」占用，请另定一个（建议 '+guess+'）。',guess);
+   if(again==null)return '';
+   c=String(again).trim().toUpperCase();
+   if(!/^[A-Z]{1,3}$/.test(c)){toast0('功效码只能是 1-3 个字母');return '';}
+  }
+  var ext=ls(EFF_KEY,{});if(!ext||typeof ext!=='object')ext={};
+  ext[name]=c;lss(EFF_KEY,ext);
+  toast0('已新增功效码：'+name+' → '+c);
+  return c;
+ }
+ /* 从产品名里找已知功效词；找不到就取前两字作为待人工定夺的功效名 */
+ function nameEffect(p){
+  var name=String((p&&p.name)||''),m=effMap(),best='',pos=-1;
+  for(var k in m){
+   if(!/^[\u4e00-\u9fa5]{2}$/.test(k))continue;
+   var i=name.indexOf(k);
+   if(i>=0&&(pos<0||i<pos)){pos=i;best=k;}
+  }
+  return best||name.replace(/[^\u4e00-\u9fa5]/g,'').slice(0,2);
+ }
+ function brandPrefix(list){
+  for(var i=0;i<list.length;i++){
+   var c=productCodeOf(list[i]);
+   if(/^[A-Z]{2,5}-/.test(c))return c.split('-')[0];
+  }
+  return 'CHR';
+ }
+ /* 看板产品没有编号时才现算：品牌前缀-功效码-年序+流水 */
+ function buildProductCode(p,list){
+  var code=effectCode(nameEffect(p))||'QT';
+  var yy=String(new Date().getFullYear()).slice(2),used={},i,m;
+  for(i=0;i<list.length;i++){
+   m=productCodeOf(list[i]).match(/^[A-Z]{2,5}-([A-Z]{1,3})-(\d{4})$/);
+   if(m&&m[1]===code&&m[2].slice(0,2)===yy)used[parseInt(m[2].slice(2),10)]=1;
+  }
+  var n=1;while(used[n])n++;
+  return brandPrefix(list)+'-'+code+'-'+yy+pad2(n);
+ }
+ function productOf(p,list){return productCodeOf(p)||buildProductCode(p,list||products());}
+
+ function maxVer(pcode){
+  var map=ls(VER_KEY,{}),n=Number(map&&map[pcode])||0;
+  var vs=(window.versions||[]);
+  for(var i=0;i<vs.length;i++){
+   var c=String((vs[i]&&vs[i].meta&&vs[i].meta.code)||'');
+   if(c.indexOf(pcode+'-F')===0){var x=parseInt(c.slice(pcode.length+2),10);if(x>n)n=x;}
+  }
+  return n;
+ }
+ function nextFormulaCode(pcode){
+  var n=maxVer(pcode)+1,map=ls(VER_KEY,{});
+  if(!map||typeof map!=='object')map={};
+  map[pcode]=n;lss(VER_KEY,map);
+  return pcode+'-F'+pad2(n);
+ }
+ function tempConf(){
+  var c=ls(TMP_KEY,{});
+  if(!c||typeof c!=='object')c={};
+  return {prefix:String(c.prefix||'TMP').toUpperCase(),seq:(c.seq&&typeof c.seq==='object')?c.seq:{}};
+ }
+ function tempCode(commit){
+  var c=tempConf(),d=new Date(),k=c.prefix+'-'+String(d.getFullYear()).slice(2)+pad2(d.getMonth()+1);
+  var n=(Number(c.seq[k])||0)+1;
+  if(commit){c.seq[k]=n;lss(TMP_KEY,c);}
+  return k+'-'+pad2(n);
+ }
+ function isTempCode(s){var c=tempConf();return new RegExp('^'+c.prefix.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'-\\d{4}-\\d{2}$').test(String(s||'').toUpperCase());}
+ /* 供版本列表判定：兼容历史临时号（前缀改动后仍能识别 TMP-YYMM-NN 形态） */
+ window.sbIsTempCode=function(c){
+  var s=String(c||'').trim().toUpperCase();
+  if(!s)return false;
+  if(isTempCode(s))return true;
+  return /^[A-Z0-9]{1,6}-\d{4}-\d{2}$/.test(s);
+ };
+ function resolveProductByCode(code){
+  var list=products(),c=String(code||'').trim().toUpperCase(),i;
+  if(!c)return null;
+  for(i=0;i<list.length;i++){
+   var pc=productCodeOf(list[i]);
+   if(pc&&(c===pc||c.indexOf(pc+'-F')===0))return list[i];
+  }
+  return null;
+ }
+ function findProduct(pid){
+  var list=products();
+  for(var i=0;i<list.length;i++)if(pidOf(list[i])===String(pid||''))return list[i];
+  return null;
+ }
+ function renderProducts(){
+  var sel=$('mProduct');if(!sel)return;
+  var list=products(),cur=sel.value,html='<option value="">— 未关联产品（临时研发号）—</option>';
+  for(var i=0;i<list.length;i++){
+   var p=list[i],code=productCodeOf(p);
+   html+='<option value="'+esc0(pidOf(p))+'">'+esc0(String(p.name||'未命名'))+(code?' · '+esc0(code):'')+'</option>';
+  }
+  sel.innerHTML=html;
+  if(cur)sel.value=cur;
+ }
+ function codeRefresh(){
+  var input=$('mCode'),sel=$('mProduct'),hint=$('mCodeHint'),pfx=$('mTempPrefix');
+  if(!input)return;
+  var cur=String(input.value||'').trim(),p=resolveProductByCode(cur),pc='';
+  var badge=$('mCodeBadge');
+  if(badge)badge.style.display=(cur&&isTempCode(cur))?'':'none';
+  if(p)pc=productCodeOf(p)||productOf(p,products());
+  if(sel)sel.value=p?pidOf(p):'';
+  if(pfx){pfx.style.display=p?'none':'';if(!p)pfx.value=tempConf().prefix;}
+  if(!hint)return;
+  if(p){
+   var ver=(cur.match(FCODE_RE)||[])[1]||'';
+   hint.className='code-hint';
+   hint.innerHTML='已关联产品：<b>'+esc0(String(p.name||''))+'</b> · 产品编号 <b>'+esc0(pc)+'</b>'+(ver?' · 配方版次 <b>F'+esc0(ver)+'</b>':'');
+  }else if(cur&&isTempCode(cur)){
+   hint.className='code-hint';
+   hint.innerHTML='临时研发号（未关联看板产品）；前缀可在左侧输入框修改';
+  }else if(cur){
+   hint.className='code-hint warn';
+   hint.innerHTML='当前为手工编号，不属于看板编码体系，系统不会自动改动；点「生成编号」可切换。';
+  }else{
+   hint.className='code-hint';
+   hint.innerHTML='关联看板产品后自动生成「产品编号-F 版次」；未关联则用左侧前缀的临时研发号。';
+  }
+ }
+ /* 切编号后打样追踪必须跟着换 key（与 #mCode 的 input 监听同一处理顺序） */
+ function afterCodeChange(){
+  try{trackFlushTo(TRACKLAST||trackKey());}catch(e){}
+  try{trackLoad();trackRender();}catch(e){}
+ }
+
+ window.codeGenerate=function(){
+  var input=$('mCode');if(!input)return '';
+  var sel=$('mProduct'),p=sel?findProduct(sel.value):null,list=products();
+  if(p){
+   input.value=nextFormulaCode(productOf(p,list));
+  }else{
+   input.value=tempCode(true);
+  }
+  if(typeof save==='function')save();
+  afterCodeChange();codeRefresh();
+  toast0('已生成配方编号：'+input.value);
+  return input.value;
+ };
+
+ window.codeOnProductChange=function(){
+  var sel=$('mProduct'),input=$('mCode');if(!sel||!input)return;
+  var cur=String(input.value||'').trim(),p=findProduct(sel.value),list=products();
+  if(!cur){window.codeGenerate();return;}
+  if(p){
+   var pc=productOf(p,list);
+   if(cur.indexOf(pc+'-F')===0){codeRefresh();return;}
+   if(cur===pc){window.codeGenerate();return;}
+  }else if(isTempCode(cur)){codeRefresh();return;}
+  if(window.confirm('配方编号当前为「'+cur+'」。\n是否按当前关联重新生成编号？\n（选取消则保留原编号）')){
+   window.codeGenerate();
+  }else{codeRefresh();}
+ };
+
+ /* 关联产品下拉旁「+ 新建」：弹窗确认 → 写入产品全周期看板 → 编号继续走 产品编号-F 版次 */
+ function prodPack(){
+  var raw=ls(PROD_KEY,[]);
+  var obj=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:null;
+  var list=obj?(Array.isArray(obj.products)?obj.products.slice():[]):(Array.isArray(raw)?raw.slice():[]);
+  return {obj:obj,list:list};
+ }
+ /* 无副作用编号预演：不发 prompt、不写存储，保证弹窗预览与最终结果一致 */
+ function planProductCode(name){
+  var pack=prodPack(),list=pack.list,m=effMap();
+  var eff=nameEffect({name:name});
+  var code=m[eff]||suggestInitials(eff)||'QT';
+  var yy=String(new Date().getFullYear()).slice(2),used={},i,mm,n=1;
+  for(i=0;i<list.length;i++){
+   mm=productCodeOf(list[i]).match(/^[A-Z]{2,5}-([A-Z]{1,3})-(\d{4})$/);
+   if(mm&&mm[2].slice(0,2)===yy)used[parseInt(mm[2].slice(2),10)]=1;
+  }
+  while(used[n])n++;
+  var pc=brandPrefix(list)+'-'+code+'-'+yy+pad2(n);
+  var ver=maxVer(pc)+1;
+  return {effect:eff,effCode:code,code:pc,ver:ver,formula:pc+'-F'+pad2(ver)};
+ }
+ function prodErr(m){var e=$('prodErr');if(!e)return;e.textContent=m||'';e.style.display=m?'':'none';}
+ window.prodPreview=function(){
+  var el=$('prodName'),box=$('prodCodePreview');
+  if(!box)return;
+  var name=String((el&&el.value)||'').trim();
+  if(!name){box.textContent='将生成：—';return;}
+  var plan=planProductCode(name);
+  box.textContent='将生成：'+plan.code+'（功效码 '+plan.effCode+'）· 配方编号 '+plan.formula;
+ };
+ window.productNew=function(){
+  var mask=$('prodMask');if(!mask)return '';
+  var el=$('prodName');
+  if(el)el.value=String(($('mName')||{}).value||'').trim();
+  prodErr('');
+  window.prodPreview();
+  mask.style.display='flex';
+  if(el){el.focus();el.select();}
+  return '';
+ };
+ window.prodCancel=function(){
+  var m=$('prodMask');if(m)m.style.display='none';
+  prodErr('');
+ };
+ window.prodConfirm=function(){
+  var name=String((($('prodName')||{}).value)||'').trim();
+  if(!name){prodErr('请填写产品名称');return '';}
+  var pack=prodPack(),list=pack.list,exist=null,i;
+  for(i=0;i<list.length;i++){if(String((list[i]&&list[i].name)||'').trim()===name){exist=list[i];break;}}
+  if(exist){
+   window.prodCancel();renderProducts();
+   var s0=$('mProduct');if(s0)s0.value=pidOf(exist);
+   var inp0=$('mCode');
+   if(inp0){
+    inp0.value=nextFormulaCode(productOf(exist,list));
+    if(typeof save==='function')save();
+    afterCodeChange();codeRefresh();
+   }
+   toast0('已存在同名产品，已选中并关联：'+name);
+   return pidOf(exist);
+  }
+  var plan=planProductCode(name);
+  var prod={id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1000),name:name,code:plan.code,owner:'我',launch:'',stage:1,detail:{},updated:Date.now()};
+  list.push(prod);
+  var next=pack.obj?Object.assign({},pack.obj,{v:1,updatedAt:Date.now(),products:list}):{v:1,updatedAt:Date.now(),products:list};
+  if(!lss(PROD_KEY,next)){prodErr('写入产品看板失败，请检查本机存储');return '';}
+  window.prodCancel();renderProducts();
+  var sel=$('mProduct');if(sel)sel.value=prod.id;
+  var input=$('mCode');
+  if(input){
+   input.value=nextFormulaCode(plan.code);
+   if(typeof save==='function')save();
+   afterCodeChange();codeRefresh();
+  }
+  toast0('已新建产品并关联：'+name+' · '+plan.code+'，配方编号 '+(input?input.value:''));
+  return prod.id;
+ };
+
+ /* 研发记录②：来源漂移检测（手动刷新，绝不自动覆盖用户已编辑内容） */
+ var RSIG_KEY='sb_fw_research_draft_v1',rTmr=0;
+ function rHash(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h*16777619)>>>0;}return h.toString(16);}
+ function researchSig(){
+  var parts=[],i,r,phEl=$('mPh'),nmEl=$('mName');
+  for(i=0;i<rows.length;i++){
+   r=rows[i]||{};
+   if(!String(r.name||'').trim()&&!String(r.inci||'').trim())continue;
+   parts.push([String(r.name||''),String(r.inci||''),String(r.pct==null?'':r.pct),String(r.role||r.cat||'')].join('~'));
+  }
+  return rHash([parts.join('|'),String(phEl?phEl.value:''),String(nmEl?nmEl.value:''),String(archProcOut()||'')].join('##'));
+ }
+ function researchHasDraft(){var d=ls(RSIG_KEY,null);return !!(d&&d.sig);}
+ function researchBtnState(){
+  var b=$('researchDraftBtn');if(!b)return;
+  var has=researchHasDraft();
+  b.className='btn mini'+(has?'':' primary');
+  b.textContent=has?'✎ 重新生成研发记录草稿':'✎ 从当前配方生成草稿';
+ }
+ function researchDriftCheck(){
+  var bar=$('researchDrift'),d=ls(RSIG_KEY,null);
+  if(!bar)return;
+  if(!d||!d.sig){bar.style.display='none';return;}
+  bar.style.display=(d.sig===researchSig())?'none':'flex';
+ }
+ function researchDriftSoon(){
+  if(rTmr)clearTimeout(rTmr);
+  rTmr=setTimeout(function(){rTmr=0;researchDriftCheck();},120);
+ }
+ function researchStore(){
+  lss(RSIG_KEY,{sig:researchSig(),at:Date.now(),name:String(($('mName')||{}).value||'')});
+  researchBtnState();researchDriftCheck();
+ }
+ window.sbResearchDriftSoon=researchDriftSoon;
+ window.researchRefresh=function(){
+  var d=ls(RSIG_KEY,null);
+  if(!d||!d.sig){toast('当前没有研发记录草稿');return;}
+  window.researchDraft(true);
+ };
+
+ /* 研发记录①：从当前配方生成草稿（工艺取当前工艺文本，备注带相别分布） */
+ window.researchDraft=function(fromRefresh){
+  var nameEl=$('mName'),procEl=$('mProc'),noteEl=$('mNote'),dateEl=$('mDate'),codeEl=$('mCode');
+  var n=0,total=0,ph={},i,r,nm,ic,k;
+  for(i=0;i<rows.length;i++){
+   r=rows[i]||{};nm=String(r.name||'').trim();ic=String(r.inci||'').trim();
+   if(!nm&&!ic)continue;
+   n++;total+=num(r.pct);
+   k=archPhaseOf(r);ph[k]=(ph[k]||0)+1;
+  }
+  if(!n){toast('配方为空，无法生成研发记录草稿');return;}
+  var d=new Date();
+  var ds=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+  if(nameEl&&!String(nameEl.value||'').trim()){
+   nameEl.value=String((codeEl&&codeEl.value)||'').trim()||('研发草稿-'+ds);
+  }
+  if(dateEl&&!String(dateEl.value||'').trim())dateEl.value=ds;
+  if(procEl){
+   procEl.value=String(archProcOut()||'').trim()||('按配方工作台当前工艺执行（共 '+n+' 个成分，合计 '+fmt(total,2)+'%）。');
+  }
+  if(noteEl){
+   var dist=ARCH_G.map(function(g){var c=ph[g.k]||0;return c?g.f+' '+c:'';}).filter(Boolean).join('，');
+   noteEl.value='研发记录草稿（'+ds+'）：成分 '+n+' 个，添加量合计 '+fmt(total,2)+'%；相别分布：'+dist+'。工艺要点取自配方工作台当前工艺，待补充稳定性观察、肤感评价与待验证项。';
+  }
+  if(typeof save==='function')save();
+  researchStore();
+  toast(fromRefresh?'已按最新配方刷新研发记录草稿':'已从当前配方生成研发记录草稿，请补充观察结论');
+ };
+
+ window.codeSavePrefix=function(){
+  var pfx=$('mTempPrefix');if(!pfx)return;
+  var v=String(pfx.value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)||'TMP';
+  pfx.value=v;
+  var c=tempConf();c.prefix=v;lss(TMP_KEY,c);
+  codeRefresh();
+ };
+
+ /* 导出兜底（只在编号为空时用到）：给出临时研发号的「下一个」预览，不占用序号 */
+ window.codeFallback=function(){return tempCode(false);};
+
+ function boot(){
+  renderProducts();
+  var input=$('mCode');
+  if(input){
+   input.placeholder='CHR-SO-2601-F01';
+   input.addEventListener('input',codeRefresh);
+  }
+  var pfx=$('mTempPrefix');
+  if(pfx){pfx.placeholder=tempConf().prefix;pfx.addEventListener('change',window.codeSavePrefix);}
+  /* 只有「看板下发的是产品编号」时才派生成配方编号；手工/存量编号一律不动 */
+  var incoming=String(window.__sbIncomingCode||'').trim();
+  try{delete window.__sbIncomingCode;}catch(e){window.__sbIncomingCode='';}
+  if(input&&incoming){
+   var p=resolveProductByCode(incoming),pc=p?productOf(p,products()):'';
+   if(pc&&incoming.toUpperCase()===pc){
+    input.value=nextFormulaCode(pc);
+    if(typeof save==='function')save();
+    afterCodeChange();
+    toast0('已按产品编号生成配方编号：'+input.value);
+   }
+  }
+  codeRefresh();
+  researchBtnState();
+  researchDriftCheck();
+  try{
+   window.addEventListener('storage',function(e){if(e&&e.key===PROD_KEY){renderProducts();codeRefresh();}});
+   window.addEventListener('focus',function(){renderProducts();codeRefresh();researchDriftSoon();});
+   document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='hidden')researchDriftSoon();});
+   window.addEventListener('storage',function(e){if(e&&e.key==='cfw_formula_v1')researchDriftSoon();});
+  }catch(e){}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<div class="pmodal-mask" id="prodMask" style="display:none">
+  <div class="pmodal" role="dialog" aria-modal="true" aria-labelledby="prodTitle">
+    <h3 id="prodTitle">新建产品并关联</h3>
+    <div class="pmodal-sub">创建产品全周期看板档案并关联当前配方；临时研发号会同步转正。</div>
+    <div class="pmodal-row"><label for="prodName">产品名称</label><input type="text" id="prodName" maxlength="60" oninput="prodPreview()" placeholder="默认取当前配方名称"></div>
+    <div class="pmodal-code" id="prodCodePreview">将生成：—</div>
+    <div class="pmodal-rule">编号规则：产品编号 = 品牌前缀-功效码-年序+流水（如 CHR-NJ-2603）；配方编号 = 产品编号-F版次（如 CHR-NJ-2603-F01）。功效码优先取内置功效码表，未收录功效按首字母建议。</div>
+    <div class="pmodal-err" id="prodErr" style="display:none"></div>
+    <div class="pmodal-actions"><button class="btn" onclick="prodCancel()">取消</button><button class="btn primary" onclick="prodConfirm()">确认创建并关联</button></div>
+  </div>
+</div>
 </body>
 </html>

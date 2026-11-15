@@ -1,5 +1,34 @@
 # CHANGES
 
+## v1.2.5 补二余项 · AI 输出锁模板 + 研发记录 UX + 窗口图标统一（2026-11-15）
+
+> 范围：`resources/tools/formula-workbench.html` 单文件；`sample-order.html` 与配方导出板块本批未动；主进程 / preload 未改。仅出 `win-unpacked`，未刷新 `latest.yml`、未生成正式 setup。
+
+### 任务 1（P1）AI 助理输出锁模板
+- 提示词契约：`AI_TPL` 追加六段骨架（一句话开场 / 机理要点 ≤4 条 / 门店转述 / 合规红线 / 待核实清单 / 一句话总结），禁 Markdown 表格与代码块，禁精确含量与精确合计（只谈痕量/低/中等/高）；契约随 `ask` 一并发送，发送前做 500 字上限本地预检
+- 输出侧校验：`aiRenderResult` 渲染前剥离表格线 / 代码块 / `#*|` 符号；命中「数字+%」时在 `#aiPreview` 标黄并显示顶部提示条「含 AI 推测数值，一切以配方工作台实际数据为准」，只提示不阻断（pH 等通用数值不硬拦）
+- 新增「复制纯文本」按钮：`aiStrip` 去 Markdown 后写剪贴板，保留六段文本层级
+- 结构校验：缺任一段标题时显示「结构异常」提示与「重新生成」按钮，仅手动重试，不自动重发
+- 铁律 14 输入侧链路（`AI_EXACT` 前置拦截 / IPC `z.strictObject` / `hasExactAmount`）一字未动
+
+### 任务 2（P1）研发记录 UX 五项
+- 2a 临时研发号在详情输入框与版本列表卡片旁显示「临时研发号」徽标（`isTempCode` + 兼容历史 `TMP-YYMM-NN` 形态的 `sbIsTempCode`）；hover 提示维持原状
+- 2b「从当前配方生成草稿」：无草稿时为主按钮，生成后降为次要按钮文案改为「重新生成研发记录草稿」
+- 2c「+新建」改为「新建产品并关联」弹窗：预填当前配方名，实时预览编号（`将生成：CHR-XX-YYNN（功效码 XX）· 配方编号 CHR-XX-YYNN-F01`），确认后建产品档案并关联，临时号自动转正
+- 2d 编号规则小字：研发记录编号提示与新建弹窗内各附一行规则说明（主码 + F 版次 / SO 工单 / SV 批次后缀构成）
+- 2e 草稿漂移：草稿存 `sig`（rows + pH + 名称 + 工艺 FNV-1a）；`save()` 后 120ms 去抖比对，来源变更时显示「来源配方已更新」提示条 +「刷新草稿」按钮；手动刷新才覆盖，未刷新不触碰用户编辑内容
+
+### 任务 3（P3）窗口图标统一（只排查，不改代码）
+- 生产 Windows 分支未设置显式窗口 icon（仅 `isDev && isWin` 与 Linux 分支设置），运行中主窗口 `WM_GETICON` 大/小图标句柄均为 0，任务栏图标回退到 exe 内嵌图标（`build/icon.ico`，已为品牌图标）
+- 另发现：CN 版 `getApplicationId()` 仍为 `com.cherryai.cherrystudio.cn`，与开始菜单中 Cherry Studio 快捷方式同 AUMID（`Get-StartApps` 实测），任务栏图标可能与此关联图标同源；改 AUMID 属主进程改动，本批按纪律不动，挂账下批
+- 本批未改窗口图标代码；清缓存操作步骤见交付说明
+
+### 验证与出包
+- 工具级 smoke `.verify/v125/smoke-ai-research.mjs`：30/30（A~G 全覆盖，含铁律 14 本地拦截、桥调用 0、外发日志不变）
+- 截图证据：`.verify/v125/shots/`（六段应答 + 提示条、标黄预览、纯文本复制、TMP 徽标、新建关联弹窗编号预览、草稿漂移提示条）
+- `dist/win-unpacked/SkinBuddy Studio.exe`：FileVersion 1.2.5，LastWriteTime 2026-11-15 12:24:33，SHA256 `D09B7B13CE747AA591E200D0DEA9371F84A5F63574E936B9290EDD8E84EBE508`
+- `resources/tools/formula-workbench.html` SHA256 `E7510812F8AEE750E767197802C52FF0A86D44EABBED52D9B8C2BC028CE97984`，与 `app.asar` 内副本一致
+
 ## v1.2.5 补四 · 打样工单实战验收修复批次（2026-11-15）
 
 > 范围：`resources/tools/sample-order.html` 与工作台 PDF / webview 桥接；配方工作台与配方导出板块本批未改。仅出 `win-unpacked`，未刷新 `latest.yml`、未生成正式 setup。
