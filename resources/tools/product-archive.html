@@ -896,6 +896,13 @@
       effEl.parentNode.appendChild(effHint);
     }
     document.getElementById('btnGenCode').addEventListener('click', genCode);
+    var imgEl = document.getElementById('f_image');
+    if (imgEl) {
+      var imgHint = document.createElement('span');
+      imgHint.className = 'hint';
+      imgHint.id = 'imgHint';
+      imgEl.parentNode.appendChild(imgHint);
+    }
     var list = document.getElementById('codeList');
     list.innerHTML = SbCode.list().map(function (it) {
       return '<option value="' + esc(it.code) + '">' + esc(it.code + ' = ' + it.cn + (it.status === '封存' ? '（封存）' : '')) + '</option>';
@@ -923,6 +930,11 @@
     document.getElementById('effHint').textContent = it.pending
       ? '待确认原因：' + (it.pendingReason || '待人工确认')
       : '导出与 catalog 只认注册表内的在用码';
+    var files = String(it.image || '').split(/[;；]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var bad = files.filter(function (n) { return !/^[A-Za-z0-9._-]+-\d{2}\.(jpg|jpeg|png|webp)$/i.test(n); });
+    document.getElementById('imgHint').textContent = !files.length
+      ? '未填写白底图：表格显示占位图与「图片缺失」徽标，不阻断编辑'
+      : (bad.length ? '命名建议 <sku>-NN.jpg，当前不规范：' + bad.join('、') : '共 ' + files.length + ' 张，分号分隔，构建时按名复制');
     renderPreview(it);
     document.getElementById('mask').classList.add('on');
     var dw = document.getElementById('drawer');
