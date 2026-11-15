@@ -149,11 +149,11 @@ h1 svg{filter:drop-shadow(0 2px 6px rgba(15,110,86,.18))}
 .note-body.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .note-ops{display:flex;gap:6px;margin-top:8px}
 .note-empty{padding:18px;text-align:center;color:var(--t3);font-size:12px;background:var(--soft);border-radius:var(--r-box)}
-.ai-hist-toggle{display:flex;align-items:center;gap:8px;margin:2px 0 10px;flex-wrap:wrap}
-.ai-hist-btn{display:inline-flex;align-items:center;gap:6px;margin:0}
+.ai-hist-toggle{display:flex;align-items:center;gap:8px;margin:2px 0 10px;flex-wrap:nowrap}
+button.btn.ai-hist-btn{display:inline-flex;align-items:center;gap:6px;margin:0;flex:none;white-space:nowrap}
 .ai-hist-n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 6px;
   border-radius:99px;background:var(--soft);color:var(--t2);font-size:10.5px;line-height:1;font-weight:600}
-.ai-hist-badge{display:inline-block;height:20px;line-height:20px;padding:0 8px;border-radius:6px;font-size:11px;
+.ai-hist-badge{display:inline-block;flex:none;height:20px;line-height:20px;padding:0 8px;border-radius:6px;font-size:11px;
   white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .ai-hist-badge.is-linked{background:var(--brand-soft);color:var(--brand)}
 .ai-hist-badge.is-temp{background:#F2F2F5;color:var(--t2)}
@@ -3769,18 +3769,20 @@ function aiHistAdd(ask,answer){
   o=again;
  }
  aiHistSave(o);
+ aiHistCountSync();
 }
 function aiHistScope(){
  var o=aiHistAll(),k=aiArchiveKey(),arr=(o[k]||[]).slice();
  arr.sort(function(a,b){return (b.at||0)-(a.at||0);});
  return {key:k,arr:arr};
 }
+function aiHistCount(){var o=aiHistAll(),k=aiArchiveKey(),arr=o[k];return Array.isArray(arr)?arr.length:0;}
+function aiHistCountSync(){var el=document.getElementById('aiHistCount');if(el)el.textContent=String(aiHistCount());}
 function aiHistItem(i){return aiHistScope().arr[i]||null;}
 function aiHistRender(){
  var scope=aiHistScope(),listEl=document.getElementById('aiHistList'),
-     cnt=document.getElementById('aiHistCount'),st=document.getElementById('aiHistStat'),
+     st=document.getElementById('aiHistStat'),
      keyEl=document.getElementById('aiHistKey'),linked=scope.key!=='未关联';
- if(cnt)cnt.textContent=scope.arr.length;
  if(keyEl){
   keyEl.textContent=linked?('已关联 '+scope.key):'未关联 · 临时键';
   keyEl.className='ai-hist-badge '+(linked?'is-linked':'is-temp');
@@ -3870,8 +3872,8 @@ function researchTab(t){
 }
 (function(){
  var mc=document.getElementById('mCode');
- if(mc)mc.addEventListener('input',function(){aiHistRender();});
- noteRender();aiHistRender();
+ if(mc)mc.addEventListener('input',function(){aiHistCountSync();aiHistRender();});
+ noteRender();aiHistRender();aiHistCountSync();
 })();
 /* ===== 新原料追踪 ===== */
 var MKEY='cfw_newmat_v1';
@@ -4313,6 +4315,7 @@ libSync(true);
 DBSIG=dbSig();dbWatch();
 restore();
 applyIncoming();
+aiHistCountSync();
 restoreMats();
 expBuild('filing',true);
 expInfoBoot();

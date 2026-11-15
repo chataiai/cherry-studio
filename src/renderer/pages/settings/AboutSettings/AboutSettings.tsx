@@ -103,6 +103,17 @@ const AboutSettings: FC = () => {
         </div>
       </SettingGroup>
 
+      <SettingGroup theme={theme}>
+        <SettingRow className="gap-3">
+          <SettingRowTitle>版本信息（只读）</SettingRowTitle>
+          <span className="text-muted-foreground text-sm">FileVersion {version || '—'}</span>
+        </SettingRow>
+        <Divider className="my-3" />
+        <div className="text-muted-foreground text-xs leading-relaxed">
+          本机验证轮次：不刷新 latest.yml、不出安装包，也不触发更新检查；版本号与打包配置保持不变。
+        </div>
+      </SettingGroup>
+
       {appUpdateState.info && appUpdateState.available && (
         <SettingGroup theme={theme}>
           <SettingRow className="gap-3">
