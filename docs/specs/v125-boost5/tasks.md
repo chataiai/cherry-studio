@@ -40,7 +40,7 @@
   - 截图 4 组；铁律 14 3% 回归证据
   - 解包 `app.asar` SHA256 一致性
 
-- [ ] **T7 出包与提交**
+- [x] **T7 出包与提交**
   - CN 构建 + `electron-builder --dir`；记录 exe 路径/版本/时间/SHA256
   - `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=none` 跑 pre-commit，仅暂存本批文件
   - commit：`v1.2.5 补五：看板编号自动化+打样工单drift守卫+研发笔记与AI历史存档`

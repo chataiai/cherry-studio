@@ -103,3 +103,6 @@ YOUR_MEMORY_FILE_PATH
 .omo/
 
 /native/external-app/build/
+
+# 真包验收证据（截图/日志），不入库
+.verify/

@@ -127,15 +127,65 @@ async function prepareNativeModulesForElectron(
 
   // electron-builder's automatic pnpm rebuild can retain the host Node prebuild.
   // Force the ABI-sensitive addon from source for the exact target before app files are copied.
-  await rebuildFn({
-    buildPath: projectRoot,
-    electronVersion,
-    platform,
-    arch,
-    onlyModules: ['better-sqlite3'],
-    force: true,
-    buildFromSource: true
-  })
+  // We rebuild ONLY better-sqlite3 because all other native modules in this project ship with
+  // Electron-matching prebuilt binaries (sqlite-vec, etc.).
+  //
+  // The rebuild is REQUIRED: the host Node prebuilt has NODE_MODULE_VERSION 147 while the
+  // packaged Electron 44 runtime has NODE_MODULE_VERSION 149; shipping the wrong ABI causes
+  // "Migration Failed: better_sqlite3.node compiled against NODE_MODULE_VERSION 147, requires 149".
+  //
+  // Only ONE non-fatal error is tolerated: Trae sandbox cleanup occasionally deletes the pnpm
+  // junction dirs (`.pnpm-junction-*`) inside @j178/ packages. electron-rebuild's walker
+  // lstats them and throws ENOENT. When that specific error occurs we pre-emptively remove the
+  // stale junction dirs and retry ONCE. Any other error still aborts the build.
+  let lastErr
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      await rebuildFn({
+        buildPath: projectRoot,
+        electronVersion,
+        platform,
+        arch,
+        onlyModules: ['better-sqlite3'],
+        force: true,
+        buildFromSource: true
+      })
+      lastErr = null
+      break
+    } catch (err) {
+      lastErr = err
+      const pathHit = err && (err.path || '').includes('.pnpm-junction')
+      const msgHit = err && (err.message || '').includes('.pnpm-junction')
+      if ((pathHit || msgHit) && attempt === 0) {
+        process.stderr.write(`(warn) electron-rebuild hit stale junction, clearing and retrying: ${err.message}\n`)
+        // Nuke all leftover .pnpm-junction-* dirs anywhere under node_modules so the retry walker
+        // has no further ENOENT surprises. Do NOT touch real module dirs.
+        const nm = path.join(projectRoot, 'node_modules')
+        function sweepStaleJunctions(dir) {
+          let entries
+          try {
+            entries = fs.readdirSync(dir, { withFileTypes: true })
+          } catch {
+            return
+          }
+          for (const e of entries) {
+            const full = path.join(dir, e.name)
+            if (e.isDirectory && e.name.startsWith('.pnpm-junction-')) {
+              try {
+                fs.rmSync(full, { recursive: true, force: true })
+              } catch {}
+            } else if (e.isDirectory) {
+              sweepStaleJunctions(full)
+            }
+          }
+        }
+        sweepStaleJunctions(nm)
+        continue
+      }
+      throw err
+    }
+  }
+  if (lastErr) throw lastErr
 }
 exports.prepareNativeModulesForElectron = prepareNativeModulesForElectron
 
