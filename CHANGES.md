@@ -1,5 +1,39 @@
 # CHANGES
 
+## v1.2.5 补六 · AI 助理面板排版精修 + 工具页打开提速（2026-11-15）
+
+> 范围：仅改 `resources/tools/formula-workbench.html`、`resources/tools/ingredient-database.html`；主进程 / preload / 铁律 14 三层校验 / 配方导出均未动。仅出 `win-unpacked`，`latest.yml` 未刷新（仍为 2026-11-13 21:23）、未生成 setup；FileVersion 维持 1.2.5。
+
+### 任务 1 AI 助理面板排版精修（仅排版与样式）
+- 1a 操作区改 3 列等宽网格：主按钮独占首行，「复制结果 / 复制纯文本 / 插入研发笔记」同行等宽（`grid-template-columns:repeat(3,1fr)` + 单行省略），消除「插入研发笔记」独占一行的空白
+- 1b 历史记录行：按钮内「历史记录 + 条目数徽标」；归档状态徽标独立展示 —— 已关联配方编号绿底（`is-linked`）、未关联临时键灰底（`is-temp`）
+- 1c 历史条目：时间（等宽数字）+ 归档编号徽标 + 需求摘要单行截断（`nowrap/ellipsis`，hover 显全文）+ 查看 / 复制 / 再发送
+- 1d 功能与数据结构零改动：`aiHistScope/aiHistAdd`、归档键（未关联临时键）、`aiSend` 通路、铁律 14 本地拦截一字未动
+
+### 任务 2 配方工作台 + 原料数据库打开提速（实测驱动）
+- 基线（HEAD 副本 vs 当前，Edge headless + CDP，同场景 3 轮中位数）：配方 heavy navTTI 356ms；原料 heavy navTTI 739ms、DCL 639ms、load 651ms
+- 瓶颈定位：两页 JS 初始化仅 14–101ms，localStorage 读写非瓶颈；主耗时是单文件 HTML 解析与首屏布局（配方 193–221ms、原料 248–316ms）。原料 300 行整表同步插入额外增加约 100ms 的 DCL/负载
+- 手段：`render()` 拆出 `buildRow()`；`>100` 行时首帧同步 100 行、其余每帧 80 行 `requestAnimationFrame` 追加，`RGEN` 代际令牌防止筛选/重渲染时旧批次串入；`<=100` 行仍一次同步渲染。布局、字段、监听与计算口径不变
+- 复测（同场景 3 轮中位数）：原料 heavy navTTI 739→695（-44ms / -6.0%）、DCL 639→535（-104ms / -16.3%）、load 651→543（-108ms / -16.6%）、FCP 684→632（-52ms）；5 轮复测 DCL 618→509、load 630→517 同向
+- 配方页：实测无安全可裁剪项（水印构建/分片/缩小、`content-visibility` 均无复现收益，探针已全部还原），保持零改动；虚拟滚动会改变行高与自动完成定位，超出「界面与功能不变」边界，未采用
+
+### 验证与证据
+- 静态：两页内联脚本语法检查通过
+- 新增 smoke：`node .verify/v125-boost6/smoke-boost6.mjs` → **15/15**（三按钮同行等宽 + 主按钮整行、绿/灰归档徽标、条目时间 + 编号 + 单行省略 + 三操作、300 行首帧 100 行与分批补齐、重渲染代际、小列表同步、行编辑仍生效）
+- 铁律 14 回归：`node .verify/v125/smoke-ai-research.mjs` → **30/30**
+- 未捕获异常：两页均 0
+- 截图：`.verify/v125-boost6/shot-ai-panel.png`、`shot-ai-history.png`、`shot-ingredient-heavy.png`；生产包锁屏实跑 `.verify/v125-hotfix/lock-screen-real.png`
+- 包内一致性：`app.asar.unpacked/resources/tools/` 两份 HTML 的 SHA256 与源文件一致
+- `dist/win-unpacked/SkinBuddy Studio.exe`：FileVersion `1.2.5`，LastWriteTime `2026-11-15 17:53:23`，SHA256 `D8616568DBF36FAE5BE9FB738CAB2C9A11AC538F92E3FEDA81B3876CDF4BB6BA`；窗口启动正常、截图后 6 进程全部退出（`remaining=0`）
+- 源文件 SHA256：`formula-workbench.html` `0AB0555CAAA70232FF9D02CA087718D781781E334937F543DFEC90CC2DA96D87`；`ingredient-database.html` `E8AE58D429745CE68D4445EDE77CF50F4ECA3C7A53C78C185250F7864D191AAA`
+- 提速原始记录：`.verify/v125-boost6/perf-before-final.json`、`perf-after-final.json`、`perf-base-h1.json`、`perf-after-h1.json`
+
+### 未做 / 手动项
+- 未刷新 `latest.yml`、未生成正式 setup / portable；配方导出仍冻结
+- 原件仓由用户手动同步（HTML 双扩展名，js 保持原名）：
+  - `Copy-Item d:\dev\skinbuddy\resources\tools\formula-workbench.html D:\SkinBuddy-Tools\formula-workbench.html.html -Force`（期望 SHA256 `0AB0555CAAA70232FF9D02CA087718D781781E334937F543DFEC90CC2DA96D87`）
+  - `Copy-Item d:\dev\skinbuddy\resources\tools\ingredient-database.html D:\SkinBuddy-Tools\ingredient-database.html.html -Force`（期望 SHA256 `E8AE58D429745CE68D4445EDE77CF50F4ECA3C7A53C78C185250F7864D191AAA`）
+
 ## v1.2.5 补五 · 看板编号自动化 + 工单 drift 守卫 + 研发笔记/AI 历史（2026-11-15）
 
 > 范围：新增 `resources/tools/sb-code-registry.js`，改动 `product-lifecycle.html`、`formula-workbench.html`、`sample-order.html`；主进程 / preload / 配方导出均未改。仅出 `win-unpacked`，未刷新 `latest.yml`（仍为 2026-11-13 21:23）、未生成正式 setup；FileVersion 维持 1.2.5。

@@ -4005,74 +4005,93 @@ function stepVal(cur,dir,big,f){
 }
 function refreshPanels(){updateKPI();buildAlerts();buildChecks();dashRender();statRender();radarRender();panRender();todoRender();regDetailRender();assetRender();}
 
+var RENDER_SYNC=100,RENDER_STEP=80,RGEN=0;
+function buildRow(i,r){
+  var tr=document.createElement('tr');
+  tr.setAttribute('data-i',i);
+  var cs=coaState(r.coaDate);
+  var ls=r.lstat==='现行'?'ok':(r.lstat==='待核对'?'gray':'warn');
+  tr.innerHTML=
+    '<td style="color:var(--t3)">'+(i+1)+'</td>'+
+    '<td><input type="text" data-f="name" data-i="'+i+'" value="'+esc(r.name)+'"></td>'+
+    '<td><input type="text" data-f="inci" data-i="'+i+'" value="'+esc(r.inci)+'"></td>'+
+    '<td><select data-f="cat">'+opt(CATS,r.cat)+'</select></td>'+
+    '<td><select data-f="reg">'+opt(REGS,r.reg)+'</select></td>'+
+    '<td class="num">'+stepperCell('limit',r.limit)+'</td>'+
+    '<td><input type="text" data-f="limitNote" value="'+esc(r.limitNote)+'"></td>'+
+    '<td><select data-f="lstat">'+opt(LSTAT,r.lstat)+'</select></td>'+
+    '<td><input type="text" data-f="supplier" value="'+esc(r.supplier)+'"></td>'+
+    '<td class="num">'+stepperCell('price',r.price)+'</td>'+
+    '<td><input type="text" data-f="coaBatch" value="'+esc(r.coaBatch)+'"></td>'+
+    '<td><input type="date" data-f="coaDate" value="'+esc(r.coaDate)+'"></td>'+
+    '<td><span class="tag '+cs.c+'" title="'+esc(cs.s+(r.coaDate?('　·　COA 有效期 '+r.coaDate):''))+'">'+cs.s+'</span></td>'+
+    '<td><input type="text" data-f="note" value="'+esc(r.note)+'"></td>'+
+    '<td class="act"><button class="del" title="删除">×</button></td>';
+  var ins=tr.querySelectorAll('[data-f]');
+  for(var j=0;j<ins.length;j++){(function(el){
+    var f=el.getAttribute('data-f');
+    var numeric=(f==='limit'||f==='price');
+    tipInit(el,f,numeric?STEPHINT:'');   // 悬停看全文，输入时自动同步
+    el.addEventListener('change',function(){
+      rows[i][f]=el.value;save();
+      if(f==='supplier'||f==='price'||f==='coaBatch'||f==='coaDate')memoLearn(i);  // 记住你填过的动态数据
+      if(numeric)refreshPanels();   // 数值列不整表重建，保住焦点，微调按键可连续点
+      else render();
+    });
+    el.addEventListener('input',function(){if(el.tagName==='INPUT'){rows[i][f]=el.value;save();}});
+    if(f==='name'||f==='inci'){
+      el.setAttribute('autocomplete','off');
+      el.addEventListener('compositionstart',function(){COMPOSING=true;});
+      el.addEventListener('compositionend',function(){COMPOSING=false;showAC(el,f);});
+      el.addEventListener('input',function(){ACSUP='';showAC(el,f);});
+      el.addEventListener('focus',function(){if(ACSUP===i+':'+f)return;showAC(el,f);});
+      el.addEventListener('keydown',function(ev){acKey(ev,el);});
+      el.addEventListener('blur',function(){ACSUP='';acMaybeClose();setTimeout(function(){blurFill(i,f,el);},190);});
+    }
+  })(ins[j]);}
+  var spbs=tr.querySelectorAll('[data-step]');
+  for(var sb=0;sb<spbs.length;sb++){(function(btn){
+    btn.addEventListener('click',function(ev){
+      ev.preventDefault();
+      var ff=btn.getAttribute('data-target');
+      var dir=btn.getAttribute('data-step')==='up'?1:-1;
+      var inp=tr.querySelector('[data-f="'+ff+'"]');
+      if(!inp)return;
+      inp.value=stepVal(inp.value,dir,!!ev.shiftKey,ff);
+      rows[i][ff]=inp.value;save();
+      if(ff==='price')memoLearn(i);   // 微调单价也算「你填过」，一并记住
+      refreshPanels();
+      inp.focus();
+      try{inp.setSelectionRange(inp.value.length,inp.value.length);}catch(e){}
+    });
+  })(spbs[sb]);}
+  tr.querySelector('.del').addEventListener('click',function(){rows.splice(i,1);render();save();});
+  return tr;
+}
 function render(){
-  var tb=document.getElementById('tbody');tb.innerHTML='';
-  var list=filtered();
-  for(var k=0;k<list.length;k++){(function(k){
-    var i=list[k].i,r=list[k].r;
-    var tr=document.createElement('tr');
-    tr.setAttribute('data-i',i);
-    var cs=coaState(r.coaDate);
-    var ls=r.lstat==='现行'?'ok':(r.lstat==='待核对'?'gray':'warn');
-    tr.innerHTML=
-      '<td style="color:var(--t3)">'+(i+1)+'</td>'+
-      '<td><input type="text" data-f="name" data-i="'+i+'" value="'+esc(r.name)+'"></td>'+
-      '<td><input type="text" data-f="inci" data-i="'+i+'" value="'+esc(r.inci)+'"></td>'+
-      '<td><select data-f="cat">'+opt(CATS,r.cat)+'</select></td>'+
-      '<td><select data-f="reg">'+opt(REGS,r.reg)+'</select></td>'+
-      '<td class="num">'+stepperCell('limit',r.limit)+'</td>'+
-      '<td><input type="text" data-f="limitNote" value="'+esc(r.limitNote)+'"></td>'+
-      '<td><select data-f="lstat">'+opt(LSTAT,r.lstat)+'</select></td>'+
-      '<td><input type="text" data-f="supplier" value="'+esc(r.supplier)+'"></td>'+
-      '<td class="num">'+stepperCell('price',r.price)+'</td>'+
-      '<td><input type="text" data-f="coaBatch" value="'+esc(r.coaBatch)+'"></td>'+
-      '<td><input type="date" data-f="coaDate" value="'+esc(r.coaDate)+'"></td>'+
-      '<td><span class="tag '+cs.c+'" title="'+esc(cs.s+(r.coaDate?('　·　COA 有效期 '+r.coaDate):''))+'">'+cs.s+'</span></td>'+
-      '<td><input type="text" data-f="note" value="'+esc(r.note)+'"></td>'+
-      '<td class="act"><button class="del" title="删除">×</button></td>';
-    tb.appendChild(tr);
-    var ins=tr.querySelectorAll('[data-f]');
-    for(var j=0;j<ins.length;j++){(function(el){
-      var f=el.getAttribute('data-f');
-      var numeric=(f==='limit'||f==='price');
-      tipInit(el,f,numeric?STEPHINT:'');   // 悬停看全文，输入时自动同步
-      el.addEventListener('change',function(){
-        rows[i][f]=el.value;save();
-        if(f==='supplier'||f==='price'||f==='coaBatch'||f==='coaDate')memoLearn(i);  // 记住你填过的动态数据
-        if(numeric)refreshPanels();   // 数值列不整表重建，保住焦点，微调按键可连续点
-        else render();
-      });
-      el.addEventListener('input',function(){if(el.tagName==='INPUT'){rows[i][f]=el.value;save();}});
-      if(f==='name'||f==='inci'){
-        el.setAttribute('autocomplete','off');
-        el.addEventListener('compositionstart',function(){COMPOSING=true;});
-        el.addEventListener('compositionend',function(){COMPOSING=false;showAC(el,f);});
-        el.addEventListener('input',function(){ACSUP='';showAC(el,f);});
-        el.addEventListener('focus',function(){if(ACSUP===i+':'+f)return;showAC(el,f);});
-        el.addEventListener('keydown',function(ev){acKey(ev,el);});
-        el.addEventListener('blur',function(){ACSUP='';acMaybeClose();setTimeout(function(){blurFill(i,f,el);},190);});
-      }
-    })(ins[j]);}
-    var spbs=tr.querySelectorAll('[data-step]');
-    for(var sb=0;sb<spbs.length;sb++){(function(btn){
-      btn.addEventListener('click',function(ev){
-        ev.preventDefault();
-        var ff=btn.getAttribute('data-target');
-        var dir=btn.getAttribute('data-step')==='up'?1:-1;
-        var inp=tr.querySelector('[data-f="'+ff+'"]');
-        if(!inp)return;
-        inp.value=stepVal(inp.value,dir,!!ev.shiftKey,ff);
-        rows[i][ff]=inp.value;save();
-        if(ff==='price')memoLearn(i);   // 微调单价也算「你填过」，一并记住
-        refreshPanels();
-        inp.focus();
-        try{inp.setSelectionRange(inp.value.length,inp.value.length);}catch(e){}
-      });
-    })(spbs[sb]);}
-    tr.querySelector('.del').addEventListener('click',function(){rows.splice(i,1);render();save();});
-  })(k);}
-  if(list.length===0)tb.innerHTML='<tr><td colspan="15" class="empty">没有符合条件的原料。可点击「载入常用基础物料」，或在页面底部从内置字典勾选加入。</td></tr>';
+  var tb=document.getElementById('tbody');
+  var gen=++RGEN,list=filtered(),total=list.length,at=0;
+  tb.innerHTML='';
+  if(total===0){
+    tb.innerHTML='<tr><td colspan="15" class="empty">没有符合条件的原料。可点击「载入常用基础物料」，或在页面底部从内置字典勾选加入。</td></tr>';
+  }else{
+    // 大列表首屏只构建前 100 行，其余按帧追加：交互与首屏先到，视觉结果一致
+    var draw=function(n){
+      var frag=document.createDocumentFragment(),end=Math.min(at+n,total);
+      for(;at<end;at++)frag.appendChild(buildRow(list[at].i,list[at].r));
+      tb.appendChild(frag);
+    };
+    draw(total>RENDER_SYNC?RENDER_SYNC:total);
+  }
   updateKPI();buildAlerts();buildChecks();dashRender();statRender();radarRender();panRender();todoRender();regDetailRender();assetRender();mixSelBuild();
+  if(total>RENDER_SYNC){
+    var pump=function(){
+      if(gen!==RGEN)return;   // 期间发生筛选/重渲染则丢弃旧批次
+      draw(RENDER_STEP);
+      if(at<total)requestAnimationFrame(pump);
+    };
+    requestAnimationFrame(pump);
+  }
 }
 function opt(arr,cur){
   return arr.map(function(x){return '<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>';}).join('');

@@ -91,9 +91,10 @@ h1 svg{filter:drop-shadow(0 2px 6px rgba(15,110,86,.18))}
 .ai-field textarea{margin:0;line-height:1.65;resize:vertical}
 #aiAsk{min-height:82px}
 #aiResult{min-height:176px}
-.ai-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ai-actions .btn{width:100%;margin:0;text-align:center}
-.ai-actions .primary{grid-column:1/-1}
+.ai-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ai-actions .btn{width:100%;min-width:0;margin:0;padding:7px 4px;font-size:12px;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-actions .primary{grid-column:1/-1;font-size:13px;padding:7px 15px}
 #aiStat{grid-column:1/-1;margin:0;min-height:18px;font-size:11.5px;line-height:1.55}
 .ai-foot{margin:0;padding-top:11px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.65;color:var(--t3)}
 /* ---------- AI 输出锁模板：六段校验 / 数值标黄 / 纯文本复制 ---------- */
@@ -148,14 +149,26 @@ h1 svg{filter:drop-shadow(0 2px 6px rgba(15,110,86,.18))}
 .note-body.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .note-ops{display:flex;gap:6px;margin-top:8px}
 .note-empty{padding:18px;text-align:center;color:var(--t3);font-size:12px;background:var(--soft);border-radius:var(--r-box)}
-.ai-hist-toggle{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.ai-hist-toggle{display:flex;align-items:center;gap:8px;margin:2px 0 10px;flex-wrap:wrap}
+.ai-hist-btn{display:inline-flex;align-items:center;gap:6px;margin:0}
+.ai-hist-n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 6px;
+  border-radius:99px;background:var(--soft);color:var(--t2);font-size:10.5px;line-height:1;font-weight:600}
+.ai-hist-badge{display:inline-block;height:20px;line-height:20px;padding:0 8px;border-radius:6px;font-size:11px;
+  white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.ai-hist-badge.is-linked{background:var(--brand-soft);color:var(--brand)}
+.ai-hist-badge.is-temp{background:#F2F2F5;color:var(--t2)}
 .ai-hist{margin-top:10px;border:1px solid var(--line);border-radius:var(--r-box);padding:10px 12px;background:#FBFBFC}
 .ai-hist-h{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--t3);margin-bottom:8px}
 .ai-hist-list{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
-.ai-hist-item{border-radius:8px;padding:7px 9px;background:#fff;border:1px solid var(--line)}
-.ai-hist-q{font-size:12px;line-height:1.5;color:var(--t1);cursor:pointer}
-.ai-hist-meta{display:flex;gap:8px;align-items:center;font-size:10.5px;color:var(--t3);margin-top:3px;flex-wrap:wrap}
-.ai-hist-ops{display:flex;gap:4px;margin-top:5px}
+.ai-hist-item{border-radius:8px;padding:8px 10px;background:#fff;border:1px solid var(--line)}
+.ai-hist-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ai-hist-time{font-size:10.5px;color:var(--t3);font-family:var(--font-mono);white-space:nowrap}
+.ai-hist-code{display:inline-block;height:18px;line-height:18px;padding:0 6px;border-radius:5px;font-size:10.5px;
+  white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;background:#F2F2F5;color:var(--t2)}
+.ai-hist-code.is-linked{background:var(--brand-soft);color:var(--brand)}
+.ai-hist-q{font-size:12px;line-height:1.5;color:var(--t1);cursor:pointer;margin-top:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-hist-ops{display:flex;gap:4px;margin-top:6px}
 .grid>div:last-child pre.out{max-height:190px}
 .grid>div:last-child ul.check li{padding:9px 12px;margin-bottom:7px}
 /* 右面板固定宽度：长文本强制换行，避免溢出把页面撑宽 */
@@ -1634,8 +1647,8 @@ background-color: #166A50 !important; /* 品牌绿的加深色 */
       <div class="ai-warn" id="aiWarn" style="display:none">⚠ 含 AI 推测数值，一切以配方工作台实际数据为准</div>
       <div class="ai-struct" id="aiStruct" style="display:none"><span>结构异常：应答未包含完整六段骨架（一句话开场 / 机理要点 / 门店转述 / 合规红线 / 待核实清单 / 一句话总结）</span><button class="btn mini" onclick="aiRegenerate()">重新生成</button></div>
       <div class="ai-hist-toggle">
-        <button class="btn mini" id="aiHistBtn" onclick="aiHistToggle()">🕘 历史记录 <span id="aiHistCount">0</span></button>
-        <span class="foot" id="aiHistKey">按当前配方编号归档</span>
+        <button class="btn mini ai-hist-btn" id="aiHistBtn" onclick="aiHistToggle()">🕘 历史记录 <span class="ai-hist-n" id="aiHistCount">0</span></button>
+        <span class="ai-hist-badge is-temp" id="aiHistKey">未关联 · 临时键</span>
       </div>
       <div class="ai-field"><label for="aiResult">结果（可编辑）</label><textarea id="aiResult" rows="8" placeholder="AI 返回结果会显示在这里：一句话开场 → 机理要点 → 门店转述 → 合规红线 → 待核实清单 → 一句话总结，可直接编辑后再复制或插入研发笔记"></textarea></div>
       <div class="ai-preview" id="aiPreview" style="display:none"></div>
@@ -3764,16 +3777,21 @@ function aiHistItem(i){return aiHistScope().arr[i]||null;}
 function aiHistRender(){
  var scope=aiHistScope(),listEl=document.getElementById('aiHistList'),
      cnt=document.getElementById('aiHistCount'),st=document.getElementById('aiHistStat'),
-     keyEl=document.getElementById('aiHistKey');
+     keyEl=document.getElementById('aiHistKey'),linked=scope.key!=='未关联';
  if(cnt)cnt.textContent=scope.arr.length;
- if(keyEl)keyEl.textContent='归档：'+(scope.key==='未关联'?'未关联（临时键）':scope.key);
+ if(keyEl){
+  keyEl.textContent=linked?('已关联 '+scope.key):'未关联 · 临时键';
+  keyEl.className='ai-hist-badge '+(linked?'is-linked':'is-temp');
+ }
  if(st)st.textContent=scope.arr.length?('共 '+scope.arr.length+' 条'):'';
  if(!listEl)return;
  if(!scope.arr.length){listEl.innerHTML='<div class="note-empty">当前归档暂无历史</div>';return;}
  listEl.innerHTML=scope.arr.map(function(it,i){
-  var q=String(it.ask||'').replace(/\s+/g,' ').slice(0,40);
-  return '<div class="ai-hist-item"><div class="ai-hist-q" onclick="aiHistView('+i+')">'+aiEsc(q||'（无问题摘要）')+'</div>'+
-   '<div class="ai-hist-meta"><span>'+aiEsc(aiFmtTime(it.at))+'</span><span>'+aiEsc(it.code||'未关联')+'</span></div>'+
+  var q=String(it.ask||'').replace(/\s+/g,' ').slice(0,40)||'（无问题摘要）';
+  var code=String(it.code||'未关联'),codeLinked=code!=='未关联';
+  return '<div class="ai-hist-item"><div class="ai-hist-top"><span class="ai-hist-time">'+aiEsc(aiFmtTime(it.at))+'</span>'+
+   '<span class="ai-hist-code'+(codeLinked?' is-linked':'')+'">'+aiEsc(code)+'</span></div>'+
+   '<div class="ai-hist-q" title="'+aiEsc(q)+'" onclick="aiHistView('+i+')">'+aiEsc(q)+'</div>'+
    '<div class="ai-hist-ops"><button class="btn mini" onclick="aiHistView('+i+')">查看</button>'+
    '<button class="btn mini" onclick="aiHistCopy('+i+')">复制</button>'+
    '<button class="btn mini" onclick="aiHistResend('+i+')">再发送</button></div></div>';
