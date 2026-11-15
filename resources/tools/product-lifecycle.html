@@ -47,6 +47,18 @@
     transition:all .25s ease;
   }
   .topbar:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.08)}
+  .brand{display:flex;align-items:center;gap:16px;min-width:0}
+  .brand-mark{width:48px;height:48px;flex:none;border-radius:13px;
+    box-shadow:0 2px 8px rgba(24,168,90,.26),0 6px 18px rgba(24,168,90,.18)}
+  .brand-txt{min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .brand-title{
+    font-size:24px;font-weight:800;color:#1D1D1F;letter-spacing:-.024em;
+    line-height:1.2;white-space:nowrap;
+  }
+  .brand-sub{
+    margin-top:4px;font-size:14px;color:#8E8E93;letter-spacing:.01em;line-height:1.35;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
   .spacer{flex:1}
   .actions{display:flex;align-items:center;gap:10px}
   .btn{
@@ -147,6 +159,14 @@
   .bar{flex:1;height:4px;border-radius:99px;background:rgba(0,0,0,.07);overflow:hidden}
   .bar i{display:block;height:100%;border-radius:99px;transition:width .3s var(--ease)}
   .prog span{font-size:11px;color:var(--t3);font-variant-numeric:tabular-nums}
+
+  .jump-fw{
+    margin-top:10px;width:100%;height:28px;border:0;border-radius:8px;cursor:pointer;
+    background:#E8F3EF;color:#0F6E56;font-size:11.5px;font-weight:600;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;gap:5px;transition:background .15s var(--ease);
+  }
+  .jump-fw:hover{background:#D7EDE6}
+  .jump-fw svg{width:12px;height:12px;flex:none}
 
   /* ---------- 遮罩 & 抽屉 ---------- */
   .scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);backdrop-filter:blur(2px);
@@ -267,12 +287,18 @@
   .modal-btns button:last-child{color:var(--red);font-weight:600}
 
   @media (max-width:1280px){
+    .brand-title{font-size:21px}
+    .brand-sub{font-size:12.5px}
     .search input{width:158px}
     .search input:focus{width:200px}
   }
   @media (max-width:1080px){
+    .brand-title{font-size:19px}
+    .brand-sub{font-size:12px}
     .topbar-wrap{padding:12px 16px 0}
     .topbar{padding:12px 16px}
+    .brand{gap:12px}
+    .brand-mark{width:42px;height:42px;border-radius:11px}
     .actions{gap:8px}
     #btnImport span{display:none}
   }
@@ -383,15 +409,58 @@
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
   .chip{font-size:11.5px;padding:3px 9px;border-radius:99px;background:#F0F0F5;color:#48484A}
   .fold-tip{font-size:12.5px;color:var(--t2);line-height:1.6}
+
+  /* ---------- 编号弹窗（新增产品 / 补发编号共用） ---------- */
+  .pmodal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.24);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
+  .pmodal.on{opacity:1;pointer-events:auto}
+  .pmodal-box{width:560px;max-width:100%;max-height:88vh;overflow:auto;background:#fff;border-radius:18px;
+    box-shadow:0 24px 70px rgba(0,0,0,.22);padding:22px 24px 16px;
+    transform:translateY(8px) scale(.985);transition:transform .2s var(--ease)}
+  .pmodal.on .pmodal-box{transform:none}
+  .pmodal-box h3{margin:0 0 3px;font-size:16px;font-weight:700;letter-spacing:-.01em}
+  .pm-sub{font-size:12px;color:var(--t3);margin-bottom:16px}
+  .pm-previewbox{background:#F5F5F7;border-radius:12px;padding:12px 14px;margin:12px 0 6px}
+  .pm-previewbox b{display:block;font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:17px;letter-spacing:.01em;color:#0F6E56}
+  .pm-previewbox em{display:block;font-style:normal;font-size:12px;color:var(--t2);margin-top:4px}
+  .pm-hint{font-size:12px;color:var(--t2);margin-top:8px;min-height:18px}
+  .pm-hint.bad{color:var(--red)}
+  .pm-eff{margin-top:12px}
+  .pm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+  .pm-actions .btn-primary[disabled]{opacity:.4;pointer-events:none}
+  .fix-code{margin-top:6px;font-size:12px;font-weight:600;color:var(--blue);background:rgba(0,113,227,.08);
+    padding:4px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;transition:all .18s var(--ease)}
+  .fix-code:hover{background:rgba(0,113,227,.14)}
 </style>
 </head>
 <body>
 
 <div class="topbar-wrap">
 <header class="topbar">
-  <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
-    <strong style="font-size:15px;font-weight:650;color:#17212B;letter-spacing:.2px">产品全生命周期看板</strong>
-    <span id="brandSub" style="font-size:11px;color:#8A94A6">CHIRILÉANE · Product Lifecycle Board · 本地存储</span>
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <defs>
+        <linearGradient id="lgBrand" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#5BD98C"/>
+          <stop offset=".55" stop-color="#2FBF67"/>
+          <stop offset="1" stop-color="#1B9E52"/>
+        </linearGradient>
+      </defs>
+      <rect width="48" height="48" rx="13" fill="url(#lgBrand)"/>
+      <!-- 白色水滴 -->
+      <path d="M24 9.6c5.6 7.7 9.2 12.4 9.2 16.2a9.2 9.2 0 1 1-18.4 0c0-3.8 3.6-8.5 9.2-16.2z" fill="#fff" opacity=".97"/>
+      <!-- 水滴高光 -->
+      <path d="M20.4 24.6c-1.5 2-2.3 3.6-2.3 5.1" stroke="#2FBF67" stroke-width="1.6"
+            stroke-linecap="round" fill="none" opacity=".28"/>
+      <!-- 底部波纹 -->
+      <path d="M13 40.4c2.75 0 2.75 2.2 5.5 2.2s2.75-2.2 5.5-2.2 2.75 2.2 5.5 2.2 2.75-2.2 5.5-2.2"
+            fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+    </svg>
+    <div class="brand-txt">
+      <div class="brand-title">诗芮澜产品全周期看板</div>
+      <div class="brand-sub" id="brandSub">CHIRILÉANE · Product Lifecycle Board · 本地存储</div>
+    </div>
   </div>
   <div class="spacer"></div>
   <div class="actions">
@@ -464,10 +533,40 @@
   </div>
 </div>
 
+<div class="pmodal" id="pmMask">
+  <div class="pmodal-box">
+    <h3 id="pmTitle">新增产品</h3>
+    <div class="pm-sub" id="pmSub">按「品牌前缀-功效码-年序+流水」自动生成配方编号</div>
+    <div class="field"><label>产品名称</label><input class="ctl" id="pmName" placeholder="如 舒缓修护精华" /></div>
+    <div class="field"><label>功效码</label>
+      <div class="sel">
+        <select class="ctl" id="pmEffect"></select>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 6.3L8 10.3l4.2-4.3"/></svg>
+      </div>
+    </div>
+    <div class="pm-previewbox"><b id="pmCode">—</b><em id="pmDesc">请先填写产品名称</em></div>
+    <div class="pm-hint" id="pmHint"></div>
+    <div class="pm-eff">
+      <details class="fold" id="pmTableFold">
+        <summary>功效码对照
+          <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.3 3.8L10.3 8l-4 4.2"/></svg>
+          <em id="pmTableCount"></em>
+        </summary>
+        <div class="fold-body" id="pmTable"></div>
+      </details>
+    </div>
+    <div class="pm-actions">
+      <button class="btn btn-ghost" id="pmCancel">取消</button>
+      <button class="btn btn-primary" id="pmOk">确认新增</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <input type="file" id="fileInput" accept="application/json,.json" style="display:none" />
 <input type="file" id="libInput" accept="application/json,.json" style="display:none" />
 
+<script src="sb-code-registry.js"></script>
 <script>
 /* =========================================================
    诗芮澜产品全周期看板 · 纯本地 / localStorage / 零外链
@@ -675,11 +774,18 @@ function cardHTML(p){
   }else if(days >= AMBER_DAYS){
     warnHTML = `<span class="warn amber" title="已进入「${STAGES[p.stage-1].name}」${days} 天"><i></i>${days}天</span>`;
   }
+  const libRec = (typeof window.sbFindLibRecipe === 'function') ? window.sbFindLibRecipe(p.code) : null;
+  const jumpHTML = libRec
+    ? `<button class="jump-fw" data-jump="${p.id}" title="把配方库中编号「${esc(libRec.code || libRec.name)}」的配方载入配方研发工作台">
+         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9.4"/><path d="M9 4.6L12.4 8 9 11.4"/></svg>载入配方工作台
+       </button>`
+    : '';
   return `
     <article class="card ${warnHTML ? 'has-warn' : ''}" data-id="${p.id}" draggable="true" style="border-left-color:${STAGES[p.stage-1].color}">
       ${warnHTML}
       <h3 class="card-title">${esc(p.name) || '未命名产品'}</h3>
       <span class="code">${esc(p.code) || '未填配方编号'}</span>
+      ${String(p.code || '').trim() ? '' : `<button class="fix-code" data-fix="${p.id}" title="按产品名称匹配功效码，确认后补发编号">补发编号</button>`}
       <div class="card-meta">
         <span class="owner"><i class="av">${esc(initials(p.owner))}</i>${esc(p.owner) || '我'}</span>
         <span class="sep"></span>
@@ -691,6 +797,7 @@ function cardHTML(p){
         <span class="dwell" title="在本阶段停留天数">停留 ${days} 天</span>
       </div>
       ${pr ? `<div class="prog"><div class="bar"><i style="width:${pr.pct}%;background:${STAGES[p.stage-1].color}"></i></div><span>${pr.done}/${pr.total}</span></div>` : ''}
+      ${jumpHTML}
     </article>`;
 }
 
@@ -706,6 +813,16 @@ function bindCards(){
   });
   board.querySelectorAll('[data-add]').forEach(b => {
     b.addEventListener('click', e => { e.stopPropagation(); openNew(Number(b.dataset.add)); });
+  });
+  board.querySelectorAll('[data-fix]').forEach(b => {
+    b.addEventListener('click', e => { e.stopPropagation(); openFix(b.dataset.fix); });
+  });
+  board.querySelectorAll('[data-jump]').forEach(b => {
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      const p = findP(b.dataset.jump);
+      if(p && typeof window.sbOpenFormulaWorkbench === 'function') window.sbOpenFormulaWorkbench(p);
+    });
   });
   board.querySelectorAll('.col').forEach(col => {
     const body = col.querySelector('.col-body');
@@ -752,18 +869,107 @@ function openDrawer(id){
   dName.focus();
 }
 
-function openNew(stage = 1){
-  const p = { id:uid(), name:'', code:'', owner:'我', launch:'', stage, detail:{}, updated:Date.now() };
-  products.unshift(p);
-  markEntered(p.id, Date.now());        // 建卡开始计时
-  currentId = p.id; isNew = true;
-  document.getElementById('dEyebrow').textContent = '新增产品 · ' + STAGES[stage-1].name;
-  dName.value = '';
-  renderDrawerBody();
-  drawer.classList.add('on'); scrim.classList.add('on');
-  renderBoard();
-  setTimeout(() => dName.focus(), 120);
+/* =========================================================
+   编号弹窗：新增产品 / 补发编号（唯一生成逻辑，来自 sb-code-registry.js）
+   ========================================================= */
+const pmMask = document.getElementById('pmMask');
+const pmName = document.getElementById('pmName');
+const pmEffect = document.getElementById('pmEffect');
+const pmCodeEl = document.getElementById('pmCode');
+const pmDescEl = document.getElementById('pmDesc');
+const pmHintEl = document.getElementById('pmHint');
+const pmOkBtn = document.getElementById('pmOk');
+let pmState = { mode:'new', id:null, stage:1 };
+
+function pmPlan(name, effectCn){
+  if(window.SbCode) return window.SbCode.planProductCode(name, products, effectCn);
+  return { code:'', needPick:true, hint:'功效码注册表未加载', hits:[], effect:'', effCode:'', yy:'' };
 }
+function pmBuildEffects(){
+  if(!window.SbCode) return;
+  const opts = window.SbCode.list().filter(it => it.status === '在用')
+    .map(it => `<option value="${esc(it.cn)}">${esc(it.code)} · ${esc(it.cn)}${it.en ? ' · ' + esc(it.en) : ''}</option>`).join('');
+  pmEffect.innerHTML = '<option value="">请选择功效码</option>' + opts;
+  document.getElementById('pmTableCount').textContent = window.SbCode.list().length + ' 码';
+}
+function pmFillTable(){
+  const box = document.getElementById('pmTable');
+  if(box && !box.dataset.done && window.SbCode){
+    box.innerHTML = window.SbCode.tableHTML();
+    box.dataset.done = '1';
+  }
+}
+function pmRefresh(autoPick){
+  const name = pmName.value.trim();
+  if(autoPick && !pmEffect.value && window.SbCode){
+    const m = window.SbCode.matchEffects(name);
+    if(m.hits.length === 1) pmEffect.value = m.hits[0].cn;
+  }
+  const plan = pmPlan(name, pmEffect.value || '');
+  if(plan.code){
+    pmCodeEl.textContent = plan.code;
+    pmDescEl.textContent = window.SbCode ? window.SbCode.describe(plan.effCode) : '';
+    pmOkBtn.disabled = false;
+    pmHintEl.className = 'pm-hint';
+    pmHintEl.textContent = '流水 = 全库最大流水 + 1（跨功效码全局）· 年序 ' + plan.yy;
+  }else{
+    pmCodeEl.textContent = '—';
+    pmDescEl.textContent = name ? '请先选择功效码' : '请先填写产品名称';
+    pmOkBtn.disabled = true;
+    pmHintEl.className = 'pm-hint' + (name ? ' bad' : '');
+    pmHintEl.textContent = name ? (plan.hint || '请选择功效码') : '';
+  }
+}
+function pmClose(){ pmMask.classList.remove('on'); }
+
+function openNew(stage = 1){
+  pmState = { mode:'new', id:null, stage };
+  document.getElementById('pmTitle').textContent = '新增产品';
+  document.getElementById('pmSub').textContent = '按「品牌前缀-功效码-年序+流水」自动生成编号 · 落到 ' + STAGES[stage-1].name;
+  pmName.readOnly = false; pmName.value = ''; pmEffect.value = '';
+  pmOkBtn.textContent = '确认新增';
+  pmBuildEffects(); pmFillTable(); pmRefresh(true);
+  pmMask.classList.add('on');
+  setTimeout(() => pmName.focus(), 60);
+}
+
+function openFix(id){
+  const p = findP(id);
+  if(!p) return;
+  pmState = { mode:'fix', id, stage:p.stage };
+  document.getElementById('pmTitle').textContent = '补发编号';
+  document.getElementById('pmSub').textContent = '按产品名称关键词匹配功效码 → 预览编号 → 确认后写入';
+  pmName.readOnly = true; pmName.value = p.name || ''; pmEffect.value = '';
+  pmOkBtn.textContent = '确认补发';
+  pmBuildEffects(); pmFillTable(); pmRefresh(true);
+  pmMask.classList.add('on');
+}
+
+function pmConfirm(){
+  const name = pmName.value.trim();
+  if(!name){ toast('请填写产品名称'); pmName.focus(); return; }
+  const plan = pmPlan(name, pmEffect.value || '');
+  if(!plan.code){ toast('请先选择功效码，禁止自动落码'); pmEffect.focus(); return; }
+  if(pmState.mode === 'fix'){
+    const p = findP(pmState.id);
+    if(!p) return;
+    p.code = plan.code; p.updated = Date.now();
+    save(); renderBoard(); pmClose();
+    toast('已补发编号 ' + plan.code);
+    return;
+  }
+  const p = { id:uid(), name, code:plan.code, owner:'我', launch:'', stage:pmState.stage, detail:{}, updated:Date.now() };
+  products.unshift(p);
+  markEntered(p.id, Date.now());
+  save(); renderBoard(); pmClose(); openDrawer(p.id);
+  toast('已新增产品 ' + plan.code);
+}
+
+pmName.addEventListener('input', () => pmRefresh(true));
+pmEffect.addEventListener('change', () => pmRefresh(false));
+document.getElementById('pmCancel').addEventListener('click', pmClose);
+pmOkBtn.addEventListener('click', pmConfirm);
+pmMask.addEventListener('click', e => { if(e.target === pmMask) pmClose(); });
 
 function closeDrawer(){
   drawer.classList.remove('on'); scrim.classList.remove('on');
@@ -959,7 +1165,11 @@ document.getElementById('btnNew').addEventListener('click', () => openNew(1));
 document.getElementById('dClose').addEventListener('click', closeDrawer);
 document.getElementById('dDone').addEventListener('click', closeDrawer);
 scrim.addEventListener('click', closeDrawer);
-document.addEventListener('keydown', e => { if(e.key === 'Escape' && drawer.classList.contains('on') && !document.getElementById('modal').classList.contains('on')) closeDrawer(); });
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if(pmMask.classList.contains('on')){ pmClose(); return; }
+  if(drawer.classList.contains('on') && !document.getElementById('modal').classList.contains('on')) closeDrawer();
+});
 
 let pendingDelete = null;
 document.getElementById('dDelete').addEventListener('click', () => {
@@ -1112,6 +1322,32 @@ renderBoard();
     return formulaLib.find(x => String(x.code || '').toLowerCase() === c) ||
            formulaLib.find(x => String(x.code || '').toLowerCase().indexOf(c) >= 0 && c.length >= 2) || null;
   }
+
+  /* ---------- 任务4：产品卡片 → 配方研发工作台 ---------- */
+  function libRows(rec){
+    return (rec && Array.isArray(rec.materials) ? rec.materials : []).map(s => {
+      const m = String(s).match(/^(.*?)\s*([0-9]+(?:\.[0-9]+)?)\s*%?$/);
+      if(m) return { name:m[1].trim(), inci:'', pct:m[2], price:'', role:'', eff:'' };
+      return { name:String(s).trim(), inci:'', pct:'', price:'', role:'', eff:'' };
+    }).filter(r => r.name);
+  }
+  function openFormulaWorkbench(p){
+    const rec = matchLib(p.code);
+    if(!rec){ toast('配方库中未找到编号「' + (p.code || '未填写') + '」'); return; }
+    const payload = {
+      rows: libRows(rec),
+      meta: { name: rec.name || p.name || '', code: rec.code || p.code || '', ph:'', date:'', proc:'', note:'', procFee:'', packFee:'', spec:'' }
+    };
+    if(window.sbBridge && typeof window.sbBridge.openTool === 'function'){
+      window.sbBridge.openTool('formula-workbench', payload);
+    } else {
+      location.href = 'formula-workbench.html#sb=' + encodeURIComponent(JSON.stringify(payload));
+    }
+  }
+
+  /* 上层脚本（cardHTML / bindCards）无法访问 IIFE 内函数，经全局桥接暴露 */
+  window.sbFindLibRecipe = matchLib;
+  window.sbOpenFormulaWorkbench = openFormulaWorkbench;
 
   function syncLibrary(data){
     const list = extractList(data);

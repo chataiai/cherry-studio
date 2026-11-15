@@ -4,6 +4,7 @@
 ## 当前状态
 - 线上：v1.2.5（2026-11-13，修正批）｜分支：skinbuddy-custom｜仓库：D:\dev\skinbuddy
 - v1.2.5 身份专项（2026-11-15，待真机验收）= AUMID 改 `com.chirileane.skinbuddy`（运行时 / 打包 appId / 开始菜单快捷方式三方一致，与 Cherry Studio 分组分离）+ 免密状态统一与「立即取消免密」（新增 `lock.bypass.clear`，兼容旧键迁移）；工具 html、配方导出未动；未刷新 latest.yml、未出正式 setup。详见 CHANGES.md 顶部
+- v1.2.5 补五（2026-11-15，待真机验收）= 产品看板编号自动化（新增/补发共用 `sb-code-registry.js`，全局流水 2601-2605 → 2606）+ 功效码注册表 13 码单一数据源（存量 SO/NJ/JZ/KZ 封存不改指，新增 WH/DS/AC/RP/HY/OC/SU/CL/EX）+ 打样工单 drift 编号守卫（换配方横幅/同步禁用/以当前配方新建）+ 研发笔记与 AI 历史本地归档；工具 smoke 32/32；主进程 / preload 未改；配方导出仍冻结；未刷新 latest.yml、未出正式 setup。详见 CHANGES.md 顶部
 - v1.2.5 补二余项（2026-11-15，待真机验收）= AI 输出锁模板（六段骨架/禁表格/数值标黄/复制纯文本/结构异常提示）+ 研发记录 UX 五项（TMP 徽标 / 一键草稿 / 新建产品并关联 / 编号规则小字 / 来源漂移提示）+ 窗口图标统一排查（生产 Windows 无显式窗口 icon，`WM_GETICON=0`；CN 版 AUMID 仍为 `com.cherryai.cherrystudio.cn`，任务栏图标疑与该 AUMID 关联的 Cherry Studio 快捷方式图标同源）；工具 smoke 30/30；`sample-order.html` 与配方导出板块未动；未刷新 latest.yml、未出正式 setup。详见 CHANGES.md 顶部
 - v1.2.5 补四（2026-11-15，真机验收通过）= 打样工单六项合一修复（温度同源 / PDF 桥接与真实字节 / 签署状态流 / 签后作废与只读 / 单位顺序 / 自然流式打印）；工具 smoke 48/48、preload 契约 12/12、生产真机 29/29；配方工作台与配方导出未改；未刷新 latest.yml、未出正式 setup。详见 CHANGES.md 顶部
 - v1.2.5 补三（2026-11-14，待真机验收）= 打样工单实战验收修复（P0-1 同步提示 / P0-2 PDF 三宗罪 + 直导 / P1-1~1-6）；配方工作台、配方导出继续冻结；未刷新 latest.yml、未出正式 setup。详见 CHANGES.md 顶部

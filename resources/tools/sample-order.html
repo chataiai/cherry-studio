@@ -78,6 +78,8 @@ body{
 .field input[readonly]{color:var(--t2)}
 .field.err input{border-color:var(--danger);background:var(--danger-bg)}
 .code-line{display:flex;align-items:center;gap:6px}
+.code-effect{font-size:11.5px;color:var(--t3);margin-top:4px;line-height:1.5}
+.code-effect b{font-weight:600;color:var(--t2)}
 .code-line input{flex:1;min-width:0}
 .badge-pill{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:7px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700;white-space:nowrap}
 .badge-pill.gray{background:var(--soft);color:var(--t2)}
@@ -92,6 +94,7 @@ body{
 .src-item .v{font-size:14px;font-weight:640;color:var(--t1);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .src-actions{display:flex;gap:10px;flex-wrap:wrap}
 .src-alert{margin-top:12px;background:var(--warn-bg);border-left:3px solid #E0A200;color:#7A5B00;border-radius:6px;padding:8px 12px;font-size:12.5px;width:100%}
+.src-alert.bad{background:var(--danger-bg);border-left-color:var(--danger);color:#A03123}
 
 /* ---------- 状态流转 ---------- */
 .flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -328,6 +331,7 @@ table.pt .ctl{font-weight:400;color:#444}
         <div class="src-main" id="srcMain"></div>
         <div class="src-actions">
           <button class="btn primary" id="btnSyncSrc">从配方工作台同步最新配方 / 工艺</button>
+          <button class="btn" id="btnNewFromCfw" style="display:none">以当前配方新建工单</button>
           <button class="btn" id="btnBackFw">返回配方导出</button>
         </div>
       </div>
@@ -342,6 +346,7 @@ table.pt .ctl{font-weight:400;color:#444}
       <div class="grid" id="metaWrap">
         <div class="field"><label>关联配方编号</label>
           <div class="code-line"><input data-meta="code" placeholder="如 CHR-NJ-2603"><span class="badge-pill" id="codeBadge" hidden></span><button class="copy" data-copy="code" title="复制完整编号">复制</button></div>
+          <div class="code-effect" id="codeEffect"></div>
         </div>
         <div class="field"><label>工单编号</label>
           <div class="code-line"><input data-meta="noSuffix" placeholder="如 SO01"><button class="copy" data-copy="order" title="复制完整工单编号">复制</button></div>
@@ -467,6 +472,7 @@ table.pt .ctl{font-weight:400;color:#444}
   </div>
 </div>
 
+<script src="sb-code-registry.js"></script>
 <script>
 (function(){
   'use strict';
@@ -834,6 +840,18 @@ table.pt .ctl{font-weight:400;color:#444}
       updatedAt: Number(m.updatedAt || m.mtime || 0)
     });
   }
+  /* 工作台当前配方编号（空 = 工作台还没有保存配方） */
+  function workbenchCode(){
+    var d = cfwRaw();
+    return d && d.meta ? String(d.meta.code || '').trim().toUpperCase() : '';
+  }
+  /* 工单来源配方编号 vs 工作台当前配方编号 */
+  function sourceCodeMismatch(){
+    if (!state.source) return false;
+    var a = String(state.source.code || '').trim().toUpperCase();
+    var b = workbenchCode();
+    return !!(a && b && a !== b);
+  }
   function renderSource(){
     var main = document.getElementById('srcMain');
     var code = splitCode(state.meta.code);
@@ -843,14 +861,28 @@ table.pt .ctl{font-weight:400;color:#444}
       + '<div class="src-item"><div class="k">版次</div><div class="v">' + (code.badge ? '<span class="badge-pill">' + esc(code.badge) + '</span>' : '—') + '</div></div>'
       + '<div class="src-item"><div class="k">同步时间</div><div class="v" id="srcSyncAt">' + esc((state.source && state.source.syncAt) || '尚未同步') + '</div></div>';
     main.innerHTML = item;
-    var drift = state.source && srcSig() && srcSig() !== state.source.sig;
-    document.getElementById('srcState').textContent = drift ? '检测到来源配方已更新' : (state.source ? '已与配方工作台同步' : '尚未从配方工作台同步');
+    var mismatch = sourceCodeMismatch();
+    var curCode = workbenchCode();
+    var drift = !mismatch && state.source && srcSig() && srcSig() !== state.source.sig;
+    document.getElementById('srcState').textContent = mismatch
+      ? '配方工作台已切换到另一配方'
+      : (drift ? '检测到来源配方已更新' : (state.source ? '已与配方工作台同步' : '尚未从配方工作台同步'));
     var alert = document.getElementById('srcAlert');
-    if (drift){
+    var syncBtn = document.getElementById('btnSyncSrc');
+    var newBtn = document.getElementById('btnNewFromCfw');
+    if (syncBtn) syncBtn.disabled = mismatch;
+    if (newBtn) newBtn.style.display = mismatch ? '' : 'none';
+    if (mismatch){
       alert.style.display = '';
+      alert.className = 'src-alert bad';
+      alert.innerHTML = '⚠ 配方工作台当前是另一配方（当前：' + esc(curCode) + '），与本工单来源（' + esc(String(state.source.code || '—')) + '）不一致；为避免串码，同步已禁用，可点「以当前配方新建工单」重新生成。';
+    } else if (drift){
+      alert.style.display = '';
+      alert.className = 'src-alert';
       alert.innerHTML = '⚠ 来源配方已更新（成分或标准工艺步骤变化），可点上方「同步最新配方 / 工艺」拉取。';
     } else {
       alert.style.display = 'none';
+      alert.className = 'src-alert';
       alert.innerHTML = '';
     }
   }
@@ -865,6 +897,12 @@ table.pt .ctl{font-weight:400;color:#444}
     if (codeInput) codeInput.value = code.main;
     var cb = document.getElementById('codeBadge');
     if (code.badge){ cb.hidden = false; cb.textContent = code.badge; } else { cb.hidden = true; cb.textContent = ''; }
+    var ce = document.getElementById('codeEffect');
+    if (ce){
+      var seg = String(code.main || '').split('-');
+      var eff = window.SbCode && seg.length > 1 ? window.SbCode.describe(seg[1]) : '';
+      ce.innerHTML = eff ? ('功效码：<b>' + esc(eff) + '</b>') : '';
+    }
     document.getElementById('genAt').textContent = nowStr();
     var df = document.getElementById('densityField');
     if (df) df.style.display = (state.meta.batchUnit === 'ml') ? '' : 'none';
@@ -1298,6 +1336,13 @@ table.pt .ctl{font-weight:400;color:#444}
   function checkDrift(){
     if (!state.source) return;
     archLoad();
+    /* 工作台已切到另一配方：不弹差额清单（那是误报），只保留来源横幅与「以当前配方新建工单」入口 */
+    if (sourceCodeMismatch()){
+      var dm0 = document.getElementById('driftMask');
+      if (dm0) dm0.classList.remove('show');
+      renderSource();
+      return;
+    }
     var sig = srcSig();
     if (!sig || sig === state.source.sig || sig === state.dismissedSig) return;
     var d = cfwRaw();
@@ -1776,6 +1821,7 @@ table.pt .ctl{font-weight:400;color:#444}
     });
 
     document.getElementById('btnSyncSrc').addEventListener('click', function(){ importFromCfw(false); });
+    document.getElementById('btnNewFromCfw').addEventListener('click', newOrderFromCfw);
     document.getElementById('btnBackFw').addEventListener('click', openWorkbench);
 
     document.getElementById('flowActions').addEventListener('click', function(e){
@@ -1862,6 +1908,32 @@ table.pt .ctl{font-weight:400;color:#444}
     try { localStorage.removeItem(KEY); } catch (e) {}
     renderAll();
     toast('已清空');
+  }
+
+  function newOrderFromCfw(){
+    if (isReadOnly()){ toast('已下达工单为只读，请先退回草稿', true); return; }
+    var d = cfwRaw();
+    if (!d){ toast('未找到配方工作台配方：请先在配方工作台保存当前配方', true); return; }
+    var cur = workbenchCode();
+    var old = String(state.meta.code || '').trim().toUpperCase();
+    if (!window.confirm('以配方工作台当前配方' + (cur ? '（' + cur + '）' : '') + '新建工单？\n当前工单' + (old ? '「' + old + '」' : '') + '的内容将被替换。')) return;
+    state.meta = emptyMeta();
+    state.rows = [];
+    state.params = Object.assign({}, DEFAULT_PARAMS);
+    state.paramSrc = {};
+    state.phaseCtl = Object.assign({}, PHASE_CTL);
+    state.source = null;
+    state.status = 'draft';
+    state.signs = {};
+    state.audit = [];
+    state.deviationAck = false;
+    state.dismissedSig = '';
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    /* 复用现有生成路径：importFromCfw 负责编号、SO 后缀、温度与来源快照 */
+    if (!importFromCfw(true)) return;
+    renderAll();
+    save();
+    toast('已按当前配方新建工单 ' + (state.meta.code || ''));
   }
 
   function readHashPayload(){

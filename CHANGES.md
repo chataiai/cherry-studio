@@ -1,5 +1,45 @@
 # CHANGES
 
+## v1.2.5 补五 · 看板编号自动化 + 工单 drift 守卫 + 研发笔记/AI 历史（2026-11-15）
+
+> 范围：新增 `resources/tools/sb-code-registry.js`，改动 `product-lifecycle.html`、`formula-workbench.html`、`sample-order.html`；主进程 / preload / 配方导出均未改。仅出 `win-unpacked`，未刷新 `latest.yml`（仍为 2026-11-13 21:23）、未生成正式 setup；FileVersion 维持 1.2.5。
+
+### 任务 1（P1）看板编号自动化 + 功效码注册表
+- 1a 新增产品：`#pmMask` 弹窗按名称关键词自动匹配功效码并实时预览 `CHR-<功效码>-<YYNN>`；0 命中或多个命中一律不落码、确认禁用，须人工选功效；流水取全库全局最大 +1（种子库 2601–2605 → 2606）。与研发记录「新建产品并关联」共用 `SbCode.planProductCode`，不存在第二套生成实现
+- 1b 补发编号：无编号卡片显示「补发编号」，流程 = 名称匹配 → 候选编号预览 → 确认落码；匹配不出或多候选时确认禁用；确认仅写 `code`，不改其他字段
+- 1c 注册表：`sb-code-registry.js` 为看板 / 研发记录 / 工单共用的单一数据源。13 码 = 存量 SO 舒缓（在用）/ NJ 净颜、JZ 紧致、KZ 抗皱（封存）+ 新增 WH 美白 / DS 祛斑 / AC 祛痘 / RP 修护 / HY 保湿 / OC 控油 / SU 防晒 / CL 清洁 / EX 去角质；存量四码永不复用、永不改指，封存码不参与自动匹配；旧键 `sb_fw_effect_codes_v1` 仅在码与中文均无冲突时迁移为「历史自定义」
+- 1d 三处小字：看板新增 / 补发弹窗可展开「功效码对照」（码 / 中文 / 英文词源 / 法规分类 / 状态）；工作台编号规则小字的「功效码对照」入口打开同一张表；编号预览随码显示释义（`WH = 美白 whitening`）
+- 工作台关联产品无编号时只提示「请先到产品看板补发编号」，不再静默补码；新建产品弹窗改写名称后，若原功效已不在新名称命中集内则强制重判，避免沿用旧码
+
+### 任务 2（P1）打样工单 drift 编号守卫
+- 2a `checkDrift()` 先比较「工单来源配方编号」与「工作台当前配方编号」
+- 2b 编号一致：保持原差额清单与「从配方工作台同步最新配方 / 工艺」入口
+- 2c 编号不一致：抑制差额弹窗，横幅改为「⚠ 配方工作台当前是另一配方（当前：CHR-XX-XXXX-FXX），与本工单来源（…）不一致；为避免串码，同步已禁用…」；同步按钮禁用，显示「以当前配方新建工单」，新建复用清空 + `importFromCfw(true)` + `genOrderSuffix`，自动带对编号
+- 关联配方编号下新增功效码释义小字（如 `NJ = 净颜`）
+
+### 任务 3（P2）研发笔记 + AI 历史存档
+- 3a `sb_ai_history_v1`：按配方编号归档，未关联使用临时键；历史列表时间倒序 + 问题摘要，支持查看 / 复制 / 再发送；再发送走同一 `aiSend`，铁律 14 三层校验一字未动
+- 3b `sb_research_notes_v1`：「插入研发笔记」只写独立笔记库（来源 AI 助理 / 手动、时间、配方编号、内容）；研发记录新增「研发笔记」页签，支持手动新增、查看与复制；备注框 `#mNote` 存量内容不被追加或改写
+- 3c 仅本机 localStorage；新增键与旧备注键并存，不迁移、不删除存量备注
+
+### 验证与证据
+- 静态：`node .verify/v125-boost5/check-syntax.mjs` 全 PASS；`node .verify/v125-boost5/test-registry.mjs` → 22/22
+- 浏览器 smoke：`node .verify/v125-boost5/smoke-boost5.mjs` → **32/32**；含任务 1（自动带号 / 多义与零命中拦截 / 补发 / 工作台同源预览 / 对照表 / 释义小字）、任务 2（2d A/B/C/D 四用例）、任务 3（历史归档 / 查看复制再发送 / 3% 本地拦截且桥调用 0 / 笔记入库且备注不动 / 未关联临时键）
+- AI 桥 + 铁律 14：`node .verify/v125/smoke-ai-research.mjs` → **30/30**（A~G，含 3% 本地拦截、桥调用 0、外发日志不变）
+- 截图：`.verify/v125-boost5/shots/`（编号预览 + 对照表、补发预览、工作台同源预览、drift 一致 / 不一致两态、AI 历史、研发笔记）
+- 包内一致性：`dist/win-unpacked/resources/app.asar.unpacked/resources/tools/` 四份文件 SHA256 与源文件逐一相同
+- `dist/win-unpacked/SkinBuddy Studio.exe`：FileVersion `1.2.5`，LastWriteTime `2026-11-15 16:00:39.830`，SHA256 `7ABA511E18577F98E78713A631D45C2A376192F5EA8949D99299980F709452D9`
+- 源文件 SHA256：`sb-code-registry.js` `2E968207C609C5719784E0CF8BC546BA5A26090EA29459C83209324DF11D7694`；`product-lifecycle.html` `A791E35C0972498AAC7B6C9F705F834164CFBF6433099613B27475A8641345EC`；`formula-workbench.html` `8CC4E2848704F26432644078CCEE6C32D5F0232D6887F8EFAE3FC868642663A4`；`sample-order.html` `C1586FC6DB7C3B46306525D540723A4E92E0E73B3F1B02F40B8E6D90A5136700`
+
+### 未做 / 手动项
+- 未刷新 `latest.yml`、未生成正式 setup / portable；配方导出仍冻结
+- 原件仓由用户手动同步（注意原件仓为双扩展名）：
+  - `Copy-Item d:\dev\skinbuddy\resources\tools\product-lifecycle.html D:\SkinBuddy-Tools\product-lifecycle.html.html -Force`
+  - `Copy-Item d:\dev\skinbuddy\resources\tools\formula-workbench.html D:\SkinBuddy-Tools\formula-workbench.html.html -Force`
+  - `Copy-Item d:\dev\skinbuddy\resources\tools\sample-order.html D:\SkinBuddy-Tools\sample-order.html.html -Force`
+  - `Copy-Item d:\dev\skinbuddy\resources\tools\sb-code-registry.js D:\SkinBuddy-Tools\sb-code-registry.js -Force`
+
+
 ## v1.2.5 身份专项 · AUMID 改 com.chirileane.skinbuddy + 免密开关修复（2026-11-15）
 
 > 范围：主进程应用身份、CN 打包配置 `appId`、启动密码免密状态与设置页取消入口。未改任何工具 html（`sample-order.html`、`formula-workbench.html` 及其余工具本批均未动）、未改配方导出、未刷新 `latest.yml`；仅出 `win-unpacked`，未生成正式 setup。FileVersion 维持 1.2.5。
