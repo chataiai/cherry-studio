@@ -211,6 +211,24 @@ describe('BuiltinAgentProvisioner', () => {
     expect(fs.readFileSync(path.join(agentDataPath, 'memory', 'FACT.md'), 'utf-8')).toBe('CUSTOM_FACT')
   })
 
+  it('rewrites CS-era brand tokens in user-owned persona and memory files, keeping everything else', async () => {
+    await provisionBuiltinAgent(agentDataPath, 'assistant')
+    fs.writeFileSync(path.join(agentDataPath, 'USER.md'), '- The conversation runs in Cherry Studio.\n- 偏好：中文\n')
+    fs.writeFileSync(
+      path.join(agentDataPath, 'memory', 'FACT.md'),
+      '我使用 Cherry Studio 做护肤配方；CherryAI 也不错。\n'
+    )
+
+    await provisionBuiltinAgent(agentDataPath, 'assistant')
+
+    expect(fs.readFileSync(path.join(agentDataPath, 'USER.md'), 'utf-8')).toBe(
+      '- The conversation runs in SkinBuddy Studio.\n- 偏好：中文\n'
+    )
+    expect(fs.readFileSync(path.join(agentDataPath, 'memory', 'FACT.md'), 'utf-8')).toBe(
+      '我使用 SkinBuddy Studio 做护肤配方；SkinBuddy 也不错。\n'
+    )
+  })
+
   it('returns undefined for unknown builtin roles', async () => {
     expect(await provisionBuiltinAgent(agentDataPath, 'skill-creator')).toBeUndefined()
     expect(fs.existsSync(path.join(agentDataPath, '.claude'))).toBe(false)

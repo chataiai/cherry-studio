@@ -76,6 +76,40 @@ function copyMissingDirSync(src: string, dest: string): void {
   }
 }
 
+/**
+ * Cherry Studio era USER.md / memory/FACT.md carry the old product name in their stock text
+ * ("The conversation runs in Cherry Studio", "For Cherry Studio product knowledge, ...").
+ * Those files are user-owned and never overwritten once non-empty, so data-migrated
+ * databases keep feeding the old branding to the model. Rewrite the brand tokens in place
+ * instead of replacing the file: user edits and learned facts survive, the branding does not.
+ * SOUL.md is deliberately excluded — it has its own exact-hash migration and any user edit
+ * to it must be preserved verbatim.
+ */
+const PERSONA_BRANDING_REWRITES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/Cherry Studio/g, 'SkinBuddy Studio'],
+  [/Cherry Assistant/g, 'SkinBuddy Assistant'],
+  [/Cherry 小助手/g, 'SkinBuddy 小助手'],
+  [/CherryAI/g, 'SkinBuddy']
+]
+
+const PERSONA_FILES = ['USER.md', path.join('memory', 'FACT.md')] as const
+
+function rewritePersonaBranding(filePath: string): boolean {
+  if (!fs.existsSync(filePath)) return false
+  const stat = fs.lstatSync(filePath)
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.size === 0) return false
+
+  const content = fs.readFileSync(filePath, 'utf8')
+  let next = content
+  for (const [pattern, replacement] of PERSONA_BRANDING_REWRITES) {
+    next = next.replace(pattern, replacement)
+  }
+  if (next === content) return false
+
+  fs.writeFileSync(filePath, next, 'utf8')
+  return true
+}
+
 export { loadBuiltinAgentDefinition } from './builtinAgentDefinition'
 
 /**
@@ -139,6 +173,17 @@ export async function provisionBuiltinAgent(
     const destMemoryDir = path.join(agentDataPath, 'memory')
     if (fs.existsSync(srcMemoryDir)) {
       copyMissingDirSync(srcMemoryDir, destMemoryDir)
+    }
+
+    // Data-migrated installs keep CS-era persona/memory text forever (those files are
+    // never overwritten once non-empty) — strip the brand tokens in place.
+    const rewritten = PERSONA_FILES.filter((file) => rewritePersonaBranding(path.join(agentDataPath, file)))
+    if (rewritten.length > 0) {
+      logger.info('Rewrote legacy Cherry Studio branding in builtin agent persona files', {
+        builtinRole,
+        agentDataPath,
+        files: rewritten
+      })
     }
 
     return definition

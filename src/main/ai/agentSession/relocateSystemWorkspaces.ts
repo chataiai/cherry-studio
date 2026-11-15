@@ -86,6 +86,24 @@ function artifactPath(root: string, relative: string, workspacePath: string): st
   return path.join(root, ...segments)
 }
 
+/** True when another workspace still owns an unfinished relocation journal. */
+async function hasForeignRelocation(root: string, workspaceId: string): Promise<boolean> {
+  try {
+    return (await readdir(path.join(root, '.relocation'))).some((id) => id !== workspaceId)
+  } catch {
+    return false
+  }
+}
+
+/** True when the workspace still points at a data directory other than the current one. */
+function isLegacyWorkspaceRoot(root: string, cwd: string): boolean {
+  try {
+    return path.resolve(workspaceLayout(cwd).agents) !== path.resolve(root)
+  } catch {
+    return false
+  }
+}
+
 async function reconcileCopiedStorage(root: string, oldPath: string, newPath: string, record: WorkspaceStorageRecord) {
   if (record.operation === 'purge' || !record.directory) return undefined
   let suffixes = ['']
@@ -188,6 +206,17 @@ async function relocate(root: string, workspace: { id: string; path: string }, n
     relocatedStorage = await reconcileCopiedStorage(root, workspace.path, newPath, record)
     if (relocatedStorage) storage.record = relocatedStorage
   }
+  // Data-migration scenario: the workspace points at an older data directory (e.g. the upstream
+  // app's profile) or a directory that no longer exists, no storage record claims any runtime
+  // data, and the managed target has not been created yet. Nothing can be lost, so the workspace
+  // is re-pointed instead of blocking message sends forever.
+  const displacedFromDataReplacement =
+    !storage?.record &&
+    !storage?.archive &&
+    !storage?.directory &&
+    !storage?.pending &&
+    !(await exists(newPath)) &&
+    (isLegacyWorkspaceRoot(root, workspace.path) || !(await exists(workspace.path)))
   if (history.some((row) => row.messageId)) {
     if (!storage?.directory && !storage?.pending) {
       const record = storage?.record
@@ -203,9 +232,12 @@ async function relocate(root: string, workspace: { id: string; path: string }, n
           path.join(`${newPath}.restoring`, record.operationId),
           record.directory
         )
-      } else throw new Error('Workspace storage missing')
+      } else if (!displacedFromDataReplacement) throw new Error('Workspace storage missing')
     }
   } else await assertAgentStoragePath(root, newPath)
+  // The managed directory was never created for a data-directory replacement, so create it now;
+  // the session must land in a usable workspace even though no runtime history was carried over.
+  if (displacedFromDataReplacement) await ensureAgentStorageDirectory(root, newPath)
   const directory = path.join(root, '.relocation', workspace.id)
   if (await exists(directory)) throw new Error('Unresolved workspace relocation')
   await ensureAgentStorageDirectory(root, directory)
@@ -280,17 +312,34 @@ async function relocate(root: string, workspace: { id: string; path: string }, n
     const checkpoints: RelocatedCheckpoint[] = []
     for (const driver of runtimeDriverRegistry.getAgentSessionDrivers()) {
       if (!driver.workspaceRelocation) continue
-      checkpoints.push(
-        ...(await driver.workspaceRelocation.prepare({
-          oldPath: workspace.path,
-          newPath,
-          oldDataRoot,
-          directory,
-          history: history.filter((row) => !retiredSessions.has(row.sessionId)),
-          stage,
-          assertAvailable: (...files) => assertNoPendingRelocation(...files.map((file) => path.relative(root, file)))
-        }))
-      )
+      // A driver's prepare() may throw when the source workspace artifacts no longer exist
+      // (e.g. the entire user data directory was replaced during migration). Log and skip
+      // that driver's checkpoints instead of aborting the whole relocation — the workspace
+      // path is still re-pointed so the session can send messages again.
+      try {
+        checkpoints.push(
+          ...(await driver.workspaceRelocation.prepare({
+            oldPath: workspace.path,
+            newPath,
+            oldDataRoot,
+            directory,
+            history: history.filter((row) => !retiredSessions.has(row.sessionId)),
+            stage,
+            assertAvailable: (...files) => assertNoPendingRelocation(...files.map((file) => path.relative(root, file)))
+          }))
+        )
+      } catch (error) {
+        // Bounded release: tolerate a driver failure only for the data-directory replacement case
+        // detected above, and only when nothing claims surviving runtime data — no storage record
+        // and no other unfinished relocation journal. Every other failure keeps blocking.
+        if (storage?.record || (await hasForeignRelocation(root, workspace.id)) || !displacedFromDataReplacement)
+          throw error
+        logger.warn('System workspace relocation driver failed; skipping its checkpoints', {
+          driver: driver.type,
+          workspaceId: workspace.id,
+          error: error instanceof Error ? error.message : String(error)
+        })
+      }
     }
     if (relocatedStorage) {
       const prepared = path.join(directory, 'storage.json')

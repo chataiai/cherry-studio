@@ -335,7 +335,12 @@ export class AutoBackupService extends BaseService {
     }
 
     if (type === 'local') {
-      const directory = path.resolve(untildify(preferenceService.get('data.backup.local.dir')))
+      const configuredDir = preferenceService.get('data.backup.local.dir')
+      if (!configuredDir?.trim()) {
+        logger.warn('Local automatic backup directory is not configured; skipping this run')
+        return null
+      }
+      const directory = path.resolve(untildify(configuredDir))
       await this.validateLocalBackupDirectory(directory)
       const { cleanupError } = await legacyBackupManager.backupToLocalDir(
         null,

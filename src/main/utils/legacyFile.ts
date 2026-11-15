@@ -73,11 +73,20 @@ export function untildify(pathWithTilde: string) {
 }
 
 export async function hasWritePermission(dir: string) {
+  const probe = path.join(dir, `.write-probe-${uuidv4()}`)
   try {
     logger.info(`Checking write permission for ${dir}`)
-    await fs.promises.access(dir, fs.constants.W_OK)
+    // NOTE: On Windows, libuv's _waccess (used by fs.access) only checks the
+    // DOS read-only attribute and ignores NTFS ACLs, so access(W_OK) can
+    // report success for directories where CreateFile would fail with
+    // EPERM/EACCES (e.g. a non-inherited ACL on a drive root). Probe with a
+    // real create + delete instead.
+    const handle = await fs.promises.open(probe, 'w')
+    await handle.close()
+    await fs.promises.unlink(probe).catch(() => undefined)
     return true
   } catch (error) {
+    await fs.promises.unlink(probe).catch(() => undefined)
     return false
   }
 }

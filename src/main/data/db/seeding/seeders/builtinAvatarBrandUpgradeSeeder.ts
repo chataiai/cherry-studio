@@ -7,7 +7,7 @@ import { isProtectedBuiltinAgentRole } from '@shared/ai/builtinAgent'
 import type { DbType, ISeeder } from '../../types'
 
 /** Stock emoji avatars shipped by upstream for builtin identities. */
-const STOCK_AVATAR_EMOJIS = new Set(['😀', '💼', '🤖', '🧰', '💬'])
+const STOCK_AVATAR_EMOJIS = new Set(['🍒', '😀', '💼', '🤖', '🧰', '💬'])
 
 /** Names the builtin default assistant may have shipped with (current + legacy branding). */
 const BUILTIN_ASSISTANT_NAMES = new Set([
@@ -25,7 +25,8 @@ const BUILTIN_ASSISTANT_NAMES = new Set([
  */
 export class BuiltinAvatarBrandUpgradeSeeder implements ISeeder {
   readonly name = 'builtinAvatarBrandUpgrade'
-  readonly version = '1'
+  // v2: also clear the legacy Cherry cherry emoji (🍒) that v1 did not include.
+  readonly version = '2'
   readonly description = 'Clear stock emoji avatars on builtin identities and fall back to the brand tile'
   readonly executionPolicy = 'run-on-change' as const
 

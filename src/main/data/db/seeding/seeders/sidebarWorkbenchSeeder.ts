@@ -29,7 +29,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export class SidebarWorkbenchSeeder implements ISeeder {
   readonly name = 'sidebar-workbench'
-  readonly version = '1'
+  // v2: also creates ui.sidebar_shortcut when absent (data-migrated CS databases may have
+  // neither the shortcut array nor the legacy favorites key), so the workbench entry survives.
+  readonly version = '2'
   readonly description = 'Append workbench shortcut to sidebar for existing installations'
 
   run(db: DbType): void {
@@ -40,20 +42,24 @@ export class SidebarWorkbenchSeeder implements ISeeder {
       .where(and(eq(preferenceTable.scope, 'default'), eq(preferenceTable.key, SHORTCUT_KEY)))
       .all()
 
-    if (Array.isArray(shortcutRow?.value)) {
-      const hasWorkbench = shortcutRow.value.some((item) => {
-        if (!isRecord(item)) return false
-        const typed = item as unknown as SidebarShortcutItem
-        if (typed.target?.locator?.resourceId === 'workbench') return true
-        if (typeof item.id === 'string' && item.id.includes(':workbench')) return true
-        return false
-      })
+    const currentValue = Array.isArray(shortcutRow?.value) ? [...shortcutRow.value] : []
+    const hasWorkbench = currentValue.some((item) => {
+      if (!isRecord(item)) return false
+      const typed = item as unknown as SidebarShortcutItem
+      if (typed.target?.locator?.resourceId === 'workbench') return true
+      if (typeof item.id === 'string' && item.id.includes(':workbench')) return true
+      return false
+    })
 
-      if (!hasWorkbench) {
+    if (!hasWorkbench) {
+      const next = [...currentValue, WORKBENCH_SHORTCUT]
+      if (shortcutRow) {
         db.update(preferenceTable)
-          .set({ value: [...shortcutRow.value, WORKBENCH_SHORTCUT] })
+          .set({ value: next })
           .where(and(eq(preferenceTable.scope, 'default'), eq(preferenceTable.key, SHORTCUT_KEY)))
           .run()
+      } else {
+        db.insert(preferenceTable).values({ scope: 'default', key: SHORTCUT_KEY, value: next }).run()
       }
     }
 
@@ -65,9 +71,7 @@ export class SidebarWorkbenchSeeder implements ISeeder {
       .all()
 
     if (Array.isArray(legacyRow?.value)) {
-      const hasWorkbench = legacyRow.value.some(
-        (item) => isRecord(item) && item.id === 'workbench'
-      )
+      const hasWorkbench = legacyRow.value.some((item) => isRecord(item) && item.id === 'workbench')
       if (!hasWorkbench) {
         db.update(preferenceTable)
           .set({ value: [...legacyRow.value, { id: 'workbench', type: 'app' }] })

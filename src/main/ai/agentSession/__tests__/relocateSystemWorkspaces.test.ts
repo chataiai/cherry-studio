@@ -231,6 +231,8 @@ describe('system workspace relocation', () => {
 
   it('blocks native admission until the missing history has been recovered', async () => {
     const workspace = await createWorkspace('pi')
+    // The old directory still exists, so missing history must still block (bounded release).
+    await mkdir(workspace.oldPath, { recursive: true })
     const nativeId = randomUUID()
     dbh.db
       .insert(agentSessionMessageTable)
@@ -249,6 +251,31 @@ describe('system workspace relocation', () => {
     )
     await writeHistory('pi', workspace.id, nativeId)
     expect(await relocateSystemWorkspaces()).toEqual(new Set())
+    await expect(assertAgentSessionWorkspaceDirectory(workspace.sessionId, workspace.newPath)).resolves.toBeUndefined()
+    expect(agentWorkspaceStorageService.isRelocationBlocked(workspace.oldPath)).toBe(false)
+  })
+
+  it('re-points a legacy system workspace left behind by a data-directory replacement (bug6)', async () => {
+    const workspace = await createWorkspace('pi')
+    // The old data directory (e.g. the upstream app's profile) still exists, but the managed
+    // target was never created and the runtime history was never carried over: relocation must
+    // re-point the workspace, not block sends.
+    await mkdir(workspace.oldPath, { recursive: true })
+    await rm(workspace.newPath, { recursive: true, force: true })
+    dbh.db
+      .insert(agentSessionMessageTable)
+      .values({
+        id: randomUUID(),
+        sessionId: workspace.sessionId,
+        role: 'assistant',
+        status: 'success',
+        runtimeResumeToken: randomUUID(),
+        data: { parts: [] }
+      })
+      .run()
+
+    expect(await relocateSystemWorkspaces()).toEqual(new Set())
+    expect(workspacePath(workspace.id)).toBe(workspace.newPath)
     await expect(assertAgentSessionWorkspaceDirectory(workspace.sessionId, workspace.newPath)).resolves.toBeUndefined()
     expect(agentWorkspaceStorageService.isRelocationBlocked(workspace.oldPath)).toBe(false)
   })
@@ -569,8 +596,12 @@ describe('system workspace relocation', () => {
       const contents = scenario === 'missing' ? undefined : await readFile(archive)
       const nativeContents = await readFile(nativeFile)
 
-      expect(await relocateSystemWorkspaces()).toEqual(new Set([workspace.sessionId]))
-      expect(workspacePath(workspace.id)).toBe(workspace.oldPath)
+      // Bounded release: a missing archive with no old directory and no storage record leaves
+      // nothing to preserve, so the workspace is re-pointed instead of blocked forever.
+      const survives = scenario !== 'missing'
+      expect(await relocateSystemWorkspaces()).toEqual(new Set(survives ? [workspace.sessionId] : []))
+      expect(workspacePath(workspace.id)).toBe(survives ? workspace.oldPath : workspace.newPath)
+      if (!survives) return
       await expect(readdir(workspace.newPath)).rejects.toMatchObject({ code: 'ENOENT' })
       expect(await readFile(nativeFile)).toEqual(nativeContents)
       if (contents) expect(await readFile(archive)).toEqual(contents)
@@ -716,6 +747,8 @@ describe('system workspace relocation', () => {
         })
       }
 
+      // The old directory still exists for blocking scenarios, so the bounded release must rethrow.
+      if (!['disjoint', 'repeated'].includes(scenario)) await mkdir(workspace.oldPath, { recursive: true })
       const blocked = !['disjoint', 'repeated'].includes(scenario)
       expect(await relocateSystemWorkspaces()).toEqual(new Set(blocked ? [workspace.sessionId] : []))
       expect(workspacePath(workspace.id)).toBe(blocked ? workspace.oldPath : workspace.newPath)
@@ -791,6 +824,7 @@ describe('system workspace relocation', () => {
     'still requires missing managed Claude history: %s',
     async (scenario) => {
       const workspace = await createWorkspace('claude-code')
+      await mkdir(workspace.oldPath, { recursive: true })
       const nativeId = randomUUID()
       const configDir =
         scenario === 'managed'
@@ -839,6 +873,7 @@ describe('system workspace relocation', () => {
       await mkdir(path.dirname(artifact), { recursive: true })
       await writeFile(artifact, truncated)
 
+      if (kind === 'required') await mkdir(workspace.oldPath, { recursive: true })
       expect(await relocateSystemWorkspaces()).toEqual(new Set(kind === 'required' ? [workspace.sessionId] : []))
       expect(workspacePath(workspace.id)).toBe(kind === 'required' ? workspace.oldPath : workspace.newPath)
       const project = path.join(root, '.claude', 'projects', `${kind === 'required' ? 'old' : 'new'}-${workspace.id}`)
@@ -907,6 +942,7 @@ describe('system workspace relocation', () => {
     if (scenario === 'no-records') contents = partial
     await writeFile(file, contents)
     const blocked = ['missing-checkpoint', 'wrong-identity', 'no-records'].includes(scenario)
+    if (blocked) await mkdir(workspace.oldPath, { recursive: true })
     expect(await relocateSystemWorkspaces()).toEqual(new Set(blocked ? [workspace.sessionId] : []))
     expect(workspacePath(workspace.id)).toBe(blocked ? workspace.oldPath : workspace.newPath)
     const relocated =
@@ -1123,6 +1159,7 @@ describe('system workspace relocation', () => {
     'still blocks missing Pi history with materialization evidence: %s',
     async (evidence) => {
       const workspace = await createWorkspace('pi')
+      await mkdir(workspace.oldPath, { recursive: true })
       const token = evidence === 'foreign-token' ? randomUUID() : workspace.sessionId
       const userId = randomUUID()
       agentSessionMessageService.saveMessage({
@@ -1162,6 +1199,7 @@ describe('system workspace relocation', () => {
     ['pi', 'checkpoint']
   ] as const)('blocks missing %s history required by a %s', async (runtime, evidence) => {
     const workspace = await createWorkspace(runtime)
+    await mkdir(workspace.oldPath, { recursive: true })
     const id = randomUUID()
     dbh.db
       .insert(agentSessionMessageTable)
