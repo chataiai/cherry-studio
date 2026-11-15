@@ -78,4 +78,38 @@ describe('LockConfigService', () => {
     expect(service.getStatus()).toEqual({ enabled: false, bypassUntil: null })
     expect(fs.existsSync(LOCK_CONFIG_PATH)).toBe(false)
   })
+
+  it('clears an active bypass without touching the password hash', () => {
+    const service = new LockConfigService()
+    service.setPassword('my-secret')
+    const granted = service.verify('my-secret', true)
+    expect(granted.bypassUntil).not.toBeNull()
+    const before = fs.readFileSync(LOCK_CONFIG_PATH, 'utf8')
+
+    expect(service.clearBypass()).toEqual({ enabled: true, bypassUntil: null })
+    expect(service.getStatus()).toEqual({ enabled: true, bypassUntil: null })
+
+    const after = JSON.parse(fs.readFileSync(LOCK_CONFIG_PATH, 'utf8')) as { salt: string; hash: string }
+    const original = JSON.parse(before) as { salt: string; hash: string }
+    expect(after.salt).toBe(original.salt)
+    expect(after.hash).toBe(original.hash)
+    // The password still works, so cancelling the bypass never weakens the lock.
+    expect(service.verify('my-secret', false).ok).toBe(true)
+    expect(service.verify('wrong', false).ok).toBe(false)
+  })
+
+  it('migrates a legacy snake_case bypass value into bypassUntil', () => {
+    const service = new LockConfigService()
+    service.setPassword('my-secret')
+
+    const config = JSON.parse(fs.readFileSync(LOCK_CONFIG_PATH, 'utf8')) as Record<string, unknown>
+    delete config.bypassUntil
+    const legacyUntil = Date.now() + 60 * 60 * 1000
+    fs.writeFileSync(LOCK_CONFIG_PATH, JSON.stringify({ ...config, bypass_until: legacyUntil }))
+
+    expect(service.getStatus()).toEqual({ enabled: true, bypassUntil: legacyUntil })
+    const migrated = JSON.parse(fs.readFileSync(LOCK_CONFIG_PATH, 'utf8')) as Record<string, unknown>
+    expect(migrated.bypassUntil).toBe(legacyUntil)
+    expect('bypass_until' in migrated).toBe(false)
+  })
 })

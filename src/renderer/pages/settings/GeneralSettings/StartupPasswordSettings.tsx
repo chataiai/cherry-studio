@@ -37,6 +37,7 @@ export function StartupPasswordSettings({ theme }: StartupPasswordSettingsProps)
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [clearingBypass, setClearingBypass] = useState(false)
 
   const refresh = useCallback(async () => {
     try {
@@ -105,6 +106,33 @@ export function StartupPasswordSettings({ theme }: StartupPasswordSettingsProps)
   }
 
   const enabled = status?.enabled === true
+  // Read the effective value, not the raw field: an expired timestamp must not
+  // be presented as an active bypass in the settings page.
+  const bypassUntil = status?.bypassUntil && status.bypassUntil > Date.now() ? status.bypassUntil : null
+  const bypassTime =
+    bypassUntil === null
+      ? ''
+      : new Date(bypassUntil).toLocaleString(undefined, {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        })
+
+  const cancelBypass = async () => {
+    if (clearingBypass) return
+    setClearingBypass(true)
+    setError(null)
+    try {
+      setStatus(await ipcApi.request('lock.bypass.clear'))
+      toast.success(t('settings.general.lock.bypass_cancelled'))
+    } catch {
+      setError(t('settings.general.lock.failed'))
+    } finally {
+      setClearingBypass(false)
+    }
+  }
 
   return (
     <SettingGroup theme={theme}>
@@ -137,11 +165,17 @@ export function StartupPasswordSettings({ theme }: StartupPasswordSettingsProps)
           <SettingDivider />
           <SettingRow id="setting-general-startup-password-bypass" className="scroll-mt-6">
             <SettingRowTitle>
-              {status?.bypassUntil
-                ? t('settings.general.lock.bypass_until', { time: new Date(status.bypassUntil).toLocaleString() })
+              {bypassUntil
+                ? t('settings.general.lock.bypass_until', { time: bypassTime })
                 : t('settings.general.lock.no_bypass')}
             </SettingRowTitle>
+            {bypassUntil && (
+              <Button size="sm" variant="outline" disabled={clearingBypass} onClick={() => void cancelBypass()}>
+                {t('settings.general.lock.cancel_bypass')}
+              </Button>
+            )}
           </SettingRow>
+          {bypassUntil && <SettingDescription>{t('settings.general.lock.bypass_note')}</SettingDescription>}
         </>
       )}
       {mode && (

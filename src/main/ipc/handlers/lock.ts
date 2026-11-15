@@ -8,5 +8,6 @@ export const lockHandlers: IpcHandlersFor<typeof lockRequestSchemas> = {
   'lock.password.update': async ({ currentPassword, newPassword }) =>
     lockConfigService.updatePassword(currentPassword, newPassword),
   'lock.password.disable': async ({ currentPassword }) => lockConfigService.disable(currentPassword),
+  'lock.bypass.clear': async () => lockConfigService.clearBypass(),
   'lock.unlock': async ({ password, bypassForSevenDays }) => lockConfigService.verify(password, bypassForSevenDays)
 }

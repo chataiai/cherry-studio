@@ -96,7 +96,7 @@ vi.mock('@renderer/services/popup', () => ({
 }))
 
 vi.mock('@renderer/services/toast', () => ({
-  toast: { error: vi.fn() }
+  toast: { error: vi.fn(), success: vi.fn() }
 }))
 
 vi.mock('@cherrystudio/ui', async (importOriginal) => {
@@ -578,5 +578,40 @@ describe('GeneralSettings', () => {
     await user.type(screen.getByLabelText('settings.general.lock.confirm_placeholder'), 'abcd')
     await user.click(screen.getByRole('button', { name: 'common.confirm' }))
     await waitFor(() => expect(ipcRequestMock).toHaveBeenCalledWith('lock.password.set', { password: 'abcd' }))
+  })
+
+  it('shows the effective bypass deadline and cancels it immediately', async () => {
+    const until = Date.now() + 7 * 24 * 60 * 60 * 1000
+    let status = { enabled: true, bypassUntil: until as number | null }
+    ipcRequestMock.mockImplementation((route: string) => {
+      if (route === 'lock.status.get') return Promise.resolve(status)
+      if (route === 'lock.bypass.clear') {
+        status = { enabled: true, bypassUntil: null }
+        return Promise.resolve(status)
+      }
+      return Promise.resolve({ target: 'https://www.gstatic.com/generate_204', route: 'proxy', success: true })
+    })
+    const user = userEvent.setup()
+    render(<GeneralSettings />)
+
+    expect(await screen.findByText('settings.general.lock.bypass_until')).toBeInTheDocument()
+    expect(screen.getByText('settings.general.lock.bypass_note')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'settings.general.lock.cancel_bypass' }))
+    await waitFor(() => expect(ipcRequestMock).toHaveBeenCalledWith('lock.bypass.clear'))
+    expect(await screen.findByText('settings.general.lock.no_bypass')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'settings.general.lock.cancel_bypass' })).not.toBeInTheDocument()
+  })
+
+  it('never presents an expired bypass as active', async () => {
+    ipcRequestMock.mockImplementation((route: string) =>
+      route === 'lock.status.get'
+        ? Promise.resolve({ enabled: true, bypassUntil: Date.now() - 1000 })
+        : Promise.resolve({ target: 'https://www.gstatic.com/generate_204', route: 'proxy', success: true })
+    )
+    render(<GeneralSettings />)
+
+    expect(await screen.findByText('settings.general.lock.no_bypass')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'settings.general.lock.cancel_bypass' })).not.toBeInTheDocument()
   })
 })

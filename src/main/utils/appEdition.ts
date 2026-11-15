@@ -5,9 +5,16 @@ import { app } from 'electron'
 import { application } from '@application'
 import type { AppEdition } from '@shared/types/appEdition'
 
+/**
+ * Windows groups taskbar buttons, notifications and Jump Lists by AppUserModelID,
+ * so the runtime id MUST equal the AUMID electron-builder stamps on the Start
+ * Menu shortcut. The China edition previously reused Cherry Studio's upstream
+ * identity, which made Windows fold SkinBuddy windows into the installed Cherry
+ * Studio entry and show the cherry icon.
+ */
 const APPLICATION_IDS = {
   global: 'com.chirileane.skinbuddy',
-  cn: 'com.cherryai.cherrystudio.cn'
+  cn: 'com.chirileane.skinbuddy'
 } as const satisfies Record<AppEdition, string>
 
 function parseAppEdition(value: unknown): AppEdition {

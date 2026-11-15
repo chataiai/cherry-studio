@@ -57,11 +57,25 @@ function matches(config: StoredLockConfig, password: string): boolean {
   return expected.length === actual.length && crypto.timingSafeEqual(expected, actual)
 }
 
+function normalizeBypassUntil(value: unknown): number | null {
+  if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? value : null
+  if (typeof value === 'string' && value.trim() !== '') {
+    const numeric = Number(value)
+    if (Number.isFinite(numeric) && numeric > 0) return numeric
+    const timestamp = Date.parse(value)
+    if (!Number.isNaN(timestamp) && timestamp > 0) return timestamp
+  }
+  return null
+}
+
 export class LockConfigService {
   private read(): StoredLockConfig | null {
     try {
       if (!fs.existsSync(LOCK_CONFIG_PATH)) return null
-      const parsed = JSON.parse(fs.readFileSync(LOCK_CONFIG_PATH, 'utf8')) as Partial<StoredLockConfig>
+      const parsed = JSON.parse(fs.readFileSync(LOCK_CONFIG_PATH, 'utf8')) as Partial<StoredLockConfig> & {
+        /** Legacy snake_case key written by early local builds / manual edits. */
+        bypass_until?: unknown
+      }
       if (
         parsed.version !== 1 ||
         typeof parsed.salt !== 'string' ||
@@ -72,12 +86,21 @@ export class LockConfigService {
         logger.warn('Ignoring malformed lock config')
         return null
       }
-      return {
+
+      const config: StoredLockConfig = {
         version: 1,
         salt: parsed.salt,
         hash: parsed.hash,
-        bypassUntil: typeof parsed.bypassUntil === 'number' && parsed.bypassUntil > 0 ? parsed.bypassUntil : null
+        bypassUntil: normalizeBypassUntil(parsed.bypassUntil ?? parsed.bypass_until)
       }
+
+      // One-time migration: collapse legacy spellings into the single field the
+      // startup gate and the settings page both read.
+      if (parsed.bypassUntil !== config.bypassUntil || parsed.bypass_until !== undefined) {
+        this.write(config)
+      }
+
+      return config
     } catch (error) {
       logger.warn('Failed to read lock config', error as Error)
       return null
@@ -134,6 +157,20 @@ export class LockConfigService {
       throw new IpcError('LOCK_PASSWORD_MISMATCH', 'The current password is incorrect')
     }
     this.write(null)
+  }
+
+  /**
+   * Drop an active 7-day bypass while keeping the password hash untouched.
+   * Never requires the password: this only removes convenience, it cannot
+   * grant access or extend the bypass.
+   */
+  clearBypass(): LockStatus {
+    const config = this.read()
+    if (!config) return { enabled: false, bypassUntil: null }
+    if (config.bypassUntil !== null) {
+      this.write({ ...config, bypassUntil: null })
+    }
+    return { enabled: true, bypassUntil: null }
   }
 
   /**

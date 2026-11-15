@@ -36,6 +36,10 @@ export const lockRequestSchemas = {
     input: z.object({ currentPassword: z.string().min(1) }),
     output: z.void()
   }),
+  'lock.bypass.clear': defineRoute({
+    input: z.void(),
+    output: lockStatusSchema
+  }),
   'lock.unlock': defineRoute({
     input: z.object({ password: z.string().min(1), bypassForSevenDays: z.boolean() }),
     output: unlockResultSchema

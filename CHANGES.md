@@ -1,5 +1,29 @@
 # CHANGES
 
+## v1.2.5 身份专项 · AUMID 改 com.chirileane.skinbuddy + 免密开关修复（2026-11-15）
+
+> 范围：主进程应用身份、CN 打包配置 `appId`、启动密码免密状态与设置页取消入口。未改任何工具 html（`sample-order.html`、`formula-workbench.html` 及其余工具本批均未动）、未改配方导出、未刷新 `latest.yml`；仅出 `win-unpacked`，未生成正式 setup。FileVersion 维持 1.2.5。
+
+### 任务 1（P0）AUMID 改 com.chirileane.skinbuddy
+- 根因：CN 包内 `package.json#cherryEdition="cn"` → `getApplicationId()` 返回 Cherry Studio 上游身份 `com.cherryai.cherrystudio.cn`，与本机已安装 Cherry Studio 开始菜单快捷方式 AUMID 相同；Windows 按 AUMID 分组，SkinBuddy 运行窗口被并入 Cherry Studio 分组并显示樱桃图标
+- 修复：`src/main/utils/appEdition.ts` 的 `APPLICATION_IDS.cn` 改为 `com.chirileane.skinbuddy`；`electron-builder.cn.config.cjs` 的 `appId` 同步改为 `com.chirileane.skinbuddy`，达成「运行时 AUMID = 安装包快捷方式 AUMID = `com.chirileane.skinbuddy`」三方一致
+- dev 分支未动：`electronApp.setAppUserModelId` 在 `!app.isPackaged` 时仍使用 `process.execPath`；`resolveAppEdition()` 的 `CHERRY_EDITION` 判定逻辑未改
+- 残留核查：运行时代码 `com.cherryai` 命中 0（main / preload / 身份 chunk）；`setAppUserModelId` 仅 `main.ts:80` 一个调用点；通知使用 Electron 原生 `Notification`（继承进程 AUMID）、跳转列表未自定义（由快捷方式 AUMID 决定）、协议注册未硬编码 AUMID，均无需改；`AppUpdaterService` 的 edition → channel 映射与更新 URL 不含 AUMID，未改
+- 回归证据：缓存目录 `.verify/v125-identity/`（任务栏 UIA 分组、`Get-StartApps`、任务栏截图、asar 解包证据）
+
+### 任务 2（P1）免密开关修复
+- 核查结论：免密唯一真实存储为 `~/.cherrystudio/lock-config.json#bypassUntil`，启动门禁与设置页均经 `lock.status.get` 读取，代码中不存在第二个存储键；本次重出包内 verify 亦指向同一文件
+- 统一与迁移：`LockConfigService.read()` 增加旧值归一（兼容历史 `bypass_until` 蛇形键、数字字符串、日期字符串），首次读取写回 `bypassUntil` 并移除旧键；设置页只展示未过期的免密
+- 新增 `lock.bypass.clear`：无需密码、只清 `bypassUntil`，salt/hash 原样保留并返回最新状态
+- 设置页：显示本地化可读截止时间（yyyy/MM/dd HH:mm）；新增「立即取消免密」按钮与生效说明，点击后即时刷新为「本机未设置免密」
+- 门禁红线：未新增 bypass 通道、未延长 7 天默认值、未留测试后门；`lock.unlock` 普通解锁逻辑未改
+
+### 验证与出包
+- 单测：`LockConfigService` 7/7（含 clearBypass 保哈希、旧键迁移）；`GeneralSettings` 27/27（含免密截止展示、立即取消、过期不误显）
+- asar 解包证据：`APPLICATION_IDS = { global: "com.chirileane.skinbuddy", cn: "com.chirileane.skinbuddy" }`；调用点 `electronApp.setAppUserModelId(require_reasoningSerializers.getApplicationId())`；`lock.bypass.clear` 路由与 handler 均在包内；`com.cherryai` 命中 0（main / preload）
+- 出包：`dist/win-unpacked/SkinBuddy Studio.exe`，FileVersion `1.2.5`，LastWriteTime `2026-11-15 14:18:50.194`，SHA256 `DB2BFA261993BF1CE4C3E7D9CDBB495E7B9BCF5566EEB7606B3B32AAFEADF6C3`
+- 手动项：任务栏固定链路（固定 → 关闭 → 从固定图标启动）与通知 / 跳转列表归属需在解锁后的真机会话目视确认
+
 ## v1.2.5 补二余项 · AI 输出锁模板 + 研发记录 UX + 窗口图标统一（2026-11-15）
 
 > 范围：`resources/tools/formula-workbench.html` 单文件；`sample-order.html` 与配方导出板块本批未动；主进程 / preload 未改。仅出 `win-unpacked`，未刷新 `latest.yml`、未生成正式 setup。

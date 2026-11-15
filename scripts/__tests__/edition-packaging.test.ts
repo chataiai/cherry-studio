@@ -104,7 +104,7 @@ describe('edition packaging', () => {
 
     expect(config).toEqual({
       extends: './electron-builder.yml',
-      appId: 'com.cherryai.cherrystudio.cn',
+      appId: 'com.chirileane.skinbuddy',
       extraMetadata: {
         cherryEdition: CHINA_EDITION
       },
