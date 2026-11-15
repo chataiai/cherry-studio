@@ -1,4 +1,4 @@
-import { Bot, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -7,7 +7,8 @@ import ModelAvatar from '@renderer/components/Avatar/ModelAvatar'
 import { getProviderDisplayName, ModelSelector, type ModelSelectorFilter } from '@renderer/components/ModelSelector'
 import { openResourceEditDialog } from '@renderer/components/resourceCatalog/dialogs/ResourceEditDialogEventHost'
 import { AssistantSelector } from '@renderer/components/resourceCatalog/selectors'
-import { getLeadingEmoji, getProviderDisplayNameById } from '@renderer/utils/naming'
+import { resolveAvatarForRender } from '@renderer/utils/agent'
+import { getLeadingEmoji, getProviderDisplayNameById, isEmoji } from '@renderer/utils/naming'
 import { cn } from '@renderer/utils/style'
 import type { Model } from '@shared/data/types/model'
 import type { Provider } from '@shared/data/types/provider'
@@ -72,7 +73,7 @@ export function ChatConversationControls({
 }: ChatConversationControlsProps) {
   const { t } = useTranslation()
   const chatModelFilter = useCallback<ModelSelectorFilter>((candidate) => !isNonChatModel(candidate), [])
-  const assistantIcon = assistantEmoji || getLeadingEmoji(assistantName)
+  const assistantIcon = resolveAvatarForRender(assistantEmoji || getLeadingEmoji(assistantName))
   const triggerClassName = side === 'bottom' ? COMPOSER_BELOW_SELECTOR_BUTTON_CLASS : COMPOSER_SELECTOR_BUTTON_CLASS
   const compactTriggerClassName = cn(triggerClassName, iconOnly && COMPOSER_ICON_ONLY_SELECTOR_BUTTON_CLASS)
   const labelClassName = cn('truncate', iconOnly && COMPOSER_ICON_ONLY_LABEL_CLASS)
@@ -121,7 +122,11 @@ export function ChatConversationControls({
       disabled={assistantTriggerAction === 'edit' && !assistantId}
       aria-label={assistantTriggerAction === 'edit' ? `${t('assistants.edit.title')}: ${assistantName}` : undefined}
       onClick={assistantTriggerAction === 'edit' ? handleAssistantEdit : undefined}>
-      {assistantIcon ? <EmojiIcon emoji={assistantIcon} size={20} /> : iconOnly ? <Bot size={16} aria-hidden /> : null}
+      {isEmoji(assistantIcon) ? (
+        <EmojiIcon emoji={assistantIcon} size={20} />
+      ) : (
+        <img src={assistantIcon} alt="" className="size-5 rounded-full object-cover" />
+      )}
       <span className={cn('max-w-40', labelClassName)}>{assistantName}</span>
       {assistantTriggerAction === 'edit' ? null : (
         <ChevronDown size={14} aria-hidden className={cn('text-muted-foreground', iconOnly && 'hidden')} />

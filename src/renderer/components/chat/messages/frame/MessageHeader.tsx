@@ -157,7 +157,7 @@ const MessageHeader: FC<Props> = memo(
       <div
         className={`message-header group/header relative flex gap-2.5 ${hasBodySlot ? 'mb-0 items-start' : 'mb-2 items-center'}`}>
         {isAssistantMessage ? (
-          authorAvatar ? (
+          authorSnapshot || assistantProfile ? (
             <MessageAvatar avatar={authorAvatar} fallback={avatarName} />
           ) : ModelIcon ? (
             <MessageAvatarFrame className="bg-background">

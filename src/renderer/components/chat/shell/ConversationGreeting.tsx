@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { Avatar, AvatarFallback, AvatarImage, EmojiIcon } from '@cherrystudio/ui'
 import { useChatBottomOverlayInset } from '@renderer/components/chat/layout/ChatViewportInsetContext'
 import { isEmoji } from '@renderer/utils/naming'
@@ -6,6 +8,8 @@ export interface ConversationGreetingProps {
   /** Assistant / agent avatar — an emoji glyph or an image URL. */
   avatar?: string
   title: string
+  /** Optional actions rendered under the greeting (e.g. a local-model shortcut). */
+  footer?: ReactNode
 }
 
 /**
@@ -16,7 +20,7 @@ export interface ConversationGreetingProps {
  * than a muted "no results" glyph. Centered within the space above the docked
  * composer via the bottom-overlay inset, so it reads as connected to the input.
  */
-export function ConversationGreeting({ avatar, title }: ConversationGreetingProps) {
+export function ConversationGreeting({ avatar, title, footer }: ConversationGreetingProps) {
   const inset = useChatBottomOverlayInset()
 
   return (
@@ -34,6 +38,7 @@ export function ConversationGreeting({ avatar, title }: ConversationGreetingProp
           </Avatar>
         ))}
       <h2 className="m-0 text-lg font-medium text-foreground">{title}</h2>
+      {footer && <div className="pointer-events-auto">{footer}</div>}
     </div>
   )
 }
