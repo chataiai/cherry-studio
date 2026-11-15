@@ -20,9 +20,10 @@
     try { global.localStorage.setItem(k, v); } catch (e) { (mem = mem || {})[k] = v; }
   }
 
-  /* §4.4 关键词 → 在用码（封存码 SO/NJ/JZ/KZ 任何情况下不出现）。
-     严格按 spec §4.4 十三规则，不新增同义词（如需扩展在 T2-3 SbConcern 统一处理）。 */
-  var CONCERN_RULES = [
+  /* §4.4 关键词 → 在用码：优先调用 SbConcern（T2-3 单一规则源），不可用时退化为内置最小映射。
+     封存码 SO/NJ/JZ/KZ 任何情况下不出现。 */
+  var SEALED = { SO: true, NJ: true, JZ: true, KZ: true };
+  var FALLBACK_RULES = [
     { code: 'RP', words: ['泛红', '刺痛', '灼热', '敏感', '屏障', '激素脸', '术后'] },
     { code: 'HY', words: ['干燥', '紧绷', '起皮', '缺水', '卡粉'] },
     { code: 'OC', words: ['出油', '油腻', '毛孔粗', '脱妆'] },
@@ -35,11 +36,8 @@
     { code: 'FI', words: ['细纹', '松弛', '初老'] },
     { code: 'AW', words: ['皱纹', '表情纹', '抬头纹'] }
   ];
-  /* 净颜/净肤 → CL + AC 双码组合（不新增码）；又油又红/痘敏混合 → AC + RP */
   var NETTOYANT = ['净颜', '净肤'];
   var MIXED = ['又油又红', '痘敏混合'];
-  /* 封存码白名单（仅用于断言，永不作为目标码） */
-  var SEALED = { SO: true, NJ: true, JZ: true, KZ: true };
 
   function joinText(c) {
     return [c.name, c.skinType, c.concernsText, c.direction].join(' ');
@@ -47,20 +45,18 @@
 
   function deriveCodes(c) {
     var text = joinText(c);
+    /* 优先 SbConcern（T2-3 单一数据源，含双码组合规则） */
+    if (global.SbConcern && typeof global.SbConcern.match === 'function') {
+      var r = global.SbConcern.match(text);
+      return (r.all || r.hits || []).map(function (h) { return h.code; }).filter(function (code) { return !SEALED[code]; });
+    }
     var found = {};
-    CONCERN_RULES.forEach(function (r) {
-      r.words.forEach(function (w) {
-        if (text.indexOf(w) >= 0) found[r.code] = true;
-      });
+    FALLBACK_RULES.forEach(function (r) {
+      r.words.forEach(function (w) { if (text.indexOf(w) >= 0) found[r.code] = true; });
     });
-    NETTOYANT.forEach(function (w) {
-      if (text.indexOf(w) >= 0) { found.CL = true; found.AC = true; }
-    });
-    MIXED.forEach(function (w) {
-      if (text.indexOf(w) >= 0) { found.AC = true; found.RP = true; }
-    });
-    var codes = Object.keys(found).filter(function (code) { return !SEALED[code]; });
-    return codes;
+    NETTOYANT.forEach(function (w) { if (text.indexOf(w) >= 0) { found.CL = true; found.AC = true; } });
+    MIXED.forEach(function (w) { if (text.indexOf(w) >= 0) { found.AC = true; found.RP = true; } });
+    return Object.keys(found).filter(function (code) { return !SEALED[code]; });
   }
 
   function toArray(v) { return Array.isArray(v) ? v.slice() : []; }
