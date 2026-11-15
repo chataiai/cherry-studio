@@ -24,6 +24,18 @@ body{
 .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
 .hidden{display:none!important}
 
+/* ---------- 顶栏 ---------- */
+.topbar{background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(15,110,86,.05)}
+.tb-inner{display:flex;align-items:center;gap:18px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+.brand-block{display:flex;align-items:center;gap:13px;min-width:0}
+.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--brand),#14805F);display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 2px 6px rgba(15,110,86,.25)}
+.brand-text h1{font-size:18px;font-weight:700;letter-spacing:.02em;color:var(--ink);line-height:1.3}
+.brand-text p{font-size:12px;color:var(--ink3);letter-spacing:.06em}
+.top-meta{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;color:var(--ink2);background:#fff;white-space:nowrap}
+.chip-local{border-color:#BFDCD3;color:var(--brand-d);background:var(--brand-tint2);font-weight:600}
+.chip-date{font-family:var(--mono)}
+
 /* ---------- 卡片与节标题 ---------- */
 main{padding-bottom:36px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin-top:20px;box-shadow:0 1px 2px rgba(31,45,41,.03)}
@@ -111,12 +123,31 @@ canvas.chart{width:100%;height:280px;display:block}
 @media print{
   body{background:#fff}
   .no-print{display:none!important}
+  .topbar{box-shadow:none}
   .card{break-inside:avoid;box-shadow:none}
   .scroll{max-height:none;overflow:visible}
 }
 </style>
 </head>
 <body>
+
+<div class="topbar">
+  <div class="wrap tb-inner">
+    <div class="brand-block">
+      <div class="logo">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v5.2L4.6 18a2.6 2.6 0 0 0 2.3 3.9h10.2a2.6 2.6 0 0 0 2.3-3.9L14 8.2V3"/><path d="M7.5 14h9"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>功效评价数据分析看板</h1>
+        <p>EFFICACY EVALUATION · PAIRED STATISTICAL REPORT</p>
+      </div>
+    </div>
+    <div class="top-meta">
+      <span class="chip chip-local">纯本地运行 · 数据不上传</span>
+      <span class="chip chip-date" id="chipDate">—</span>
+    </div>
+  </div>
+</div>
 
 <main class="wrap">
 
@@ -1086,8 +1117,7 @@ function bindEvents(){
 }
 function init(){
   var d = new Date();
-  var chipDateEl = $('chipDate');
-  if (chipDateEl) chipDateEl.textContent = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  $('chipDate').textContent = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   bindEvents();
 }
 init();

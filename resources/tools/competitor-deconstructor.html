@@ -84,6 +84,10 @@ header{
 }
 header:hover{box-shadow:var(--sh-hover)}
 .header-wrap{width:100%}
+.logo-box{flex-shrink:0;line-height:0}
+.logo-box svg{display:block}
+.title-box{min-width:0}
+.title-box h1{letter-spacing:-.3px}
 .hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .hint-pill{
   font-size:11px;color:var(--brand-600);background:var(--brand-050);
@@ -450,9 +454,23 @@ textarea:focus{background:var(--card);box-shadow:0 0 0 3px rgba(23,164,91,0.12)}
 <div class="app">
   <header>
     <div class="header-wrap" style="display: flex; align-items: center; gap: 16px;">
-      <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
-        <strong style="font-size:15px;font-weight:650;color:#17212B;letter-spacing:.2px">竞品配方逆向拆解器</strong>
-        <span style="font-size:11px;color:#8A94A6">粘贴竞品全成分表 · AI 逆向还原配方框架与用量区间</span>
+      <!-- 图标 48x48：品牌绿方底 + 白色「放大镜 + 烧瓶」组合线条 -->
+      <div class="logo-box" style="width: 48px; height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="48" height="48" rx="12" fill="#0F6E56"/>
+          <path d="M15.4 19.4V26L10.6 34.4Q9.5 36.3 11.4 36.3H24.6Q26.5 36.3 25.4 34.4L20.6 26V19.4" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M13.2 19.4h7.6" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M12.4 32.6h11.2" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="16.4" cy="30" r="1.15" fill="#FFFFFF" opacity="0.75"/>
+          <circle cx="20.6" cy="33" r="0.95" fill="#FFFFFF" opacity="0.6"/>
+          <circle cx="31.6" cy="17.6" r="7.2" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M36.7 22.7l4.1 4.1" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <!-- 文字块 -->
+      <div class="title-box" style="display: flex; flex-direction: column; justify-content: center; gap: 4px;">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 700; color: #1D1D1F; line-height: 1.2;">竞品配方逆向拆解器</h1>
+        <p style="margin: 0; font-size: 13px; color: #8E8E93; line-height: 1.2;">Reverse Formula Deconstructor · 本地离线运行 · 数据不出本机</p>
       </div>
       <div class="hdr-right">
         <span class="hint-pill" id="dbInfo">内置原料库 — 种</span>

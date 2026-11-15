@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>诗芮澜合规文案审核器</title>
+<title>合规文案审核</title>
 <!-- 品牌图标：内联 SVG 盾牌 + 对勾，纯离线、无外部文件 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6E56'/%3E%3Cpath d='M16 5.6 24.4 9v6.6c0 4.9-3.5 8.4-8.4 10.4C11.1 24 7.6 20.5 7.6 15.6V9z' fill='%23ffffff' fill-opacity='.16' stroke='%23ffffff' stroke-width='1.7'/%3E%3Cpath d='M12.2 16.1l2.8 2.8 4.9-5.4' fill='none' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -56,13 +56,47 @@
   }
   button,input,textarea,select{font-family:inherit;font-size:inherit;}
 
+  /* ---------- Header ---------- */
+  header{
+    height:60px;
+    background:rgba(255,255,255,.78);
+    -webkit-backdrop-filter:saturate(180%) blur(14px);
+    backdrop-filter:saturate(180%) blur(14px);
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:0 22px;
+  }
+  .logo{
+    width:42px;height:42px;border-radius:var(--r-md);
+    background:var(--brand);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    flex:none;
+    box-shadow:0 1px 2px rgba(15,110,86,.14), 0 6px 14px -8px rgba(15,110,86,.35);
+  }
+  .logo svg{display:block;}
+  .brand-title{font-size:17px;font-weight:700;letter-spacing:.5px;line-height:1.3;}
+  .brand-sub{font-size:12px;color:var(--muted);line-height:1.4;}
+  .header-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+  .badge-local{
+    font-size:12px;color:var(--brand);
+    background:var(--brand-soft);
+    border:1px solid var(--brand-line);
+    border-radius:20px;
+    padding:3px 12px;
+    white-space:nowrap;
+  }
+  .badge-local::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brand);margin-right:6px;vertical-align:1px;}
+
   /* ---------- Layout ---------- */
   .layout{
     display:grid;
     grid-template-columns:1fr 1fr;
     gap:18px;
     padding:18px 22px 22px;
-    height:100vh;
+    height:calc(100vh - 60px);
     min-height:520px;
   }
   .panel{
@@ -405,6 +439,22 @@
 </head>
 <body>
 
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">
+      <path d="M16 5.6 24.4 9v6.6c0 4.9-3.5 8.4-8.4 10.4C11.1 24 7.6 20.5 7.6 15.6V9z" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-width="1.7"/>
+      <path d="M12.2 16.1l2.8 2.8 4.9-5.4" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div>
+    <div class="brand-title">合规文案审核</div>
+    <div class="brand-sub">依据《化妆品监督管理条例》《广告法》《化妆品标签管理办法》</div>
+  </div>
+  <div class="header-right">
+    <div class="badge-local">纯本地运行 · 数据不上传</div>
+  </div>
+</header>
+
 <main class="layout">
 
   <!-- 左：输入 -->
@@ -552,7 +602,7 @@
 
 <script>
 /* ============================================================
-   诗芮澜合规文案审核器
+   合规文案审核
    纯本地单文件工具 · 无任何网络请求 · 数据仅存于 localStorage
    ============================================================ */
 
@@ -1691,7 +1741,7 @@ function buildReport(){
   if(!lastResult) return '';
   var r = lastResult;
   var lines = [];
-  lines.push('诗芮澜合规文案审核报告');
+  lines.push('合规文案审核报告');
   lines.push('审核时间：' + r.time);
   lines.push('风险等级：' + r.level + '风险');
   lines.push('命中数量：' + r.hits.length + ' 处');
@@ -1755,7 +1805,7 @@ function buildDocxXML(){
   var r = lastResult;
   var body = '';
 
-  body += wPara('诗芮澜合规文案审核报告', { style:'Title' });
+  body += wPara('合规文案审核报告', { style:'Title' });
   body += wPara([
     { t:'审核时间：' , b:true }, { t:r.time + '　' },
     { t:'风险等级：', b:true }, { t:(r.level === '无' ? '未发现问题' : r.level + '风险') + '　' },
@@ -1836,7 +1886,7 @@ function buildDocxXML(){
   });
 
   body += wPara('');
-  body += wPara('说明：本报告由「诗芮澜合规文案审核器」本地生成，仅作机检初筛参考，最终以监管口径为准。');
+  body += wPara('说明：本报告由「合规文案审核」本地生成，仅作机检初筛参考，最终以监管口径为准。');
 
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +

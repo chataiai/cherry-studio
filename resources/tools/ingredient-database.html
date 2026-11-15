@@ -48,6 +48,8 @@ body{margin:0;background:var(--bg);color:var(--t1);font-family:var(--font-sans);
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 .wrap{max-width:2200px;margin:0 auto;padding:32px}
+header{margin-bottom:24px}
+h1{font-size:21px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
 .sub{color:var(--t2);font-size:13.5px}
 .notice{margin-top:14px;background:var(--warn-soft);border:none;border-radius:var(--r-box);
   padding:11px 14px;color:#6B4A0D;font-size:12px;line-height:1.65;
@@ -512,6 +514,12 @@ td.mine,.d-ed.mine{box-shadow:inset 2px 0 0 var(--info)}
    真实类名映射：右侧面板卡片 = .grid2>div:last-child>.card
    注意：注释中不出现任何 HTML 标签字面量，避免样式表被提前关闭
    ========================================================================== */
+/* ---------- 任务1：头部与工作台同规格（图标 48 / 主标题 24px 800 / 副标题 14px 灰） ---------- */
+.hd-brand{display:flex;align-items:center;gap:16px}
+.hd-brand .hd-logo{flex:none;display:block}
+.hd-txt{min-width:0}
+h1{font-size:24px !important;font-weight:800 !important;margin:0 0 4px !important;letter-spacing:-.01em;color:#1D1D1F}
+.hd-txt .sub{font-size:14px !important;color:#8E8E93 !important;margin:0 !important;line-height:1.5}
 .card h2 .h2i{width:18px;height:18px;flex:none;display:block}
 
 /* ---------- 任务2：全局表格圆角悬停大法 ---------- */
@@ -788,6 +796,34 @@ table.tbl-dict tbody tr td:last-child{
   border-bottom-right-radius: 8px !important;
 }
 
+/* ---------- 任务2：头部排版对齐「配方工作台」 ---------- */
+.hd-brand{
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  margin-bottom: 20px !important;
+}
+.hd-brand svg{
+  width: 48px !important;
+  height: 48px !important;
+  flex: none !important;
+  display: block !important;
+}
+.hd-txt{min-width:0;display:flex;flex-direction:column;justify-content:center}
+.hd-txt h1{
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  margin: 0 !important;
+  line-height: 1.25 !important;
+  color: #1D1D1F !important;
+}
+.hd-txt .sub{
+  font-size: 14px !important;
+  color: #86868B !important;
+  margin: 4px 0 0 !important;
+  line-height: 1.5 !important;
+}
+
 /* ---------- 任务3：全局数字等宽对齐 ---------- */
 .kpi .v,
 td.num, td.num input, td.num .stepper input,
@@ -806,6 +842,20 @@ td.num, td.num input, td.num .stepper input,
 /* ==========================================================================
    第67轮：头部卡片化 / 选中态重构 / 详情面板行悬停
    ========================================================================== */
+/* ---------- 任务1：头部整体变成白色大卡片（含图标、标题、黄色提示条） ---------- */
+header{
+  background:#FFFFFF !important;
+  border-radius:16px !important;
+  padding:24px !important;
+  margin-bottom:20px !important;
+  box-shadow:0 4px 20px rgba(0,0,0,0.03) !important;
+  transition:transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease !important;
+}
+header:hover{
+  transform:translateY(-2px) !important;
+  box-shadow:0 8px 24px rgba(0,0,0,0.06) !important;
+}
+
 /* ---------- 任务2：干掉左侧蓝色竖线，重做 Finder 式柔和选中态 ---------- */
 /* 2-1 坚决移除生硬的左边线（inset 投影画的竖条） */
 .tbl-dict tbody tr.pin td:first-child{box-shadow:none !important}
@@ -1537,7 +1587,16 @@ input[type="checkbox"]{accent-color:#0F6E56 !important}
   </div>
 </div>
 <div id="lockBtns"><button class="btn mini" id="lockNowBtn" onclick="lockManual()" title="立即锁定屏幕（数据不会丢失）">🔒 立即锁定</button><button class="btn mini" id="lockBtn" onclick="lockOpenChange()" title="修改密码 / 重新生成恢复密钥">🔑 密码</button></div><div class="wrap">
-<div class="notice">限值为常用参考值，仅用于研发自查。正式判断须以《化妆品安全技术规范》现行文本、《已使用化妆品原料目录》及国家药监局最新公告为准，并由具备资质的安全评估人员复核。注意 2028 年 1 月 1 日、2028 年 6 月 1 日两批限值调整。</div>
+<header>
+  <div class="hd-brand">
+    <svg style="width:48px;height:48px;display:block;flex:none" viewBox="0 0 32 32" role="img" aria-label="原料档案库图标" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="8" fill="#0F6E56"/><rect x="7" y="7.5" width="18" height="17" rx="2.5" fill="#ffffff"/><rect x="9.5" y="13.1" width="13" height="1.8" rx="0.9" fill="#0F6E56"/><rect x="9.5" y="18.9" width="13" height="1.8" rx="0.9" fill="#0F6E56"/><rect x="14" y="9.5" width="4" height="1.7" rx="0.85" fill="#0F6E56"/><rect x="14" y="16.05" width="4" height="1.7" rx="0.85" fill="#0F6E56"/><rect x="14" y="21.75" width="4" height="1.7" rx="0.85" fill="#0F6E56"/></svg>
+    <div class="hd-txt">
+      <h1>诗芮澜原料数据库</h1>
+      <div class="sub">原料台账、内置原料字典、限值管理、供应商与 COA 有效期提醒。数据保存在本机浏览器，不上传。</div>
+    </div>
+  </div>
+  <div class="notice">限值为常用参考值，仅用于研发自查。正式判断须以《化妆品安全技术规范》现行文本、《已使用化妆品原料目录》及国家药监局最新公告为准，并由具备资质的安全评估人员复核。注意 2028 年 1 月 1 日、2028 年 6 月 1 日两批限值调整。</div>
+</header>
 
 <div class="kpis">
   <div class="kpi"><div class="k">原料总数</div><div class="v" id="kTotal">—</div></div>

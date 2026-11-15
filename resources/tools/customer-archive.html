@@ -53,6 +53,11 @@
   }
   .topbar:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(16,24,40,.05), 0 18px 42px rgba(16,24,40,.09);}
   .topbar .btn:not(.primary){background:#F4F4F7;}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0;}
+  .logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#C9A693,#A8765F);display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto;box-shadow:0 4px 12px rgba(168,118,95,.28);}
+  .logo svg{width:26px;height:26px;}
+  h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.4px;line-height:1.25;}
+  .sub{margin:2px 0 0;font-size:14px;color:var(--sub);line-height:1.4;}
   .topbar-right{display:flex;align-items:center;gap:10px;}
   .save-hint{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:5px;margin-right:2px;}
   .dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;}
@@ -321,9 +326,17 @@
 <body>
 <div class="app">
   <header class="topbar">
-    <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
-      <strong style="font-size:15px;font-weight:650;color:#17212B;letter-spacing:.2px">客户档案</strong>
-      <span style="font-size:11px;color:#8A94A6">客户信息 · 肤质档案 · 沟通记录</span>
+    <div class="brand">
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3c2.6 3.2 5.5 4.9 5.5 8.6A5.5 5.5 0 0 1 12 17a5.5 5.5 0 0 1-5.5-5.4C6.5 7.9 9.4 6.2 12 3z"/>
+          <path d="M12 17v4M8.5 21h7"/>
+        </svg>
+      </div>
+      <div>
+        <h1>诗芮澜客户肌肤档案管家</h1>
+        <p class="sub">私域 CRM · 本地存储 · 数据不出本机</p>
+      </div>
     </div>
     <div class="topbar-right">
       <div class="save-hint"><span class="dot"></span>已保存 <span class="num" id="saveTime">--:--:--</span></div>

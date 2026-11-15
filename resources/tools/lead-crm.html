@@ -34,7 +34,12 @@ h1,h2,h3,h4{color:var(--ink);font-weight:600}
 /* ---------- 布局 ---------- */
 .app{display:flex;min-height:100vh}
 .side{width:238px;flex:0 0 238px;background:var(--side);border-right:0;height:100vh;position:sticky;top:0;display:flex;flex-direction:column;transition:all .3s ease}
-.navbox{padding:20px 12px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
+.logo{height:76px;display:flex;align-items:center;gap:11px;padding:0 18px}
+.mk{width:34px;height:34px;border-radius:9px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 34px;box-shadow:0 3px 10px rgba(79,70,229,.28);transition:all .3s ease}
+.mk svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.logo .t1{font-size:14px;font-weight:600;color:var(--ink);letter-spacing:.2px}
+.logo .t2{font-size:9.5px;color:var(--faint);letter-spacing:1.6px;margin-top:2px;font-weight:500}
+.navbox{padding:8px 12px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
 .nav{display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border:0;background:transparent;border-radius:8px;color:#52525B;font-size:13.5px;cursor:pointer;text-align:left;font-family:inherit;font-weight:450;letter-spacing:.1px;transition:all .25s ease}
 .nav:hover{background:var(--hover);color:var(--ink)}
 .nav.on{background:#FFFFFF;color:var(--ink);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.04)}
@@ -354,6 +359,10 @@ label.fl{display:block;font-size:12px;color:var(--sub);margin-bottom:6px;font-we
 
 <div class="app">
   <aside class="side">
+    <div class="logo">
+      <div class="mk"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div>
+      <div class="tx"><div class="t1">私域线索运营台</div><div class="t2">LEAD CRM</div></div>
+    </div>
     <div class="navbox">
       <button class="nav on" id="n-dash" onclick="showPage('dash')"><i><svg viewBox="0 0 24 24"><path d="M3 13h6V3H3zM15 21h6V11h-6zM3 21h6v-4H3zM15 7h6V3h-6z"/></svg></i><span>今日线索看板</span></button>
       <button class="nav" id="n-leads" onclick="showPage('leads')"><i><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></i><span>线索池管理</span></button>

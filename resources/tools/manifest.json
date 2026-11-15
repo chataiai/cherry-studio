@@ -21,6 +21,20 @@
     "desc": "功效与防腐体系等量保留，骨架自动替换、比例重算至 100%"
   },
   {
+    "id": "sample-order",
+    "file": "sample-order.html",
+    "title": "打样工单",
+    "group": "研发组",
+    "desc": "配方一键生成打样生产指令单，投料相序、工艺参数可编，导出 PDF 并附免责复核声明"
+  },
+  {
+    "id": "patent-defense",
+    "file": "patent-defense.html",
+    "title": "专利空间",
+    "group": "研发组",
+    "desc": "撰写模式生成专利交底书框架，查新规避模式比对成分区间做侵权风险自查与新颖性布局"
+  },
+  {
     "id": "competitor-deconstructor",
     "file": "competitor-deconstructor.html",
     "title": "竞品配方拆解",
