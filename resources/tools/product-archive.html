@@ -95,14 +95,22 @@
     flex:1;min-height:0;margin:0 24px;background:var(--card);border-radius:var(--r);
     box-shadow:var(--sh-sm);overflow:auto;position:relative;
   }
-  table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+  table.grid{border-collapse:separate;border-spacing:0;width:100%;min-width:1120px;table-layout:fixed;font-size:13px}
   table.grid th{
     position:sticky;top:0;z-index:3;background:#FBFBFC;text-align:left;font-weight:600;
     color:var(--t2);font-size:12px;letter-spacing:.02em;white-space:nowrap;
     padding:11px 14px;border-bottom:1px solid var(--line);
   }
   table.grid td{padding:11px 14px;border-bottom:1px solid rgba(0,0,0,.045);vertical-align:middle;white-space:nowrap}
-  table.grid th.sticky,table.grid td.sticky{position:sticky;left:0;z-index:2;background:#fff;min-width:300px;max-width:360px}
+  /* 长文本列：最多 2 行 + 省略号，完整内容走 title */
+  table.grid td.cell-wrap{white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+  table.grid td.cell-wrap .clamp2{
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    overflow:hidden;word-break:break-word;
+  }
+  /* 短列：定宽不换行，超长省略，不挤占相邻列 */
+  table.grid td.cell-clip{overflow:hidden;text-overflow:ellipsis}
+  table.grid th.sticky,table.grid td.sticky{position:sticky;left:0;z-index:2;background:#fff;width:320px;min-width:300px;max-width:360px}
   table.grid th.sticky{z-index:4;background:#FBFBFC}
   table.grid th.sticky::after,table.grid td.sticky::after{
     content:"";position:absolute;top:0;right:-1px;bottom:0;width:1px;background:var(--line);
@@ -271,18 +279,30 @@
 
   <div class="table-wrap">
     <table class="grid">
+      <colgroup>
+        <col style="width:320px" />
+        <col style="width:9.3%" />
+        <col style="width:6.9%" />
+        <col style="width:7.7%" />
+        <col style="width:10.8%" />
+        <col style="width:9.2%" />
+        <col style="width:9.2%" />
+        <col style="width:7.7%" />
+        <col style="width:10%" />
+        <col style="width:6.2%" />
+      </colgroup>
       <thead>
         <tr>
           <th class="sticky">SKU / 产品名称 / 功效码</th>
-          <th>产品系列</th>
-          <th>产品类别</th>
-          <th>规格净含量</th>
-          <th>适用肌肤问题</th>
-          <th>使用流程位置</th>
-          <th>搭配角色</th>
-          <th>建议零售价</th>
-          <th>备案编号</th>
-          <th>状态</th>
+          <th class="cell-wrap">产品系列</th>
+          <th class="cell-clip">产品类别</th>
+          <th class="cell-clip">规格净含量</th>
+          <th class="cell-wrap">适用肌肤问题</th>
+          <th class="cell-wrap">使用流程位置</th>
+          <th class="cell-wrap">搭配角色</th>
+          <th class="cell-clip">建议零售价</th>
+          <th class="cell-clip">备案编号</th>
+          <th class="cell-clip">状态</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -782,15 +802,15 @@
             (missImg ? '<span class="badge badge-miss">图片缺失</span>' : '') +
             (it.monitorNote ? '<span class="badge badge-note" title="' + esc(it.monitorNote) + '">预警</span>' : '') +
           '</span></div></div></td>' +
-        '<td>' + esc(it.series || '—') + '</td>' +
-        '<td>' + esc(it.category || '—') + '</td>' +
-        '<td class="mono">' + esc(it.spec || '—') + '</td>' +
-        '<td title="' + esc(it.concerns) + '">' + esc(clip(it.concerns, 24) || '—') + '</td>' +
-        '<td>' + esc(it.flowPos || '—') + '</td>' +
-        '<td>' + esc(it.mechanism || '—') + '</td>' +
-        '<td class="mono">' + esc(it.priceRetail || '—') + '</td>' +
-        '<td class="mono">' + esc(it.recordNo || '—') + '</td>' +
-        '<td>' + esc(it.status) + '</td>' +
+        '<td class="cell-wrap" title="' + esc(it.series || '') + '"><span class="clamp2">' + esc(it.series || '—') + '</span></td>' +
+        '<td class="cell-clip">' + esc(it.category || '—') + '</td>' +
+        '<td class="cell-clip mono">' + esc(it.spec || '—') + '</td>' +
+        '<td class="cell-wrap" title="' + esc(it.concerns || '') + '"><span class="clamp2">' + (esc(it.concerns) || '—') + '</span></td>' +
+        '<td class="cell-wrap" title="' + esc(it.flowPos || '') + '"><span class="clamp2">' + esc(it.flowPos || '—') + '</span></td>' +
+        '<td class="cell-wrap" title="' + esc(it.mechanism || '') + '"><span class="clamp2">' + esc(it.mechanism || '—') + '</span></td>' +
+        '<td class="cell-clip mono">' + esc(it.priceRetail || '—') + '</td>' +
+        '<td class="cell-clip mono" title="' + esc(it.recordNo || '') + '">' + esc(it.recordNo || '—') + '</td>' +
+        '<td class="cell-clip">' + esc(it.status) + '</td>' +
       '</tr>';
     }).join('');
     var empty = document.getElementById('empty');

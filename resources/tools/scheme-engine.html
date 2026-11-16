@@ -47,44 +47,87 @@
   .btn-ghost:active{transform:scale(.97)}
   .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
 
-  /* 输入区 */
-  .input-panel{flex:none;margin:16px 24px 0;padding:18px 20px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh-sm)}
-  .input-row{display:flex;gap:12px;align-items:flex-start}
-  .concern-box{flex:1;display:flex;flex-direction:column;gap:6px}
+  /* 左右布局 */
+  .engine-layout{flex:1;min-height:0;display:flex;gap:16px;padding:16px 24px 24px}
+  .engine-side{
+    flex:0 0 360px;width:360px;min-width:0;display:flex;flex-direction:column;gap:12px;
+    padding:18px 20px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh-sm);
+    overflow-y:auto;
+  }
+  .engine-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overflow-x:hidden}
+  .concern-box{display:flex;flex-direction:column;gap:6px}
   .concern-box label{font-size:12.5px;color:var(--t2);font-weight:500}
   .concern-box textarea{
-    width:100%;min-height:72px;padding:10px 12px;border-radius:12px;
+    width:100%;min-height:96px;padding:10px 12px;border-radius:12px;
     border:1px solid var(--line);background:#FAFAFB;outline:none;font-size:13.5px;line-height:1.5;
     transition:border-color .18s,box-shadow .18s;
   }
   .concern-box textarea:focus{border-color:rgba(15,110,86,.4);box-shadow:0 0 0 3px rgba(15,110,86,.1);background:#fff}
-  .side-cols{display:flex;flex-direction:column;gap:10px;min-width:180px}
-  .field{display:flex;flex-direction:column;gap:4px}
+  .concern-box textarea.invalid{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,59,48,.12)}
+  .side-cols{display:flex;gap:10px}
+  .field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
   .field label{font-size:12px;color:var(--t2);font-weight:500}
-  .field select{height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:#FAFAFB;outline:none;font-size:13px}
-  .actions-row{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .field select{height:36px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:#FAFAFB;outline:none;font-size:13px}
+  .actions-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .actions-row .btn{height:34px;font-size:13px;padding:0 12px}
   .seed-btns{display:flex;gap:8px;flex-wrap:wrap}
   .seed-btns .btn{height:32px;font-size:12.5px;padding:0 12px}
-  .ds-status{font-size:12px;color:var(--t3);margin-left:auto}
+  .ds-status{font-size:12px;color:var(--t3)}
   .ds-status b{color:var(--green)}
 
-  /* 数据源状态条 */
-  .ds-bar{flex:none;display:flex;gap:10px;margin:12px 24px 0;flex-wrap:wrap}
+  /* 生成按钮 loading */
+  #btnGen.loading{pointer-events:none}
+  #btnGen.loading .btn-ico{display:none}
+  #btnGen.loading .btn-spin{display:inline-block;animation:spin .8s linear infinite}
+  .btn-spin{display:none;width:14px;height:14px;flex:none;border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);border-top-color:#fff}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* 数据源缺失：视觉弱化但仍可点击 */
+  #btnGen.is-idle{background:rgba(15,110,86,.34);box-shadow:none}
+  #btnGen.is-idle:hover{background:rgba(15,110,86,.45)}
+
+  /* 行内提示（按钮正下方，不依赖顶部 banner） */
+  .gen-hint{
+    display:none;padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.55;
+    background:rgba(255,59,48,.08);color:#B3261E;border:1px solid rgba(255,59,48,.18);
+  }
+  .gen-hint.show{display:block;animation:hintIn .18s var(--ease)}
+  .gen-hint.out{opacity:0;transition:opacity .3s linear}
+  @keyframes hintIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+  .shake{animation:shakeX .3s var(--ease)}
+  @keyframes shakeX{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  /* 数据源状态区 */
+  .ds-bar{display:flex;gap:8px;flex-wrap:wrap}
   .ds-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;font-size:12px;background:#fff;box-shadow:var(--sh-sm)}
   .ds-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--red)}
   .ds-chip.ok .dot{background:var(--green)}
   .ds-chip .lbl{color:var(--t2)}
+  .ds-chip.pulse{animation:chipPulse .9s var(--ease)}
+  @keyframes chipPulse{
+    0%{box-shadow:0 0 0 0 rgba(255,59,48,.35)}
+    60%{box-shadow:0 0 0 7px rgba(255,59,48,0)}
+    100%{box-shadow:var(--sh-sm)}
+  }
 
   /* 内容区 */
-  .content{flex:1;min-height:0;overflow:auto;padding:16px 24px 24px}
-  .sections{display:flex;flex-direction:column;gap:16px;max-width:1100px;margin:0 auto}
+  .sections{display:flex;flex-direction:column;gap:16px;max-width:1100px;margin:0 auto;width:100%;padding-bottom:4px}
 
   .section{background:var(--card);border-radius:var(--r);box-shadow:var(--sh-sm);overflow:hidden}
-  .sec-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .sec-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);
+    cursor:pointer;user-select:none;transition:background .15s,border-color .18s}
+  .sec-head:hover{background:#FAFAFB}
+  .sec-head:focus-visible{outline:2px solid rgba(15,110,86,.45);outline-offset:-2px}
   .sec-idx{width:26px;height:26px;border-radius:8px;background:rgba(15,110,86,.1);color:var(--green);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
-  .sec-title{font-size:15.5px;font-weight:700;color:var(--t1)}
-  .sec-sub{font-size:12px;color:var(--t3);margin-left:auto}
-  .sec-body{padding:18px 20px}
+  .sec-title{font-size:15.5px;font-weight:700;color:var(--t1);flex:1;min-width:0}
+  .sec-sub{font-size:12px;color:var(--t3)}
+  .sec-chevron{width:16px;height:16px;flex:none;color:var(--t3);transition:transform .18s var(--ease)}
+  .section.folded .sec-chevron{transform:rotate(-90deg)}
+  .section.folded .sec-head{border-bottom-color:transparent}
+  .sec-body-wrap{display:grid;grid-template-rows:1fr;opacity:1;overflow:hidden;transition:grid-template-rows .18s var(--ease),opacity .18s var(--ease)}
+  .section.folded .sec-body-wrap{grid-template-rows:0fr;opacity:0}
+  .sec-body{padding:18px 20px;min-height:0;overflow:hidden;transition:padding .18s var(--ease)}
+  .section.folded .sec-body{padding-top:0;padding-bottom:0}
 
   /* 问题定位 */
   .concern-summary{font-size:13.5px;color:var(--t1);line-height:1.7;background:rgba(15,110,86,.04);padding:12px 14px;border-radius:12px;margin-bottom:14px}
@@ -154,9 +197,16 @@
   .empty .cause{font-size:14px;color:var(--t2);font-weight:600;margin-bottom:6px}
   .empty .suggest{font-size:12.5px;color:var(--t3);line-height:1.7}
 
-  .banner{display:none;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:rgba(255,59,48,.08);color:#B3261E;font-size:13px;line-height:1.6;border:1px solid rgba(255,59,48,.18);white-space:pre-wrap}
+  .banner{display:none;margin:0;padding:10px 14px;border-radius:12px;background:rgba(255,59,48,.08);color:#B3261E;font-size:13px;line-height:1.6;border:1px solid rgba(255,59,48,.18);white-space:pre-wrap}
   .banner.show{display:block}
   .banner.ok{background:rgba(15,110,86,.08);color:#0B5845;border-color:rgba(15,110,86,.2)}
+
+  /* 1180px 以下退回纵向堆叠 */
+  @media (max-width:1180px){
+    .engine-layout{flex-direction:column;padding:16px}
+    .engine-side{flex:none;width:auto;max-height:45vh}
+    .engine-main{min-height:420px;overflow-y:auto}
+  }
 </style>
 </head>
 <body>
@@ -171,21 +221,11 @@
       </div>
     </div>
     <div class="spacer"></div>
-    <button class="btn btn-ghost" id="btnCases" style="margin-right:8px">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      案例
-    </button>
-    <button class="btn btn-ghost" id="btnExport" disabled>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      导出文本
-    </button>
   </div>
 </div>
 
-<div class="ds-bar" id="dsBar"></div>
-
-<div class="input-panel">
-  <div class="input-row">
+<div class="engine-layout">
+  <aside class="engine-side">
     <div class="concern-box">
       <label for="concern">客户肌肤问题描述</label>
       <textarea id="concern" placeholder="例如：最近熬夜脸色蜡黄、T区出油脸颊干、毛孔粗大、护肤品吸收慢……"></textarea>
@@ -212,62 +252,90 @@
         </select>
       </div>
     </div>
-  </div>
-  <div class="actions-row">
-    <button class="btn btn-primary" id="btnGen">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-      生成方案
-    </button>
-    <button class="btn btn-ghost" id="btnRecalc" disabled>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>
-      重新计算
-    </button>
-    <button class="btn btn-ghost" id="btnSave" disabled>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-      保存方案
-    </button>
+    <div class="actions-row">
+      <button class="btn btn-primary" id="btnGen">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span class="btn-spin" aria-hidden="true"></span>
+        <span class="btn-label">生成方案</span>
+      </button>
+      <button class="btn btn-ghost" id="btnRecalc" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>
+        重新计算
+      </button>
+      <button class="btn btn-ghost" id="btnSave" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        保存方案
+      </button>
+      <button class="btn btn-ghost" id="btnExport" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        导出文本
+      </button>
+      <button class="btn btn-ghost" id="btnCases">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        案例
+      </button>
+    </div>
+    <div class="gen-hint" id="genHint" role="status" aria-live="polite"></div>
+    <!-- 状态区：数据源三灯 + 状态文案 -->
+    <div class="ds-bar" id="dsBar"></div>
+    <span class="ds-status" id="dsStatus"></span>
     <div class="seed-btns">
       <button class="btn btn-ghost" id="btnImportScheme">导入方案库种子</button>
       <button class="btn btn-ghost" id="btnImportName">导入命名对照种子</button>
     </div>
-    <span class="ds-status" id="dsStatus"></span>
-  </div>
-  <!-- 案例列表面板 -->
-  <div class="case-panel" id="casePanel" style="display:none;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#FAFAFB">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <b style="font-size:13.5px">已保存方案 <span id="caseCount" style="color:var(--t3);font-weight:400"></span></b>
-      <button class="btn btn-ghost" id="btnCloseCases" style="height:28px;font-size:12px;padding:0 10px">收起</button>
+    <!-- 案例列表面板 -->
+    <div class="case-panel" id="casePanel" style="display:none;padding:14px;border:1px solid var(--line);border-radius:12px;background:#FAFAFB">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <b style="font-size:13.5px">已保存方案 <span id="caseCount" style="color:var(--t3);font-weight:400"></span></b>
+        <button class="btn btn-ghost" id="btnCloseCases" style="height:28px;font-size:12px;padding:0 10px">收起</button>
+      </div>
+      <div id="caseList" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto"></div>
     </div>
-    <div id="caseList" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto"></div>
-  </div>
-  <div class="banner" id="banner"></div>
-  <input type="file" id="fileScheme" accept=".json" hidden />
-  <input type="file" id="fileName" accept=".tsv,.txt" hidden />
-</div>
+    <div class="banner" id="banner"></div>
+    <input type="file" id="fileScheme" accept=".json" hidden />
+    <input type="file" id="fileName" accept=".tsv,.txt" hidden />
+  </aside>
 
-<div class="content">
-  <div class="sections" id="sections">
-    <div class="section" id="sec-locate">
-      <div class="sec-head"><div class="sec-idx">1</div><div class="sec-title">问题定位</div></div>
-      <div class="sec-body"><div class="empty"><div class="icon">🎯</div><div class="cause">尚未生成方案</div><div class="suggest">请在上方输入客户肌肤问题，点击「生成方案」。</div></div></div>
+  <main class="engine-main">
+    <div class="sections" id="sections">
+      <div class="section" id="sec-locate">
+        <div class="sec-head" role="button" tabindex="0" aria-expanded="true">
+          <div class="sec-idx">1</div><div class="sec-title">问题定位</div>
+          <svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body-wrap"><div class="sec-body"><div class="empty"><div class="icon">🎯</div><div class="cause">尚未生成方案</div><div class="suggest">请在上方输入客户肌肤问题，点击「生成方案」。</div></div></div></div>
+      </div>
+      <div class="section" id="sec-core">
+        <div class="sec-head" role="button" tabindex="0" aria-expanded="true">
+          <div class="sec-idx">2</div><div class="sec-title">核心单品</div><div class="sec-sub">1–2 个，可锁定</div>
+          <svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body-wrap"><div class="sec-body"><div class="empty"><div class="icon">🧴</div><div class="cause">暂无核心单品</div><div class="suggest">生成方案后，系统按功效码 + 成分 + 机理打分推荐。</div></div></div></div>
+      </div>
+      <div class="section" id="sec-pair">
+        <div class="sec-head" role="button" tabindex="0" aria-expanded="true">
+          <div class="sec-idx">3</div><div class="sec-title">配品逻辑</div><div class="sec-sub">2–4 个，每个含搭配理由</div>
+          <svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body-wrap"><div class="sec-body"><div class="empty"><div class="icon">🔗</div><div class="cause">暂无配品</div><div class="suggest">核心单品确定后，系统推荐辅助配品并说明搭配逻辑。</div></div></div></div>
+      </div>
+      <div class="section" id="sec-flow">
+        <div class="sec-head" role="button" tabindex="0" aria-expanded="true">
+          <div class="sec-idx">4</div><div class="sec-title">早晚流程</div>
+          <svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body-wrap"><div class="sec-body"><div class="empty"><div class="icon">🌅</div><div class="cause">暂无流程</div><div class="suggest">命中方案库案例后自动生成早晚流程；未命中时建议补充问题描述或导入方案库种子。</div></div></div></div>
+      </div>
+      <div class="section" id="sec-script">
+        <div class="sec-head" role="button" tabindex="0" aria-expanded="true">
+          <div class="sec-idx">5</div><div class="sec-title">使用话术</div><div class="sec-sub">3 段：共情 / 解释 / 叮嘱</div>
+          <button class="btn btn-ghost" id="btnPolish" disabled style="height:30px;font-size:12.5px;padding:0 12px">✨ AI 润色话术</button>
+          <svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body-wrap"><div class="sec-body"><div class="empty"><div class="icon">💬</div><div class="cause">暂无话术</div><div class="suggest">生成方案后自动生成话术草稿，可在此基础上润色。</div></div></div></div>
+      </div>
     </div>
-    <div class="section" id="sec-core">
-      <div class="sec-head"><div class="sec-idx">2</div><div class="sec-title">核心单品</div><div class="sec-sub">1–2 个，可锁定</div></div>
-      <div class="sec-body"><div class="empty"><div class="icon">🧴</div><div class="cause">暂无核心单品</div><div class="suggest">生成方案后，系统按功效码 + 成分 + 机理打分推荐。</div></div></div>
-    </div>
-    <div class="section" id="sec-pair">
-      <div class="sec-head"><div class="sec-idx">3</div><div class="sec-title">配品逻辑</div><div class="sec-sub">2–4 个，每个含搭配理由</div></div>
-      <div class="sec-body"><div class="empty"><div class="icon">🔗</div><div class="cause">暂无配品</div><div class="suggest">核心单品确定后，系统推荐辅助配品并说明搭配逻辑。</div></div></div>
-    </div>
-    <div class="section" id="sec-flow">
-      <div class="sec-head"><div class="sec-idx">4</div><div class="sec-title">早晚流程</div></div>
-      <div class="sec-body"><div class="empty"><div class="icon">🌅</div><div class="cause">暂无流程</div><div class="suggest">命中方案库案例后自动生成早晚流程；未命中时建议补充问题描述或导入方案库种子。</div></div></div>
-    </div>
-    <div class="section" id="sec-script">
-      <div class="sec-head"><div class="sec-idx">5</div><div class="sec-title">使用话术</div><div class="sec-sub">3 段：共情 / 解释 / 叮嘱</div><button class="btn btn-ghost" id="btnPolish" disabled style="height:30px;font-size:12.5px;padding:0 12px">✨ AI 润色话术</button></div>
-      <div class="sec-body"><div class="empty"><div class="icon">💬</div><div class="cause">暂无话术</div><div class="suggest">生成方案后自动生成话术草稿，可在此基础上润色。</div></div></div>
-    </div>
-  </div>
+  </main>
 </div>
 
 <script src="sb-code-registry.js"></script>
@@ -283,6 +351,7 @@
   var ARCH_KEY = 'sb_product_archive_v1';
   var SCHEME_KEY = 'sb_scheme_lib_v1';
   var NAME_KEY = 'sb_name_map_v1';
+  var FOLD_KEY = 'sb_engine_fold_v1';
   var SEALED = { SO: true, NJ: true, JZ: true, KZ: true };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -310,15 +379,51 @@
     var s = dsState();
     var bar = $('dsBar');
     bar.innerHTML =
-      chip('产品档案库', s.archive) +
-      chip('方案库', s.scheme) +
-      chip('命名对照表', s.nameMap);
-    $('btnGen').disabled = !(s.archive && s.scheme);
+      chip('产品档案库', s.archive, 'archive') +
+      chip('方案库', s.scheme, 'scheme') +
+      chip('命名对照表', s.nameMap, 'nameMap');
+    /* 数据源缺失时不再原生 disabled：改用 .is-idle 弱化，点击给可见提示 */
+    $('btnGen').classList.toggle('is-idle', !(s.archive && s.scheme));
     $('btnExport').disabled = !lastResult;
   }
 
-  function chip(label, ok) {
-    return '<span class="ds-chip' + (ok ? ' ok' : '') + '"><span class="dot"></span><span class="lbl">' + label + (ok ? ' 已加载' : ' 未加载') + '</span></span>';
+  function chip(label, ok, key) {
+    return '<span class="ds-chip' + (ok ? ' ok' : '') + '" data-key="' + key + '"><span class="dot"></span><span class="lbl">' + label + (ok ? ' 已加载' : ' 未加载') + '</span></span>';
+  }
+
+  /* ---------- 行内提示 / chip 呼吸 / 问题框抖动 ---------- */
+  var hintTimer = 0, hintFadeTimer = 0;
+  function showHint(msg) {
+    var h = $('genHint');
+    clearTimeout(hintTimer); clearTimeout(hintFadeTimer);
+    h.textContent = msg;
+    h.className = 'gen-hint show';
+    hintTimer = setTimeout(function () {
+      h.classList.add('out');
+      hintFadeTimer = setTimeout(function () { h.className = 'gen-hint'; }, 320);
+    }, 6000);
+  }
+
+  function pulseChip(key) {
+    var el = $('dsBar').querySelector('.ds-chip[data-key="' + key + '"]');
+    if (!el) return;
+    el.classList.remove('pulse');
+    void el.offsetWidth; /* 强制重排以重启动画 */
+    el.classList.add('pulse');
+    setTimeout(function () { el.classList.remove('pulse'); }, 950);
+  }
+
+  function flashConcern() {
+    var ta = $('concern');
+    ta.classList.remove('invalid', 'shake');
+    void ta.offsetWidth;
+    ta.classList.add('invalid', 'shake');
+    ta.focus();
+    setTimeout(function () { ta.classList.remove('shake'); }, 320);
+    ta.addEventListener('input', function once() {
+      ta.classList.remove('invalid');
+      ta.removeEventListener('input', once);
+    });
   }
 
   /* ---------- 种子导入 ---------- */
@@ -614,6 +719,87 @@
       var lines = ta.value.split(/\n{2,}/).filter(Boolean);
       lastResult.edited.script = lines.length ? lines : paragraphs.slice();
       lastResult.script = lastResult.edited.script.slice();
+    });
+  }
+
+  /* ---------- 生成：loading 态 + 数据源缺失提示 ---------- */
+  var genBusy = false;
+
+  function genLabel(txt) {
+    var el = $('btnGen').querySelector('.btn-label');
+    if (el) el.textContent = txt;
+  }
+
+  function setBusy(on) {
+    var b = $('btnGen');
+    if (on) {
+      b.classList.add('loading');
+      b.setAttribute('aria-busy', 'true');
+      genLabel('生成中…');
+      $('btnRecalc').disabled = true;
+      $('btnSave').disabled = true;
+      $('btnExport').disabled = true;
+      $('btnPolish').disabled = true;
+    } else {
+      b.classList.remove('loading');
+      b.removeAttribute('aria-busy');
+      genLabel('生成方案');
+      $('btnRecalc').disabled = !lastResult;
+      $('btnSave').disabled = !lastResult;
+      $('btnExport').disabled = !lastResult;
+      $('btnPolish').disabled = !lastResult;
+    }
+  }
+
+  /* 缺什么数据就说缺什么，并指向去哪补 */
+  function genBlocked() {
+    var s = dsState();
+    if (!s.archive) {
+      showHint('产品档案库未加载：请到「产品档案库」页导入 TSV 建立档案');
+      pulseChip('archive');
+      showBanner('产品档案库未加载：请到「产品档案库」页导入 TSV 建立档案');
+      return true;
+    }
+    if (!s.scheme) {
+      showHint('方案库未加载：请点击下方「导入方案库种子」');
+      pulseChip('scheme');
+      showBanner('方案库未加载：请点击下方「导入方案库种子」');
+      return true;
+    }
+    if (!$('concern').value.trim()) {
+      showHint('请先填写客户肌肤问题');
+      flashConcern();
+      showBanner('请先填写客户肌肤问题');
+      return true;
+    }
+    return false;
+  }
+
+  function tryGenerate(preserveLocked) {
+    if (genBusy) return;
+    if (genBlocked()) return;
+    genBusy = true;
+    var t0 = Date.now();
+    setBusy(true);
+    /* 同步计算前让出一帧，保证 loading 被绘制 */
+    requestAnimationFrame(function () {
+      setTimeout(function () {
+        var elapsed;
+        try {
+          generate(preserveLocked);
+        } catch (err) {
+          showBanner('生成失败：' + (err && err.message ? err.message : String(err)));
+        } finally {
+          elapsed = Date.now() - t0;
+          if (elapsed > 1200) {
+            genLabel('生成中…（方案较复杂，请稍候）');
+            setTimeout(function () { genBusy = false; setBusy(false); }, 600);
+          } else {
+            genBusy = false;
+            setBusy(false);
+          }
+        }
+      }, 0);
     });
   }
 
@@ -985,10 +1171,51 @@
 
   function recalc() {
     if (!lastResult) { showBanner('请先生成方案'); return; }
-    generate(true);
+    tryGenerate(true);
   }
 
-  $('btnGen').addEventListener('click', function () { generate(false); });
+  /* ---------- 区块折叠（偏好持久化到 sb_engine_fold_v1） ---------- */
+  var foldState = (function () {
+    try {
+      var o = JSON.parse(localStorage.getItem(FOLD_KEY) || '{}');
+      return (o && typeof o === 'object') ? o : {};
+    } catch (e) { return {}; }
+  })();
+
+  function applyFold() {
+    Array.prototype.forEach.call(document.querySelectorAll('.section'), function (sec) {
+      var head = sec.querySelector('.sec-head');
+      if (!head) return;
+      var folded = !!foldState[sec.id];
+      sec.classList.toggle('folded', folded);
+      head.setAttribute('aria-expanded', folded ? 'false' : 'true');
+    });
+  }
+
+  function toggleFold(id) {
+    foldState[id] = !foldState[id];
+    try { localStorage.setItem(FOLD_KEY, JSON.stringify(foldState)); } catch (e) {}
+    applyFold();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.section'), function (sec) {
+    var head = sec.querySelector('.sec-head');
+    if (!head) return;
+    head.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('#btnPolish')) return;
+      toggleFold(sec.id);
+    });
+    head.addEventListener('keydown', function (e) {
+      if (e.target.closest && e.target.closest('#btnPolish')) return;
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        toggleFold(sec.id);
+      }
+    });
+  });
+  applyFold();
+
+  $('btnGen').addEventListener('click', function () { tryGenerate(false); });
   $('btnRecalc').addEventListener('click', recalc);
   $('btnSave').addEventListener('click', saveCase);
   $('btnExport').addEventListener('click', exportText);
