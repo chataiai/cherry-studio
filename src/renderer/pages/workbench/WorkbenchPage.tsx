@@ -185,6 +185,35 @@ export default function WorkbenchPage() {
         return
       }
 
+      if (request?.method === 'askSchemeAI') {
+        const args = request.args as { ask?: string; schemeContext?: unknown } | undefined
+        if (!args?.ask) {
+          respond(id, { ok: false, error: '缺少润色需求' })
+          return
+        }
+        const startedAt = Date.now()
+        logger.info('Workbench bridge askSchemeAI started', { requestId: id, askLength: args.ask.length })
+        void window.api.workbench
+          .askSchemeAI({ ask: args.ask, schemeContext: args.schemeContext })
+          .then((data) => {
+            logger.info('Workbench bridge askSchemeAI completed', {
+              requestId: id,
+              durationMs: Date.now() - startedAt,
+              chars: data?.text?.length ?? 0
+            })
+            respond(id, { ok: true, data })
+          })
+          .catch((error: unknown) => {
+            logger.error('Workbench bridge askSchemeAI failed', {
+              requestId: id,
+              durationMs: Date.now() - startedAt,
+              error
+            })
+            respond(id, { ok: false, error: error instanceof Error ? error.message : String(error) })
+          })
+        return
+      }
+
       if (request?.method === 'printToPdf') {
         const args = request.args as { filename?: string } | undefined
         void (

@@ -11,6 +11,7 @@ import type { UniqueModelId } from '@shared/data/types/model'
 import type { workbenchRequestSchemas } from '@shared/ipc/schemas/workbench'
 import type { IpcHandlersFor } from '@shared/ipc/types'
 import { buildFormulaAiPrompt, FORMULA_AI_SYSTEM_PROMPT } from '@shared/utils/formulaAiContext'
+import { buildSchemeAiPrompt, SCHEME_AI_SYSTEM_PROMPT } from '@shared/utils/schemeAiContext'
 
 import { exposeAiError } from './exposeAiError'
 
@@ -113,6 +114,59 @@ export const workbenchHandlers: IpcHandlersFor<typeof workbenchRequestSchemas> =
             ? error.message
             : String(error)
         logger.error('workbench.ask_ai failed', {
+          modelId,
+          durationMs: Date.now() - startedAt,
+          timedOut,
+          message
+        })
+        throw new Error(message)
+      } finally {
+        clearTimeout(timer)
+      }
+    }),
+  'workbench.ask_scheme_ai': async ({ schemeContext, ask }) =>
+    exposeAiError('workbench.ask_scheme_ai', async () => {
+      const modelId = (application.get('PreferenceService').get('chat.default_model_id') ??
+        null) as UniqueModelId | null
+      if (!modelId) {
+        throw new Error('未配置默认对话模型：请先在设置中选择默认模型')
+      }
+
+      const system = SCHEME_AI_SYSTEM_PROMPT
+      const prompt = buildSchemeAiPrompt(schemeContext, ask)
+
+      // 铁律 14 自证：这里打印的就是真正发给服务商的 system + prompt 全文。
+      logger.info('workbench.ask_scheme_ai request body (铁律14 自证)', { modelId, system, prompt })
+
+      const controller = new AbortController()
+      let timedOut = false
+      const timeoutMs = AI_TIMEOUT_MS
+      const timer = setTimeout(() => {
+        timedOut = true
+        controller.abort()
+      }, timeoutMs)
+      const startedAt = Date.now()
+      try {
+        const { text } = await application.get('AiService').generateText({
+          uniqueModelId: modelId,
+          system,
+          prompt,
+          conversation: { id: `one-shot:${randomUUID()}` },
+          requestOptions: { signal: controller.signal, maxRetries: 0 }
+        })
+        logger.info('workbench.ask_scheme_ai completed', {
+          modelId,
+          durationMs: Date.now() - startedAt,
+          chars: text.length
+        })
+        return { text }
+      } catch (error) {
+        const message = timedOut
+          ? `AI 生成超时（${Math.round(timeoutMs / 1000)} 秒）：模型未在限定时间内返回，请检查默认模型与网络`
+          : error instanceof Error
+            ? error.message
+            : String(error)
+        logger.error('workbench.ask_scheme_ai failed', {
           modelId,
           durationMs: Date.now() - startedAt,
           timedOut,

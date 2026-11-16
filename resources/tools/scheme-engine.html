@@ -244,7 +244,7 @@
       <div class="sec-body"><div class="empty"><div class="icon">🌅</div><div class="cause">暂无流程</div><div class="suggest">命中方案库案例后自动生成早晚流程；未命中时建议补充问题描述或导入方案库种子。</div></div></div>
     </div>
     <div class="section" id="sec-script">
-      <div class="sec-head"><div class="sec-idx">5</div><div class="sec-title">使用话术</div><div class="sec-sub">3 段：共情 / 解释 / 叮嘱</div></div>
+      <div class="sec-head"><div class="sec-idx">5</div><div class="sec-title">使用话术</div><div class="sec-sub">3 段：共情 / 解释 / 叮嘱</div><button class="btn btn-ghost" id="btnPolish" disabled style="height:30px;font-size:12.5px;padding:0 12px">✨ AI 润色话术</button></div>
       <div class="sec-body"><div class="empty"><div class="icon">💬</div><div class="cause">暂无话术</div><div class="suggest">生成方案后自动生成话术草稿，可在此基础上润色。</div></div></div>
     </div>
   </div>
@@ -614,6 +614,7 @@
     renderPair(pair);
     renderFlow(scheme);
     renderScript(script);
+    $('btnPolish').disabled = false;
     showBanner('方案已生成：命中 ' + codes.join('/') + (scheme ? '，方案 ' + scheme.faId : '（关键词规则）') + '，核心 ' + core.length + ' / 配品 ' + pair.length, true);
   }
 
@@ -679,8 +680,96 @@
     });
   }
 
+  /* ========== 铁律 14 · AI 边界（三层校验） ========== */
+  /* 第 1 层：工具内正则前置拦截。桥调用前本地拒绝，不发任何 IPC。 */
+  var AI_EXACT = /\d+(?:\.\d+)?\s*%/;
+  var PRICE_HINT = /(?:¥|￥|RMB|元|报价|供货价|底价|成本|毛利|赚|利润)/i;
+
+  /* 第 3 层：递归自检，覆盖字符串 / 数组 / 对象。 */
+  function aiHasExactAmount(value) {
+    if (value == null) return false;
+    if (typeof value === 'string') return AI_EXACT.test(value);
+    if (typeof value === 'number') return false;
+    if (Array.isArray(value)) return value.some(aiHasExactAmount);
+    if (typeof value === 'object') {
+      for (var k in value) {
+        if (Object.prototype.hasOwnProperty.call(value, k) && aiHasExactAmount(value[k])) return true;
+      }
+    }
+    return false;
+  }
+
+  function aiHasPrice(value) {
+    if (value == null) return false;
+    if (typeof value === 'string') return PRICE_HINT.test(value);
+    if (Array.isArray(value)) return value.some(aiHasPrice);
+    if (typeof value === 'object') {
+      for (var k in value) {
+        if (Object.prototype.hasOwnProperty.call(value, k) && aiHasPrice(value[k])) return true;
+      }
+    }
+    return false;
+  }
+
+  /* 润色话术：只改话术，绝不改选品/排序/流程。 */
+  function polishScript() {
+    if (!lastResult) { showBanner('请先生成方案'); return; }
+    var bridge = window.sbBridge;
+    if (!bridge || typeof bridge.askSchemeAI !== 'function') {
+      showBanner('当前环境不支持 AI 润色（桥未就绪）');
+      return;
+    }
+
+    /* 构造 schemeContext：只含 concern / effectCodes / bands，禁 SKU/产品名/价格/成分 */
+    var concern = lastResult.concern.slice(0, 200);
+    var effectCodes = lastResult.codes.slice(0, 6).map(function (c) { return c.toUpperCase(); });
+    /* 档位：方案引擎没有原料添加量，统一用 mid 占位（仅表达"正常用量"语义） */
+    var bands = effectCodes.length ? ['mid'] : [];
+    var schemeContext = { concern: concern, effectCodes: effectCodes, bands: bands };
+
+    /* 话术草稿 + 润色需求，一起放进 ask */
+    var draft = lastResult.script.map(function (p, i) {
+      return ['（共情）', '（解释）', '（叮嘱）'][i] + '：' + p;
+    }).join('\n\n');
+    var ask = '请润色以下话术，使其更亲切自然、适合门店顾问对客户复述，保留三段结构（共情/解释/叮嘱），不要增删产品与流程步骤：\n\n' + draft;
+
+    /* 第 1 层 + 第 3 层：本地拦截 */
+    if (aiHasExactAmount(schemeContext) || aiHasExactAmount(ask)) {
+      showBanner('拦截：润色请求含精确含量（铁律 14），已阻止发送');
+      return;
+    }
+    if (aiHasPrice(schemeContext) || aiHasPrice(ask)) {
+      showBanner('拦截：润色请求含价格信息（铁律 14），已阻止发送');
+      return;
+    }
+
+    $('btnPolish').disabled = true;
+    $('btnPolish').textContent = '润色中…';
+    showBanner('AI 正在润色话术（只改话术，不改选品/流程）…');
+
+    bridge.askSchemeAI({ ask: ask, schemeContext: schemeContext })
+      .then(function (data) {
+        if (!data || typeof data.text !== 'string') throw new Error('AI 返回为空');
+        /* 只更新话术区，不动核心单品/配品/流程 */
+        lastResult.script = data.text.split(/\n{2,}/).filter(Boolean).slice(0, 3);
+        if (lastResult.script.length < 3) {
+          lastResult.script = data.text.split('\n').filter(Boolean).slice(0, 3);
+        }
+        renderScript(lastResult.script);
+        showBanner('话术已润色（仅话术变更，选品/流程不变）', true);
+      })
+      .catch(function (err) {
+        showBanner('AI 润色失败：' + (err && err.message ? err.message : String(err)));
+      })
+      .finally(function () {
+        $('btnPolish').disabled = false;
+        $('btnPolish').textContent = '✨ AI 润色话术';
+      });
+  }
+
   $('btnGen').addEventListener('click', generate);
   $('btnExport').addEventListener('click', exportText);
+  $('btnPolish').addEventListener('click', polishScript);
   renderDsBar();
 })();
 </script>

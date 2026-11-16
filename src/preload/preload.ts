@@ -319,6 +319,34 @@ const api = {
       }
       throw new Error('Invalid IpcApi result')
     },
+    /** 方案引擎 AI 润色话术（铁律 14）：只传 concern / effectCodes / bands，禁价格与精确含量。 */
+    askSchemeAI: async (payload: { ask: string; schemeContext: unknown }): Promise<{ text: string }> => {
+      const result = await ipcApi.request('workbench.ask_scheme_ai', payload)
+      if (typeof result !== 'object' || result === null || !('ok' in result)) {
+        throw new Error('Invalid IpcApi result')
+      }
+      if (result.ok === true && 'data' in result) {
+        return result.data as { text: string }
+      }
+      if (result.ok === false && 'error' in result) {
+        const error = result.error
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          typeof error.code === 'string' &&
+          'message' in error &&
+          typeof error.message === 'string'
+        ) {
+          throw IpcError.fromJSON({
+            code: error.code,
+            message: error.message,
+            data: 'data' in error ? error.data : undefined
+          })
+        }
+      }
+      throw new Error('Invalid IpcApi result')
+    },
     /** Save a base64-encoded PDF buffer to a user-chosen path. */
     savePdf: async (payload: { dataBase64: string; defaultName: string }): Promise<{ savedPath: string }> => {
       const result = await ipcApi.request('workbench.save_pdf', payload)

@@ -1,6 +1,7 @@
 import * as z from 'zod'
 
 import { FormulaAiAskSchema, FormulaAiContextSchema } from '@shared/utils/formulaAiContext'
+import { SchemeAiAskSchema, SchemeAiContextSchema } from '@shared/utils/schemeAiContext'
 
 import { defineRoute } from '../define'
 
@@ -26,6 +27,17 @@ export const workbenchRequestSchemas = {
     input: z.strictObject({
       formulaContext: FormulaAiContextSchema,
       ask: FormulaAiAskSchema
+    }),
+    output: z.object({ text: z.string() })
+  }),
+  /**
+   * 方案引擎 AI 润色话术（铁律 14）。请求体严格三键：concern / effectCodes / bands。
+   * SKU、产品名、INCI、精确含量、价格一律禁止入体。
+   */
+  'workbench.ask_scheme_ai': defineRoute({
+    input: z.strictObject({
+      schemeContext: SchemeAiContextSchema,
+      ask: SchemeAiAskSchema
     }),
     output: z.object({ text: z.string() })
   }),

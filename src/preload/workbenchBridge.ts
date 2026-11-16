@@ -73,6 +73,9 @@ const bridge = {
   /** 走主进程的默认模型通道；载荷只允许含角色/标签/档位。 */
   askAI: (args: { ask: string; formulaContext?: unknown }): Promise<{ text: string }> =>
     invoke('askAI', args).then((data) => data as { text: string }),
+  /** 方案引擎话术润色；载荷只允许 concern / effectCodes / bands（铁律 14）。 */
+  askSchemeAI: (args: { ask: string; schemeContext: unknown }): Promise<{ text: string }> =>
+    invoke('askSchemeAI', args).then((data) => data as { text: string }),
   /** 经宿主 webview.printToPDF 直接导出 PDF，并弹出保存对话框。 */
   printToPdf: (args: { filename?: string } = {}): Promise<{ savedPath?: string }> =>
     invoke('printToPdf', args).then((data) => (data as { savedPath?: string }) || {})
