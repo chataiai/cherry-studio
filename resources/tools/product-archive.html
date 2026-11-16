@@ -208,6 +208,15 @@
   .toast.err{background:rgba(179,38,30,.95)}
   .toast.ok{background:rgba(15,110,86,.95)}
   .hidden{display:none !important}
+  /* 功效码标签式多选控件 */
+  .eff-box{display:flex;flex-wrap:wrap;gap:6px;padding:7px 9px;min-height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;align-items:center;transition:border-color .15s}
+  .eff-box:focus-within{border-color:#0F6E56;box-shadow:0 0 0 3px rgba(15,110,86,.09)}
+  .eff-box .eff-tag{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 4px 0 9px;border-radius:99px;background:rgba(15,110,86,.1);color:#0B5845;font-size:12px;font-weight:600;line-height:1;user-select:none}
+  .eff-box .eff-tag.sealed{background:rgba(0,0,0,.06);color:#8E8E93}
+  .eff-box .eff-tag.unknown{background:rgba(255,59,48,.1);color:#B3261E}
+  .eff-box .eff-tag .eff-x{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;cursor:pointer;color:currentColor;opacity:.6;font-size:13px;font-weight:400;line-height:1}
+  .eff-box .eff-tag .eff-x:hover{opacity:1;background:rgba(0,0,0,.08)}
+  .eff-box input.eff-input{flex:1;min-width:120px;border:0;outline:0;padding:3px 0;font-size:13px;background:transparent}
 </style>
 </head>
 <body>
@@ -888,13 +897,33 @@
       return '<div class="field' + (f.full ? ' full' : '') + '"><label for="' + id + '">' + esc(f.label) + '</label>' + input + '</div>';
     }).join('');
     document.getElementById('form').innerHTML = html;
-    var effEl = document.getElementById('f_effCode');
-    if (effEl) {
-      var effHint = document.createElement('span');
-      effHint.className = 'hint';
-      effHint.id = 'effHint';
-      effEl.parentNode.appendChild(effHint);
+
+    /* 把功效码 datalist input 升级为标签式多选（隐藏原 input 做真实值存储） */
+    var effOrig = document.getElementById('f_effCode');
+    if (effOrig) {
+      effOrig.classList.add('hidden');
+      effOrig.setAttribute('aria-hidden', 'true');
+      var box = document.createElement('div');
+      box.className = 'eff-box';
+      box.id = 'f_effCodeBox';
+      var vis = document.createElement('input');
+      vis.type = 'text';
+      vis.className = 'eff-input';
+      vis.id = 'f_effCodeInput';
+      vis.setAttribute('list', 'codeList');
+      vis.placeholder = '选码或输入中文功效（回车确认）…';
+      box.appendChild(vis);
+      effOrig.parentNode.insertBefore(box, effOrig.nextSibling);
+      /* 把 hint 也挪到 box 后面，让 label → hidden input → box → hint 顺序清爽 */
+      var hint = document.getElementById('effHint');
+      if (hint) hint.parentNode.removeChild(hint);
+      var newHint = document.createElement('span');
+      newHint.className = 'hint';
+      newHint.id = 'effHint';
+      box.parentNode.appendChild(newHint);
+      bindEffTags(effOrig, box, vis);
     }
+
     document.getElementById('btnGenCode').addEventListener('click', genCode);
     var imgEl = document.getElementById('f_image');
     if (imgEl) {
@@ -909,6 +938,102 @@
     }).join('');
   }
 
+  /* ---------- 功效码标签式多选控件 ---------- */
+  function bindEffTags(real, box, input) {
+    /* 渲染：根据 real.value 重建标签 */
+    function render() {
+      var existing = box.querySelectorAll('.eff-tag');
+      existing.forEach(function (n) { n.parentNode.removeChild(n); });
+      var codes = splitCodes(real.value);
+      for (var i = codes.length - 1; i >= 0; i--) box.insertBefore(makeEffTag(codes[i]), input);
+    }
+    function commit() {
+      var codes = splitCodes(real.value);
+      real.value = codes.join(',');
+    }
+    function makeEffTag(code) {
+      var hit = SbCode.get(code);
+      var label = code;
+      var cls = 'eff-tag';
+      if (hit) {
+        if (hit.status === '封存') cls += ' sealed';
+        label = code + ' · ' + hit.cn;
+      } else {
+        cls += ' unknown';
+        label = code + '（未注册）';
+      }
+      var tag = document.createElement('span');
+      tag.className = cls;
+      tag.dataset.code = code;
+      tag.innerHTML = '<span class="eff-code">' + esc(code) + '</span>' +
+        (hit ? '<span class="eff-cn" style="opacity:.7;font-weight:400;font-size:11px;margin-left:2px">' + esc(hit.cn) + '</span>' : '') +
+        '<span class="eff-x" title="移除" role="button" tabindex="0">×</span>';
+      var x = tag.querySelector('.eff-x');
+      x.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); removeCode(code); input.focus(); });
+      x.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); removeCode(code); input.focus(); } });
+      return tag;
+    }
+    function addCode(raw) {
+      var text = String(raw || '').trim();
+      if (!text) return { ok: false, message: '空值' };
+      /* 兼容一次粘多个（SW,RP 或 SW RP 或 SW、RP）：先 splitCodes 再逐条校验 */
+      var tokens = splitCodes(text);
+      var orig = state.editing ? splitCodes(state.editing.effCode) : [];
+      var codes = splitCodes(real.value);
+      var added = [];
+      for (var i = 0; i < tokens.length; i++) {
+        var tk = tokens[i];
+        var ok = normalizeEffInput(tk, orig);
+        if (!ok.ok) return ok;
+        var newCode = splitCodes(ok.code)[0];
+        if (newCode && codes.indexOf(newCode) < 0) { codes.push(newCode); added.push(newCode); }
+      }
+      if (added.length) {
+        real.value = codes.join(',');
+        commit();
+        render();
+      }
+      return { ok: true, added: added };
+    }
+    function removeCode(code) {
+      var codes = splitCodes(real.value).filter(function (c) { return c !== code; });
+      real.value = codes.join(',');
+      commit();
+      render();
+    }
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ',' || e.key === '，') {
+        e.preventDefault();
+        var res = addCode(input.value);
+        if (!res.ok && input.value) flash(res.message, 'err');
+        input.value = '';
+      } else if (e.key === 'Backspace' && !input.value) {
+        var tags = box.querySelectorAll('.eff-tag');
+        if (tags.length) {
+          var last = tags[tags.length - 1].dataset.code;
+          removeCode(last);
+        }
+      }
+    });
+    input.addEventListener('change', function () {
+      /* datalist 选择后浏览器走 change，这时候值就是码本身（如 "SW"） */
+      if (!input.value) return;
+      var res = addCode(input.value);
+      if (!res.ok) flash(res.message, 'err');
+      input.value = '';
+    });
+    input.addEventListener('blur', function () {
+      /* blur 时如果还有未提交的内容（中文功效输入未回车），尝试一次性提交 */
+      if (!input.value.trim()) return;
+      var res = addCode(input.value);
+      if (!res.ok) flash(res.message, 'err');
+      input.value = '';
+    });
+    render();
+    /* 把接口暴露给外部（openDrawer 里会调用） */
+    box._eff = { render: render, commit: commit, setValue: function (v) { real.value = v || ''; commit(); render(); } };
+  }
+
   function openDrawer(sku) {
     var it = state.doc.items.filter(function (x) { return x.sku === sku; })[0];
     if (!it) return;
@@ -920,6 +1045,9 @@
       var el = document.getElementById('f_' + f.key);
       if (el) el.value = it[f.key] || '';
     });
+    /* 功效码：隐藏 input 已随循环更新，标签控件强制重渲染 */
+    var box = document.getElementById('f_effCodeBox');
+    if (box && box._eff) box._eff.render();
     state.originalEff = splitCodes(it.effCode);
     document.getElementById('f_code').value = it.code || '';
     var fixed = /^HZAF-00[1-4]$/i.test(it.sku);
