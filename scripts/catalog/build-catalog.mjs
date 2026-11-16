@@ -35,6 +35,8 @@ const SCHEMES = path.resolve(ROOT, getArg('--schemes', 'data/product-archive/sch
 const NAMEMAP = path.resolve(ROOT, getArg('--name-map', 'data/product-archive/name-map.seed.tsv'))
 const OUT = path.resolve(ROOT, getArg('--out', 'build/catalog'))
 const TPL_DIR = path.join(__dirname, 'templates')
+/* 图片一期约定目录（白底图/海报图），构建时自动创建 */
+const IMAGE_DIR = path.join(ROOT, 'data/product-archive/images')
 
 /* ---------- 工具 ---------- */
 function sha256(buf) {
@@ -294,6 +296,8 @@ if (CHECK) {
 /* ---------- 构建 ---------- */
 fs.rmSync(OUT, { recursive: true, force: true })
 fs.mkdirSync(OUT, { recursive: true })
+/* 首次构建自动创建图片目录，避免手工建目录后图片无处放 */
+fs.mkdirSync(IMAGE_DIR, { recursive: true })
 
 const pageEntries = []
 products.forEach(function (p) {
@@ -325,6 +329,7 @@ console.log('构建完成：' + products.length + ' 页 + index.html + build-man
 console.log('  源 sha256 archive: ' + sourceSha256.archive.slice(0, 16) + '…')
 console.log('  源 sha256 schemes: ' + sourceSha256.schemes.slice(0, 16) + '…')
 console.log('  noindex 100% · 禁出字段 0 命中')
+console.log('  图片目录已确保存在：' + path.relative(ROOT, IMAGE_DIR) + path.sep)
 
 function fatal(msg) {
   console.error('FATAL: ' + msg)
