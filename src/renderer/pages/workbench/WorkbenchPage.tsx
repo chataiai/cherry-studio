@@ -48,6 +48,8 @@ function renderToolIcon(iconId: string | undefined, size = 18) {
       return <Icons.RefreshCcw size={size} strokeWidth={1.8} className="text-[var(--brand)]" />
     case 'FolderArchive':
       return <Icons.FolderArchive size={size} strokeWidth={1.8} className="text-[var(--brand)]" />
+    case 'Sparkles':
+      return <Icons.Sparkles size={size} strokeWidth={1.8} className="text-[var(--brand)]" />
     default:
       return null
   }

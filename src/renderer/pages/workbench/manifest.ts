@@ -66,6 +66,14 @@ export const WORKBENCH_TOOLS: WorkbenchTool[] = [
     iconId: 'FolderArchive'
   },
   {
+    id: 'scheme-engine',
+    file: 'scheme-engine.html',
+    title: '方案引擎',
+    group: '研发组',
+    desc: '客户肌肤问题 → 产品搭配方案、早晚流程与使用话术；方案库 + 命名对照 + 打分排序',
+    iconId: 'Sparkles'
+  },
+  {
     id: 'compliance-checker',
     file: 'compliance-checker.html',
     title: '合规文案审核',
