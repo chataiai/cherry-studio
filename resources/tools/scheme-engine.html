@@ -171,6 +171,10 @@
       </div>
     </div>
     <div class="spacer"></div>
+    <button class="btn btn-ghost" id="btnCases" style="margin-right:8px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      案例
+    </button>
     <button class="btn btn-ghost" id="btnExport" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       导出文本
@@ -214,11 +218,27 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
       生成方案
     </button>
+    <button class="btn btn-ghost" id="btnRecalc" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>
+      重新计算
+    </button>
+    <button class="btn btn-ghost" id="btnSave" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      保存方案
+    </button>
     <div class="seed-btns">
       <button class="btn btn-ghost" id="btnImportScheme">导入方案库种子</button>
       <button class="btn btn-ghost" id="btnImportName">导入命名对照种子</button>
     </div>
     <span class="ds-status" id="dsStatus"></span>
+  </div>
+  <!-- 案例列表面板 -->
+  <div class="case-panel" id="casePanel" style="display:none;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#FAFAFB">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <b style="font-size:13.5px">已保存方案 <span id="caseCount" style="color:var(--t3);font-weight:400"></span></b>
+      <button class="btn btn-ghost" id="btnCloseCases" style="height:28px;font-size:12px;padding:0 10px">收起</button>
+    </div>
+    <div id="caseList" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto"></div>
   </div>
   <div class="banner" id="banner"></div>
   <input type="file" id="fileScheme" accept=".json" hidden />
@@ -255,6 +275,7 @@
 <script src="sb-concern-rules.js"></script>
 <script src="sb-scheme-lib.js"></script>
 <script src="sb-score.js"></script>
+<script src="sb-case-store.js"></script>
 <script>
 (function () {
   'use strict';
@@ -486,6 +507,21 @@
         el.textContent = det.classList.contains('show') ? '收起命中' : '展开全部命中（' + (items.filter(function (i) { return (i.product || i).sku === sku; })[0] || {}).hits.length + ' 条）';
       });
     });
+
+    /* 锁定/解锁核心单品（写入 edited.picks） */
+    body.querySelectorAll('.lock-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!lastResult) return;
+        var sku = btn.getAttribute('data-sku');
+        var picks = lastResult.edited.picks;
+        var idx = picks.indexOf(sku);
+        if (idx >= 0) picks.splice(idx, 1);
+        else picks.push(sku);
+        /* 重渲染核心区以更新按钮状态和锁定高亮 */
+        renderProducts('sec-core', lastResult.core, picks);
+        showBanner(idx >= 0 ? '已解锁 ' + sku : '已锁定 ' + sku + '（重新计算不覆盖）', true);
+      });
+    });
   }
 
   function renderPair(items) {
@@ -511,33 +547,48 @@
     body.innerHTML = html;
   }
 
-  function renderFlow(scheme) {
+  function renderFlow(flow) {
     var body = $('sec-flow').querySelector('.sec-body');
-    if (!scheme) {
+    if (!flow) {
       body.innerHTML = '<div class="empty"><div class="icon">🌅</div><div class="cause">未命中方案库案例</div><div class="suggest">请补充更具体的肌肤问题描述，或导入方案库种子（FA-01~13）以获取早晚流程。当前仅靠关键词规则无法生成流程。</div></div>';
       return;
     }
-    var am = scheme.amFlow || [], pm = scheme.pmFlow || [];
+    var am = flow.am || [], pm = flow.pm || [];
     var html = '<div class="flow-grid">';
-    html += '<div class="flow-col"><h4>🌅 早间</h4><ol>';
-    am.forEach(function (t) { html += flowLi(t); });
+    html += '<div class="flow-col"><h4>🌅 早间 <small style="color:var(--t3);font-weight:400">（可点击编辑）</small></h4><ol>';
+    am.forEach(function (t, i) { html += flowLi(t, 'am', i); });
     html += '</ol></div>';
-    html += '<div class="flow-col"><h4>🌙 晚间</h4><ol>';
-    pm.forEach(function (t) { html += flowLi(t); });
+    html += '<div class="flow-col"><h4>🌙 晚间 <small style="color:var(--t3);font-weight:400">（可点击编辑）</small></h4><ol>';
+    pm.forEach(function (t, i) { html += flowLi(t, 'pm', i); });
     html += '</ol></div>';
     html += '</div>';
-    if (scheme.boost) {
-      html += '<div class="boost-box"><b>周期加强：</b>' + escapeHtml(scheme.boost) + '</div>';
+    if (flow.boost) {
+      html += '<div class="boost-box" contenteditable="true" data-field="boost" style="outline:none">' +
+        '<b>周期加强：</b>' + escapeHtml(flow.boost) + '</div>';
     }
+    html += '<div style="margin-top:10px;font-size:11.5px;color:var(--t3)">点击流程文字可直接编辑，自动保存到案例 edited.flow</div>';
     body.innerHTML = html;
+
+    /* 编辑即保存到 edited.flow */
+    body.querySelectorAll('[contenteditable]').forEach(function (el) {
+      el.addEventListener('blur', function () {
+        if (!lastResult || !lastResult.edited.flow) return;
+        var field = el.getAttribute('data-field');
+        if (field === 'boost') {
+          lastResult.edited.flow.boost = el.textContent.replace(/^周期加强：/, '').trim();
+        } else {
+          var slot = el.getAttribute('data-slot');
+          var idx = parseInt(el.getAttribute('data-idx'), 10);
+          lastResult.edited.flow[slot][idx] = el.textContent.trim();
+        }
+      });
+    });
   }
 
-  function flowLi(text) {
+  function flowLi(text, slot, idx) {
     var r = resolveFlowItem(text);
-    if (r.ok) {
-      return '<li>' + escapeHtml(text) + ' <span class="sku">→ ' + escapeHtml(r.sku) + '</span></li>';
-    }
-    return '<li>' + escapeHtml(text) + ' <span class="unresolved">（未匹配 SKU）</span></li>';
+    var skuTag = r.ok ? ' <span class="sku">→ ' + escapeHtml(r.sku) + '</span>' : ' <span class="unresolved">（未匹配 SKU）</span>';
+    return '<li contenteditable="true" data-slot="' + slot + '" data-idx="' + idx + '" style="outline:none">' + escapeHtml(text) + skuTag + '</li>';
   }
 
   function renderScript(paragraphs) {
@@ -549,25 +600,41 @@
     var tags = ['问题共情', '方案解释', '使用叮嘱'];
     var html = '<div class="script-block">';
     paragraphs.forEach(function (p, i) {
-      html += '<p><span class="script-tag">' + tags[i] + '</span>' + escapeHtml(p) + '</p>';
+      html += '<p><span class="script-tag">' + (tags[i] || '段落' + (i + 1)) + '</span>' + escapeHtml(p) + '</p>';
     });
     html += '</div>';
+    html += '<textarea id="scriptEditor" rows="6" placeholder="在此改写话术，自动保存到案例 edited.script…" style="width:100%;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#FAFAFB;outline:none;font-size:13px;line-height:1.7;resize:vertical;font-family:inherit"></textarea>';
+    html += '<div style="margin-top:6px;font-size:11.5px;color:var(--t3)">话术可全文改写；AI 润色也只更新本区块，不改选品/流程</div>';
     body.innerHTML = html;
+
+    var ta = $('scriptEditor');
+    ta.value = paragraphs.join('\n\n');
+    ta.addEventListener('input', function () {
+      if (!lastResult) return;
+      var lines = ta.value.split(/\n{2,}/).filter(Boolean);
+      lastResult.edited.script = lines.length ? lines : paragraphs.slice();
+      lastResult.script = lastResult.edited.script.slice();
+    });
   }
 
   /* ---------- 主流程 ---------- */
-  function generate() {
+  function generate(preserveLocked) {
     var concern = $('concern').value.trim();
     if (!concern) { showBanner('请输入客户肌肤问题描述'); return; }
     var s = dsState();
     if (!s.archive) { showBanner('产品档案库未加载：请到「产品档案库」导入 TSV'); return; }
     if (!s.scheme) { showBanner('方案库未加载：请点击「导入方案库种子」'); return; }
 
+    /* 保留上一次的 edited（重新计算时不丢人工位） */
+    var prevEdited = (lastResult && lastResult.edited) ? lastResult.edited : emptyEdited();
+
     /* 1. 问题 → 码 */
     var cr = SbConcern.match(concern);
     var codes = [];
     (cr.hits || []).forEach(function (h) { if (codes.indexOf(h.code) < 0 && !SEALED[h.code]) codes.push(h.code); });
     codes = codes.slice(0, 3);
+    /* edited.codes 优先于引擎建议（人工增删目标码） */
+    if (preserveLocked && prevEdited.codes && prevEdited.codes.length) codes = prevEdited.codes.slice(0, 6);
 
     if (!codes.length) {
       lastResult = null;
@@ -594,28 +661,74 @@
     };
     var ranked = SbScore.rank(products, codes, opts);
 
-    /* 4. 核心单品 1-2（非封存优先） */
-    var core = ranked.filter(function (r) { return !r.sealedBlocked; }).slice(0, 2);
+    /* 4. 核心单品 1-2（非封存优先）；重新计算时保留已锁定 */
+    var lockedSkus = (preserveLocked ? prevEdited.picks : []) || [];
+    var coreCandidates = ranked.filter(function (r) { return !r.sealedBlocked; });
+    /* 锁定的单品强制进核心（按原顺序） */
+    var lockedItems = coreCandidates.filter(function (r) { return lockedSkus.indexOf((r.product || r).sku) >= 0; });
+    var lockedSet = {};
+    lockedItems.forEach(function (r) { lockedSet[(r.product || r).sku] = true; });
+    var core = lockedItems.concat(
+      coreCandidates.filter(function (r) { return !lockedSet[(r.product || r).sku]; })
+    ).slice(0, 2);
     var coreSkus = core.map(function (r) { return (r.product || r).sku; });
 
-    /* 5. 配品 2-4 */
-    var pair = ranked.filter(function (r) {
+    /* 5. 配品 2-4：引擎输出 + edited.extras（人加） - edited.removed（人删） */
+    var pairBase = ranked.filter(function (r) {
       return coreSkus.indexOf((r.product || r).sku) < 0;
     }).slice(0, 4);
+    var removedSet = {};
+    (preserveLocked ? prevEdited.removed : []).forEach(function (sku) { removedSet[sku] = true; });
+    var pair = pairBase.filter(function (r) { return !removedSet[(r.product || r).sku]; });
+    /* 人加的配品（extras 中不在 pairBase 的） */
+    if (preserveLocked && prevEdited.extras && prevEdited.extras.length) {
+      products.forEach(function (p) {
+        if (prevEdited.extras.indexOf(p.sku) >= 0 &&
+            coreSkus.indexOf(p.sku) < 0 &&
+            !pair.some(function (r) { return (r.product || r).sku === p.sku; })) {
+          pair.push({ product: p, score: 0, hits: [], sealedBlocked: false });
+        }
+      });
+    }
 
-    /* 6. 话术 */
+    /* 6. 话术：edited.script 优先 */
     var script = buildScript(concern, scheme, codes);
+    if (preserveLocked && prevEdited.script) script = prevEdited.script.slice();
 
-    lastResult = { concern: concern, codes: codes, scheme: scheme, core: core, pair: pair, script: script, concernHits: cr.all || cr.hits || [] };
+    /* 7. 流程：edited.flow 优先 */
+    var flow = scheme ? { am: scheme.amFlow || [], pm: scheme.pmFlow || [], boost: scheme.boost || '' } : null;
+    if (preserveLocked && prevEdited.flow) flow = JSON.parse(JSON.stringify(prevEdited.flow));
+
+    lastResult = {
+      concern: concern, codes: codes, scheme: scheme,
+      core: core, pair: pair, flow: flow, script: script,
+      concernHits: cr.all || cr.hits || [],
+      edited: {
+        codes: codes.slice(),
+        picks: lockedSkus.slice(),
+        extras: (preserveLocked ? prevEdited.extras : []) || [],
+        removed: (preserveLocked ? prevEdited.removed : []) || [],
+        flow: flow ? JSON.parse(JSON.stringify(flow)) : null,
+        script: script.slice()
+      }
+    };
     renderDsBar();
 
     renderLocate(concern, codes, scheme, lastResult.concernHits);
-    renderProducts('sec-core', core, []);
+    renderProducts('sec-core', core, lockedSkus);
     renderPair(pair);
-    renderFlow(scheme);
+    renderFlow(flow);
     renderScript(script);
     $('btnPolish').disabled = false;
-    showBanner('方案已生成：命中 ' + codes.join('/') + (scheme ? '，方案 ' + scheme.faId : '（关键词规则）') + '，核心 ' + core.length + ' / 配品 ' + pair.length, true);
+    $('btnSave').disabled = false;
+    $('btnRecalc').disabled = false;
+    var msg = '方案已生成：命中 ' + codes.join('/') + (scheme ? '，方案 ' + scheme.faId : '（关键词规则）') + '，核心 ' + core.length + ' / 配品 ' + pair.length;
+    if (preserveLocked && lockedSkus.length) msg += '（已保留锁定 ' + lockedSkus.length + ' 个）';
+    showBanner(msg, true);
+  }
+
+  function emptyEdited() {
+    return { codes: [], picks: [], extras: [], removed: [], flow: null, script: null };
   }
 
   function emptyPair() {
@@ -648,18 +761,20 @@
     });
     lines.push('');
     lines.push('四、早晚流程');
-    if (r.scheme) {
+    var f = r.edited && r.edited.flow ? r.edited.flow : r.flow;
+    if (f) {
       lines.push('【早】');
-      (r.scheme.amFlow || []).forEach(function (t) { lines.push('  ' + t); });
+      (f.am || []).forEach(function (t) { lines.push('  ' + t); });
       lines.push('【晚】');
-      (r.scheme.pmFlow || []).forEach(function (t) { lines.push('  ' + t); });
-      if (r.scheme.boost) { lines.push('【周期加强】' + r.scheme.boost); }
+      (f.pm || []).forEach(function (t) { lines.push('  ' + t); });
+      if (f.boost) { lines.push('【周期加强】' + f.boost); }
     } else {
       lines.push('（未命中方案库案例，无流程）');
     }
     lines.push('');
     lines.push('五、使用话术');
-    r.script.forEach(function (p, i) {
+    var sc = r.edited && r.edited.script ? r.edited.script : r.script;
+    sc.forEach(function (p, i) {
       lines.push(['（共情）', '（解释）', '（叮嘱）'][i] + ' ' + p);
     });
     var text = lines.join('\n');
@@ -755,6 +870,7 @@
         if (lastResult.script.length < 3) {
           lastResult.script = data.text.split('\n').filter(Boolean).slice(0, 3);
         }
+        lastResult.edited.script = lastResult.script.slice();
         renderScript(lastResult.script);
         showBanner('话术已润色（仅话术变更，选品/流程不变）', true);
       })
@@ -767,9 +883,117 @@
       });
   }
 
-  $('btnGen').addEventListener('click', generate);
+  /* ========== 案例存储（sb_scheme_case_v1） ========== */
+  function saveCase() {
+    if (!lastResult) { showBanner('请先生成方案'); return; }
+    var data = {
+      id: lastResult.id,
+      concern: lastResult.concern,
+      budget: $('budget').value,
+      category: $('category').value,
+      faId: lastResult.scheme ? lastResult.scheme.faId : '',
+      effectCodes: lastResult.codes,
+      core: lastResult.core.map(stripForSave),
+      pair: lastResult.pair.map(stripForSave),
+      flow: lastResult.edited.flow,
+      script: lastResult.edited.script,
+      edited: lastResult.edited
+    };
+    var c = SbCaseStore.save(data);
+    lastResult.id = c.id;
+    showBanner('方案已保存（' + c.id + '），共 ' + SbCaseStore.count() + ' 条', true);
+    renderCaseList();
+  }
+
+  function stripForSave(r) {
+    var p = r.product || r;
+    return {
+      sku: p.sku, name: p.name, effCode: p.effCode,
+      score: r.score || 0,
+      hits: (r.hits || []).map(function (h) { return { layer: h.layer, field: h.field, matched: h.matched, weight: h.weight }; })
+    };
+  }
+
+  function renderCaseList() {
+    var list = $('caseList');
+    var cases = SbCaseStore.list();
+    $('caseCount').textContent = '（' + cases.length + '/50）';
+    if (!cases.length) {
+      list.innerHTML = '<div style="font-size:12.5px;color:var(--t3);padding:8px 4px">暂无保存的方案</div>';
+      return;
+    }
+    var html = '';
+    cases.slice().reverse().forEach(function (c) {
+      var d = new Date(c.updatedAt);
+      var ts = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      html += '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid var(--line)">';
+      html += '<div style="flex:1;min-width:0">';
+      html += '<div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(c.concern.slice(0, 30)) + '</div>';
+      html += '<div style="font-size:11px;color:var(--t3)">' + (c.faId || '关键词规则') + ' · ' + (c.effectCodes || []).join('/') + ' · ' + ts + '</div>';
+      html += '</div>';
+      html += '<button class="btn btn-ghost" data-load="' + c.id + '" style="height:26px;font-size:11.5px;padding:0 8px">载入</button>';
+      html += '<button class="btn btn-ghost" data-del="' + c.id + '" style="height:26px;font-size:11.5px;padding:0 8px;color:var(--red)">删</button>';
+      html += '</div>';
+    });
+    list.innerHTML = html;
+
+    list.querySelectorAll('[data-load]').forEach(function (b) {
+      b.addEventListener('click', function () { loadCase(b.getAttribute('data-load')); });
+    });
+    list.querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        SbCaseStore.remove(b.getAttribute('data-del'));
+        renderCaseList();
+        showBanner('已删除');
+      });
+    });
+  }
+
+  function loadCase(id) {
+    var c = SbCaseStore.get(id);
+    if (!c) { showBanner('案例不存在'); return; }
+    $('concern').value = c.concern;
+    $('budget').value = c.budget || '';
+    $('category').value = c.category || '';
+    lastResult = {
+      id: c.id,
+      concern: c.concern,
+      codes: c.effectCodes || [],
+      scheme: c.faId ? { faId: c.faId } : null,
+      core: (c.core || []).map(function (p) { return { product: p, score: p.score, hits: p.hits || [], sealedBlocked: false }; }),
+      pair: (c.pair || []).map(function (p) { return { product: p, score: p.score, hits: p.hits || [], sealedBlocked: false }; }),
+      flow: c.flow || null,
+      script: c.script || [],
+      edited: c.edited || emptyEdited()
+    };
+    renderLocate(c.concern, c.effectCodes || [], c.faId ? { faId: c.faId } : null, []);
+    renderProducts('sec-core', lastResult.core, lastResult.edited.picks);
+    renderPair(lastResult.pair);
+    renderFlow(lastResult.flow);
+    renderScript(lastResult.script);
+    $('btnPolish').disabled = false;
+    $('btnSave').disabled = false;
+    $('btnRecalc').disabled = false;
+    $('casePanel').style.display = 'none';
+    showBanner('已载入方案 ' + id, true);
+  }
+
+  function recalc() {
+    if (!lastResult) { showBanner('请先生成方案'); return; }
+    generate(true);
+  }
+
+  $('btnGen').addEventListener('click', function () { generate(false); });
+  $('btnRecalc').addEventListener('click', recalc);
+  $('btnSave').addEventListener('click', saveCase);
   $('btnExport').addEventListener('click', exportText);
   $('btnPolish').addEventListener('click', polishScript);
+  $('btnCases').addEventListener('click', function () {
+    var p = $('casePanel');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    if (p.style.display === 'block') renderCaseList();
+  });
+  $('btnCloseCases').addEventListener('click', function () { $('casePanel').style.display = 'none'; });
   renderDsBar();
 })();
 </script>
