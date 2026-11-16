@@ -955,22 +955,27 @@
     $('concern').value = c.concern;
     $('budget').value = c.budget || '';
     $('category').value = c.category || '';
+    var coreItems = (c.core || []).map(function (p) { return { product: p, score: p.score, hits: p.hits || [], sealedBlocked: false }; });
+    var pairItems = (c.pair || []).map(function (p) { return { product: p, score: p.score, hits: p.hits || [], sealedBlocked: false }; });
+    var edited = c.edited || emptyEdited();
+    var flow = c.flow || null;
+    var script = c.script || [];
     lastResult = {
       id: c.id,
       concern: c.concern,
       codes: c.effectCodes || [],
       scheme: c.faId ? { faId: c.faId } : null,
-      core: (c.core || []).map(function (p) { return { product: p, score: p.score, hits: p.hits || [], sealedBlocked: false }; }),
-      pair: (c.pair || []).map(function (p) { return { product: p, score: p.score, hits: p.hits || [], sealedBlocked: false }; }),
-      flow: c.flow || null,
-      script: c.script || [],
-      edited: c.edited || emptyEdited()
+      core: coreItems,
+      pair: pairItems,
+      flow: flow,
+      script: script,
+      edited: edited
     };
     renderLocate(c.concern, c.effectCodes || [], c.faId ? { faId: c.faId } : null, []);
-    renderProducts('sec-core', lastResult.core, lastResult.edited.picks);
-    renderPair(lastResult.pair);
-    renderFlow(lastResult.flow);
-    renderScript(lastResult.script);
+    renderProducts('sec-core', coreItems, edited.picks);
+    renderPair(pairItems);
+    renderFlow(flow);
+    renderScript(script);
     $('btnPolish').disabled = false;
     $('btnSave').disabled = false;
     $('btnRecalc').disabled = false;
