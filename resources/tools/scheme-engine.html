@@ -77,16 +77,79 @@
   .ds-status b{color:var(--green)}
   .ds-sticky{position:sticky;bottom:0;background:var(--card);padding-top:8px;margin-top:auto}
 
-  /* 痛点速选标签墙 */
-  .tag-wall-title{font-size:12px;color:var(--t2);font-weight:600;margin-bottom:8px}
+  /* 统一左栏区块（R2：已保存方案/痛点速选/最近方案/数据种子 四段同形） */
+  .side-block{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .side-block+.side-block{margin-top:0}
+  .sec-h3{font-size:13px;font-weight:600;color:var(--t1);display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .sec-h3 .title-ic{font-size:14px;margin-right:4px;opacity:.8}
+  .sec-h3-actions{display:flex;gap:4px}
   .tag-group{margin-bottom:10px}
+  .tag-group:last-child{margin-bottom:0}
   .tag-group-name{font-size:11px;color:var(--t3);margin-bottom:6px}
   .tag-chips{display:flex;flex-wrap:wrap;gap:6px}
   .tag-chip{font-size:12px;padding:4px 10px;border-radius:14px;background:#fff;border:1px solid var(--line);color:var(--t2);cursor:pointer;transition:all .15s ease;user-select:none}
   .tag-chip:hover{background:rgba(15,110,86,.08);border-color:rgba(15,110,86,.3);color:var(--green);transform:translateY(-1px)}
-  .recent-cases{margin-top:4px}
   .recent-item{font-size:12.5px;padding:7px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;cursor:pointer;transition:all .15s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .recent-item:hover{border-color:rgba(15,110,86,.3);background:rgba(15,110,86,.04)}
+  .recent-list{display:flex;flex-direction:column;gap:6px}
+
+  /* 已保存方案区块内联样式替换为 side-block 标准结构 */
+  .case-item{display:flex;align-items:center;gap:8px;padding:9px 10px;background:#fff;border-radius:8px;border:1px solid var(--line)}
+  .case-item+.case-item{margin-top:0}
+  .case-list{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto}
+
+  /* ========== R4：编辑态视觉 ========== */
+  /* 早晚流程列 / 话术块 容器级编辑态 */
+  .edit-zone{position:relative;border-radius:12px;padding:2px}
+  .edit-zone.is-editing{
+    border:2px solid var(--green);
+    background:rgba(15,110,86,.03);
+    box-shadow:0 0 0 4px rgba(15,110,86,.08), 0 4px 14px rgba(15,110,86,.12);
+    animation:editPulse .6s ease;
+  }
+  @keyframes editPulse{from{box-shadow:0 0 0 8px rgba(15,110,86,0)}to{box-shadow:0 0 0 4px rgba(15,110,86,.08), 0 4px 14px rgba(15,110,86,.12)}}
+
+  /* 右上角「编辑中」小徽标（绝对定位在 edit-zone 内） */
+  .edit-badge{
+    position:absolute;top:-10px;right:-8px;z-index:5;
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:10.5px;font-weight:600;color:#fff;background:var(--green);
+    padding:2px 8px;border-radius:10px;box-shadow:0 2px 6px rgba(15,110,86,.35);
+    letter-spacing:.01em;
+  }
+  .edit-badge::before{content:'✎';font-size:11px;line-height:1}
+
+  /* 编辑浮层（保存 / 取消 按钮组，仅在 is-editing 时浮现） */
+  .edit-bar{
+    position:absolute;bottom:-44px;right:0;z-index:6;
+    display:none;gap:6px;align-items:center;
+    background:#fff;padding:4px 6px;border-radius:10px;
+    border:1px solid var(--line);box-shadow:var(--sh-sm);
+  }
+  .edit-zone.is-editing .edit-bar{display:flex;animation:fadeIn .18s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+
+  /* contenteditable 元素编辑时的光标/选中反馈 */
+  [contenteditable="true"]:focus{outline:2px solid rgba(15,110,86,.45);outline-offset:1px;border-radius:4px}
+  .edit-zone li[contenteditable="true"]{cursor:text;border-radius:4px;padding:3px 6px;margin:-3px -6px}
+  .edit-zone li[contenteditable="true"]:hover{background:rgba(15,110,86,.04)}
+
+  /* 话术块进入编辑态后 textarea 显示，否则隐藏 */
+  .script-edit-area{margin-top:12px}
+  .script-edit-area textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#FAFAFB;outline:none;font-size:13px;line-height:1.7;resize:vertical;font-family:inherit;transition:border-color .18s,box-shadow .18s}
+  .edit-zone.is-editing .script-edit-area textarea:focus{border-color:rgba(15,110,86,.5);box-shadow:0 0 0 3px rgba(15,110,86,.1)}
+  .edit-zone:not(.is-editing) .script-edit-area{display:none}
+  .script-edit-hint{font-size:11.5px;color:var(--t3);margin-top:6px}
+  .edit-toggle-btn{font-size:11.5px;padding:3px 10px;border-radius:8px;color:var(--green);background:rgba(15,110,86,.08);border:1px solid rgba(15,110,86,.2);cursor:pointer;transition:all .15s}
+  .edit-toggle-btn:hover{background:rgba(15,110,86,.14);border-color:rgba(15,110,86,.35)}
+
+  /* 数据种子折叠块（R3：默认收起的 details/summary） */
+  .seed-block details{border:none;background:transparent}
+  .seed-block summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--t1);user-select:none}
+  .seed-block summary::-webkit-details-marker{display:none}
+  .seed-block summary::before{content:'▶';font-size:10px;color:var(--t3);transition:transform .15s ease}
+  .seed-block details[open] summary::before{transform:rotate(90deg)}
+  .seed-block .seed-btns{margin-top:10px}
 
   /* 生成按钮 loading */
   #btnGen.loading{pointer-events:none}
@@ -123,9 +186,11 @@
     100%{box-shadow:var(--sh-sm)}
   }
 
-  /* 内容区 */
+  /* 内容区：卡片/容器铺满结果列，72ch 限宽只给纯文本段落 */
   .sections{display:flex;flex-direction:column;gap:16px;width:100%;max-width:100%;padding-bottom:4px}
-  .section .sec-body>*{max-width:72ch}
+  /* 长文本段落限宽 72ch，避免超宽屏行太长；卡片容器/prod-list/flow-grid 等保持 100% 铺满 */
+  .concern-summary,.hit-reason,.boost-box,.prod-why,.pair-why,
+  .script-body,.flow-col li{max-width:72ch}
 
   .section{background:var(--card);border-radius:var(--r);box-shadow:var(--sh-sm);overflow:hidden}
   .sec-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);
@@ -287,40 +352,46 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         导出文本
       </button>
-      <button class="btn btn-ghost" id="btnCases">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        案例
-      </button>
     </div>
     <div class="gen-hint" id="genHint" role="status" aria-live="polite"></div>
-    <div class="seed-btns">
-      <button class="btn btn-ghost" id="btnImportScheme">导入方案库种子</button>
-      <button class="btn btn-ghost" id="btnImportName">导入命名对照种子</button>
+
+    <!-- R3：已保存方案（上移，默认展开） -->
+    <div class="side-block" id="casePanel">
+      <div class="sec-h3">
+        <span><span class="title-ic">📁</span>已保存方案 <span id="caseCount" style="color:var(--t3);font-weight:400;font-size:12px"></span></span>
+        <span class="sec-h3-actions">
+          <button class="btn btn-ghost" id="btnExportCase" style="height:26px;font-size:11.5px;padding:0 10px">导出备份</button>
+        </span>
+      </div>
+      <div id="caseList" class="case-list"></div>
     </div>
-    <!-- 痛点速选标签墙 -->
-    <div class="tag-wall" id="tagWall">
-      <div class="tag-wall-title">痛点速选</div>
+
+    <!-- R3：痛点速选 -->
+    <div class="side-block" id="tagWall">
+      <div class="sec-h3"><span><span class="title-ic">⚡</span>痛点速选</span></div>
     </div>
-    <!-- 最近方案 -->
-    <div class="recent-cases" id="recentCases" style="display:none">
-      <div class="tag-wall-title">最近方案</div>
-      <div id="recentList" style="display:flex;flex-direction:column;gap:6px"></div>
+
+    <!-- R3：最近方案 -->
+    <div class="side-block" id="recentCases" style="display:none">
+      <div class="sec-h3"><span><span class="title-ic">🕐</span>最近方案</span></div>
+      <div id="recentList" class="recent-list"></div>
     </div>
-    <!-- 状态区：数据源三灯 + 状态文案（sticky 底部） -->
+
+    <!-- R3：数据种子折叠块（默认收起） -->
+    <div class="side-block seed-block">
+      <details>
+        <summary><span class="title-ic">🌱</span>数据种子 <span style="color:var(--t3);font-size:11px;font-weight:400;margin-left:2px">（导入方案库/命名对照）</span></summary>
+        <div class="seed-btns">
+          <button class="btn btn-ghost" id="btnImportScheme">导入方案库种子</button>
+          <button class="btn btn-ghost" id="btnImportName">导入命名对照种子</button>
+        </div>
+      </details>
+    </div>
+
+    <!-- R3：状态区 sticky bottom -->
     <div class="ds-sticky">
       <div class="ds-bar" id="dsBar"></div>
       <span class="ds-status" id="dsStatus"></span>
-    </div>
-    <!-- 案例列表面板 -->
-    <div class="case-panel" id="casePanel" style="display:none;padding:14px;border:1px solid var(--line);border-radius:12px;background:#FAFAFB">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px">
-        <b style="font-size:13.5px">已保存方案 <span id="caseCount" style="color:var(--t3);font-weight:400"></span></b>
-        <div style="display:flex;gap:6px">
-          <button class="btn btn-ghost" id="btnExportCase" style="height:28px;font-size:12px;padding:0 10px">导出备份</button>
-          <button class="btn btn-ghost" id="btnCloseCases" style="height:28px;font-size:12px;padding:0 10px">收起</button>
-        </div>
-      </div>
-      <div id="caseList" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto"></div>
     </div>
     <div class="banner" id="banner"></div>
     <input type="file" id="fileScheme" accept=".json" hidden />
@@ -692,23 +763,84 @@
       return;
     }
     var am = flow.am || [], pm = flow.pm || [];
-    var html = '<div class="flow-grid">';
-    html += '<div class="flow-col"><h4>🌅 早间 <small style="color:var(--t3);font-weight:400">（可点击编辑）</small></h4><ol>';
+    var html = '<div class="edit-zone" id="flowEditZone">';
+    html += '<span class="edit-badge" aria-hidden="true">编辑中</span>';
+    html += '<div class="edit-bar">';
+    html += '<button class="btn btn-ghost" id="flowSave" style="height:26px;font-size:11.5px;padding:0 10px;background:rgba(15,110,86,.08);color:var(--green);border:1px solid rgba(15,110,86,.25)">保存</button>';
+    html += '<button class="btn btn-ghost" id="flowCancel" style="height:26px;font-size:11.5px;padding:0 10px">取消</button>';
+    html += '</div>';
+    html += '<div class="flow-grid">';
+    html += '<div class="flow-col"><h4>🌅 早间</h4><ol>';
     am.forEach(function (t, i) { html += flowLi(t, 'am', i); });
     html += '</ol></div>';
-    html += '<div class="flow-col"><h4>🌙 晚间 <small style="color:var(--t3);font-weight:400">（可点击编辑）</small></h4><ol>';
+    html += '<div class="flow-col"><h4>🌙 晚间</h4><ol>';
     pm.forEach(function (t, i) { html += flowLi(t, 'pm', i); });
     html += '</ol></div>';
     html += '</div>';
     if (flow.boost) {
-      html += '<div class="boost-box" contenteditable="true" data-field="boost" style="outline:none">' +
-        '<b>周期加强：</b>' + escapeHtml(flow.boost) + '</div>';
+      html += '<div class="boost-box" data-field="boost"><b>周期加强：</b>' + escapeHtml(flow.boost) + '</div>';
     }
-    html += '<div style="margin-top:10px;font-size:11.5px;color:var(--t3)">点击流程文字可直接编辑，自动保存到案例 edited.flow</div>';
+    html += '<div style="margin-top:8px;display:flex;justify-content:flex-end">';
+    html += '<button class="edit-toggle-btn" id="flowEnterEdit">✎ 编辑流程</button>';
+    html += '</div>';
+    html += '</div>';
     body.innerHTML = html;
 
-    /* 编辑即保存到 edited.flow */
-    body.querySelectorAll('[contenteditable]').forEach(function (el) {
+    /* 快照：进入编辑态前保存当前值，供取消时恢复 */
+    var flowSnapshot = null;
+    var editZone = $('flowEditZone');
+
+    function enterEdit() {
+      if (!lastResult || !lastResult.edited.flow) return;
+      flowSnapshot = JSON.parse(JSON.stringify(lastResult.edited.flow));
+      editZone.classList.add('is-editing');
+      /* 给所有 li / boost-box 加 contenteditable */
+      editZone.querySelectorAll('.flow-col li, .boost-box').forEach(function (el) {
+        el.setAttribute('contenteditable', 'true');
+        el.style.outline = 'none';
+      });
+      showBanner('进入编辑态：直接点击流程文字修改，完成后点保存/取消', true);
+    }
+
+    function exitEdit(save) {
+      if (save) {
+        /* 保存前先手动 flush 所有 contenteditable 的当前值，避免最后几个字因未 blur 丢失 */
+        if (lastResult && lastResult.edited.flow) {
+          editZone.querySelectorAll('[contenteditable]').forEach(function (el) {
+            var field = el.getAttribute('data-field');
+            if (field === 'boost') {
+              lastResult.edited.flow.boost = el.textContent.replace(/^周期加强：/, '').trim();
+            } else {
+              var slot = el.getAttribute('data-slot');
+              var idx = parseInt(el.getAttribute('data-idx'), 10);
+              if (slot && !isNaN(idx)) lastResult.edited.flow[slot][idx] = el.textContent.trim();
+            }
+          });
+        }
+      }
+      editZone.classList.remove('is-editing');
+      editZone.querySelectorAll('[contenteditable]').forEach(function (el) {
+        el.removeAttribute('contenteditable');
+      });
+      if (!save && flowSnapshot && lastResult) {
+        lastResult.edited.flow = flowSnapshot;
+        /* 重新渲染以恢复快照内容 */
+        renderFlow(lastResult.edited.flow);
+        showBanner('已取消编辑（恢复原值）', true);
+      }
+      flowSnapshot = null;
+    }
+
+    $('flowEnterEdit').addEventListener('click', enterEdit);
+    $('flowSave').addEventListener('click', function () {
+      /* blur 事件已同步写入 edited.flow，这里只做视觉退出 */
+      exitEdit(true);
+      showBanner('流程已保存', true);
+    });
+    $('flowCancel').addEventListener('click', function () { exitEdit(false); });
+
+    /* blur 同步：仅在保存路径生效（取消时 renderFlow 会重渲染覆盖） */
+    editZone.querySelectorAll('[contenteditable]').forEach(function (el) {
       el.addEventListener('blur', function () {
         if (!lastResult || !lastResult.edited.flow) return;
         var field = el.getAttribute('data-field');
@@ -717,7 +849,7 @@
         } else {
           var slot = el.getAttribute('data-slot');
           var idx = parseInt(el.getAttribute('data-idx'), 10);
-          lastResult.edited.flow[slot][idx] = el.textContent.trim();
+          if (slot && !isNaN(idx)) lastResult.edited.flow[slot][idx] = el.textContent.trim();
         }
       });
     });
@@ -726,7 +858,7 @@
   function flowLi(text, slot, idx) {
     var r = resolveFlowItem(text);
     var skuTag = r.ok ? ' <span class="sku">→ ' + escapeHtml(r.sku) + '</span>' : ' <span class="unresolved">（未匹配 SKU）</span>';
-    return '<li contenteditable="true" data-slot="' + slot + '" data-idx="' + idx + '" style="outline:none">' + escapeHtml(text) + skuTag + '</li>';
+    return '<li data-slot="' + slot + '" data-idx="' + idx + '">' + escapeHtml(text) + skuTag + '</li>';
   }
 
   function renderScript(paragraphs) {
@@ -736,17 +868,58 @@
       return;
     }
     var tags = ['问题共情', '方案解释', '使用叮嘱'];
-    var html = '<div class="script-block">';
+    var html = '<div class="edit-zone" id="scriptEditZone">';
+    html += '<span class="edit-badge" aria-hidden="true">编辑中</span>';
+    html += '<div class="edit-bar">';
+    html += '<button class="btn btn-ghost" id="scriptSave" style="height:26px;font-size:11.5px;padding:0 10px;background:rgba(15,110,86,.08);color:var(--green);border:1px solid rgba(15,110,86,.25)">保存</button>';
+    html += '<button class="btn btn-ghost" id="scriptCancel" style="height:26px;font-size:11.5px;padding:0 10px">取消</button>';
+    html += '</div>';
+    html += '<div class="script-block">';
     paragraphs.forEach(function (p, i) {
       html += '<p><span class="script-tag">' + (tags[i] || '段落' + (i + 1)) + '</span><span class="script-body">' + escapeHtml(p) + '</span></p>';
     });
     html += '</div>';
-    html += '<textarea id="scriptEditor" rows="6" placeholder="在此改写话术，自动保存到案例 edited.script…" style="width:100%;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#FAFAFB;outline:none;font-size:13px;line-height:1.7;resize:vertical;font-family:inherit"></textarea>';
-    html += '<div style="margin-top:6px;font-size:11.5px;color:var(--t3)">话术可全文改写；AI 润色也只更新本区块，不改选品/流程</div>';
+    html += '<div class="script-edit-area">';
+    html += '<textarea id="scriptEditor" rows="6" placeholder="在此改写话术，自动保存到案例 edited.script…">' + escapeHtml(paragraphs.join('\n\n')) + '</textarea>';
+    html += '<div class="script-edit-hint">话术可全文改写；AI 润色也只更新本区块，不改选品/流程</div>';
+    html += '</div>';
+    html += '<div style="margin-top:8px;display:flex;justify-content:flex-end">';
+    html += '<button class="edit-toggle-btn" id="scriptEnterEdit">✎ 编辑话术</button>';
+    html += '</div>';
+    html += '</div>';
     body.innerHTML = html;
 
+    var scriptSnapshot = null;
+    var editZone = $('scriptEditZone');
     var ta = $('scriptEditor');
-    ta.value = paragraphs.join('\n\n');
+
+    function enterEdit() {
+      if (!lastResult) return;
+      scriptSnapshot = (lastResult.edited.script || lastResult.script || []).slice();
+      editZone.classList.add('is-editing');
+      ta.focus();
+      showBanner('进入话术编辑态；点保存确认，或点取消恢复原稿', true);
+    }
+
+    function exitEdit(save) {
+      editZone.classList.remove('is-editing');
+      if (!save && scriptSnapshot && lastResult) {
+        lastResult.edited.script = scriptSnapshot.slice();
+        lastResult.script = scriptSnapshot.slice();
+        renderScript(scriptSnapshot.slice());
+        showBanner('已取消编辑（恢复原稿）', true);
+      }
+      scriptSnapshot = null;
+    }
+
+    $('scriptEnterEdit').addEventListener('click', enterEdit);
+    $('scriptSave').addEventListener('click', function () {
+      exitEdit(true);
+      showBanner('话术已保存', true);
+    });
+    $('scriptCancel').addEventListener('click', function () { exitEdit(false); });
+
+    /* 输入时同步到 edited.script（与原逻辑一致） */
     ta.addEventListener('input', function () {
       if (!lastResult) return;
       var lines = ta.value.split(/\n{2,}/).filter(Boolean);
@@ -1163,7 +1336,7 @@
       var cnCodes = (c.effectCodes || []).map(function (code) { return codeCn(code); }).filter(Boolean).join('/') || '综合护理';
       var title = c.title || buildAutoTitle(c.concern) || '未命名方案';
       var faHint = c.faId ? ('方案案例：' + c.faId) : '关键词规则匹配';
-      html += '<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;background:#fff;border-radius:8px;border:1px solid var(--line)" title="' + escapeHtml(faHint) + '">';
+      html += '<div class="case-item" title="' + escapeHtml(faHint) + '">';
       html += '<div style="flex:1;min-width:0">';
       html += '<div class="case-title" data-id="' + c.id + '" style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer">' + escapeHtml(title) + '</div>';
       html += '<div style="font-size:11px;color:var(--t3);margin-top:2px">' + ts + ' · ' + escapeHtml(cnCodes) + '</div>';
@@ -1267,7 +1440,8 @@
   function initTagWall() {
     var wall = $('tagWall');
     if (!wall) return;
-    var html = '<div class="tag-wall-title">痛点速选</div>';
+    /* tagWall 顶部 sec-h3「痛点速选」已写在 HTML 里，JS 只追加 group 结构 */
+    var html = '';
     CONCERN_TAGS.forEach(function (g) {
       html += '<div class="tag-group"><div class="tag-group-name">' + g.name + '</div><div class="tag-chips">';
       g.items.forEach(function (w) {
@@ -1275,7 +1449,7 @@
       });
       html += '</div></div>';
     });
-    wall.innerHTML = html;
+    wall.innerHTML += html;
     wall.querySelectorAll('.tag-chip').forEach(function (chip) {
       chip.addEventListener('click', function () {
         var word = chip.getAttribute('data-word');
@@ -1352,12 +1526,7 @@
   $('btnSave').addEventListener('click', saveCase);
   $('btnExport').addEventListener('click', exportText);
   $('btnPolish').addEventListener('click', polishScript);
-  $('btnCases').addEventListener('click', function () {
-    var p = $('casePanel');
-    p.style.display = p.style.display === 'none' ? 'block' : 'none';
-    if (p.style.display === 'block') renderCaseList();
-  });
-  $('btnCloseCases').addEventListener('click', function () { $('casePanel').style.display = 'none'; });
+  /* btnCases / btnCloseCases 已在 R3 左栏重排时移除：casePanel 默认展开，不再需要切换按钮 */
   /* 导出备份：一键下载案例库 JSON */
   if ($('btnExportCase')) {
     $('btnExportCase').addEventListener('click', async function () {
@@ -1369,10 +1538,16 @@
       }
     });
   }
-  /* 初始化案例存储（迁移 localStorage → userData） */
-  SbCaseStore.init().catch(function (e) { console.error('[scheme-engine] case store init failed', e); });
+  /* 初始化案例存储（迁移 localStorage → userData）；迁移完成后再渲染列表 */
+  SbCaseStore.init()
+    .then(function () {
+      return renderCaseList();
+    })
+    .then(function () {
+      return renderRecentCases();
+    })
+    .catch(function (e) { console.error('[scheme-engine] case store init failed', e); });
   initTagWall();
-  renderRecentCases();
   renderDsBar();
 })();
 </script>

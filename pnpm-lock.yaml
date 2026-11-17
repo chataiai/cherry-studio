@@ -440,9 +440,6 @@ importers:
       which:
         specifier: 6.0.1
         version: 6.0.1
-      ws:
-        specifier: ^8.21.0
-        version: 8.21.3
     devDependencies:
       '@ai-sdk/amazon-bedrock':
         specifier: ^4.0.96
@@ -1470,6 +1467,9 @@ importers:
       word-extractor:
         specifier: ^1.0.4
         version: 1.0.4
+      ws:
+        specifier: ^8.21.0
+        version: 8.21.3
       y-protocols:
         specifier: ^1.0.6
         version: 1.0.7(yjs@13.6.29)
