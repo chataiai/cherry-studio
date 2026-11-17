@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>花洲艾坊方案引擎</title>
+<title>花洲艾坊解决方案</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2048'%3E%3Crect%20width='48'%20height='48'%20rx='13'%20fill='%230F6E56'/%3E%3Cpath%20d='M24%209.6c5.6%207.7%209.2%2012.4%209.2%2016.2a9.2%209.2%200%201%201-18.4%200c0-3.8%203.6-8.5%209.2-16.2z'%20fill='%23FFFFFF'/%3E%3C/svg%3E" />
 <meta name="theme-color" content="#0F6E56" />
 <style>
@@ -30,21 +30,22 @@
 
   /* 顶栏 */
   .topbar-wrap{flex:none;padding:16px 24px 2px}
-  .topbar{display:flex;align-items:center;padding:14px 20px;background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 6px 22px rgba(0,0,0,.05)}
+  .topbar{display:flex;align-items:center;padding:14px 20px;background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 6px 22px rgba(0,0,0,.05);transition:box-shadow .15s ease}
+  .topbar:hover{box-shadow:0 2px 6px rgba(0,0,0,.05),0 12px 28px rgba(0,0,0,.09)}
   .brand{display:flex;align-items:center;gap:16px;min-width:0}
   .brand-mark{width:48px;height:48px;flex:none;border-radius:13px;box-shadow:0 2px 8px rgba(15,110,86,.26),0 6px 18px rgba(15,110,86,.18)}
   .brand-txt{min-width:0;display:flex;flex-direction:column;justify-content:center}
   .brand-title{font-size:24px;font-weight:800;color:#1D1D1F;letter-spacing:-.024em;line-height:1.2;white-space:nowrap}
   .brand-sub{margin-top:4px;font-size:13.5px;color:#8E8E93;letter-spacing:.01em;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .spacer{flex:1}
-  .btn{height:36px;padding:0 15px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;transition:all .18s var(--ease);white-space:nowrap}
+  .btn{height:36px;padding:0 15px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;transition:all .15s ease;white-space:nowrap}
   .btn svg{width:16px;height:16px;flex:none}
   .btn-primary{background:var(--green);color:#fff;box-shadow:0 1px 3px rgba(15,110,86,.32)}
-  .btn-primary:hover{background:var(--green-press)}
-  .btn-primary:active{transform:scale(.97)}
-  .btn-ghost{background:rgba(0,0,0,.05);color:var(--t1)}
-  .btn-ghost:hover{background:rgba(0,0,0,.09)}
-  .btn-ghost:active{transform:scale(.97)}
+  .btn-primary:hover{background:var(--green-press);transform:translateY(-1px);box-shadow:0 2px 6px rgba(15,110,86,.4)}
+  .btn-primary:active{transform:none;box-shadow:0 1px 3px rgba(15,110,86,.32)}
+  .btn-ghost{background:rgba(0,0,0,.05);color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .btn-ghost:hover{background:rgba(0,0,0,.09);transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .btn-ghost:active{transform:none;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
 
   /* 左右布局 */
@@ -74,6 +75,18 @@
   .seed-btns .btn{height:32px;font-size:12.5px;padding:0 12px}
   .ds-status{font-size:12px;color:var(--t3)}
   .ds-status b{color:var(--green)}
+  .ds-sticky{position:sticky;bottom:0;background:var(--card);padding-top:8px;margin-top:auto}
+
+  /* 痛点速选标签墙 */
+  .tag-wall-title{font-size:12px;color:var(--t2);font-weight:600;margin-bottom:8px}
+  .tag-group{margin-bottom:10px}
+  .tag-group-name{font-size:11px;color:var(--t3);margin-bottom:6px}
+  .tag-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .tag-chip{font-size:12px;padding:4px 10px;border-radius:14px;background:#fff;border:1px solid var(--line);color:var(--t2);cursor:pointer;transition:all .15s ease;user-select:none}
+  .tag-chip:hover{background:rgba(15,110,86,.08);border-color:rgba(15,110,86,.3);color:var(--green);transform:translateY(-1px)}
+  .recent-cases{margin-top:4px}
+  .recent-item{font-size:12.5px;padding:7px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;cursor:pointer;transition:all .15s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .recent-item:hover{border-color:rgba(15,110,86,.3);background:rgba(15,110,86,.04)}
 
   /* 生成按钮 loading */
   #btnGen.loading{pointer-events:none}
@@ -111,7 +124,8 @@
   }
 
   /* 内容区 */
-  .sections{display:flex;flex-direction:column;gap:16px;max-width:1100px;margin:0 auto;width:100%;padding-bottom:4px}
+  .sections{display:flex;flex-direction:column;gap:16px;width:100%;max-width:100%;padding-bottom:4px}
+  .section .sec-body>*{max-width:72ch}
 
   .section{background:var(--card);border-radius:var(--r);box-shadow:var(--sh-sm);overflow:hidden}
   .sec-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);
@@ -146,8 +160,9 @@
   .prod-card:hover{border-color:rgba(15,110,86,.3)}
   .prod-card.locked{border-color:var(--gold);background:rgba(184,134,11,.03)}
   .prod-head{display:flex;align-items:center;gap:10px}
-  .prod-sku{font-size:11.5px;color:var(--t3);font-weight:600;letter-spacing:.02em}
-  .prod-name{font-size:14.5px;font-weight:600;color:var(--t1)}
+  .prod-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .prod-name{font-size:14px;font-weight:600;color:var(--t1);line-height:1.35}
+  .prod-sku{font-size:11px;color:#9ca3af;font-weight:400;letter-spacing:.01em;line-height:1.3}
   .prod-codes{display:flex;gap:5px;margin-left:auto}
   .prod-code{font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(15,110,86,.1);color:var(--green);font-weight:600}
   .prod-score{font-size:12px;color:var(--t3);margin-left:8px}
@@ -178,18 +193,20 @@
   /* 早晚流程 */
   .flow-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .flow-col h4{margin:0 0 10px;font-size:13.5px;color:var(--t2);font-weight:600;display:flex;align-items:center;gap:6px}
-  .flow-col ol{margin:0;padding-left:20px}
-  .flow-col li{font-size:13px;color:var(--t1);line-height:1.8;padding:2px 0}
+  .flow-col h4 small{color:var(--t3);font-weight:400;font-size:11px}
+  .flow-col ol{margin:0;padding-left:24px}
+  .flow-col li{font-size:13px;color:var(--t1);line-height:1.95;padding:3px 0}
   .flow-col li .sku{color:var(--green);font-weight:600;font-size:11.5px}
   .flow-col li .unresolved{color:var(--red);font-size:11px}
-  .boost-box{margin-top:14px;padding:12px 14px;background:rgba(184,134,11,.05);border-radius:10px;font-size:12.5px;color:var(--t2);line-height:1.7}
+  .boost-box{margin-top:14px;padding:11px 14px;background:rgba(184,134,11,.06);border-radius:10px;border-left:3px solid var(--gold);font-size:12.5px;color:var(--t2);line-height:1.7}
   .boost-box b{color:var(--gold)}
 
   /* 话术 */
-  .script-block{font-size:13.5px;line-height:1.85;color:var(--t1);white-space:pre-wrap}
-  .script-block p{margin:0 0 14px}
+  .script-block{font-size:13.5px;line-height:1.85;color:var(--t1)}
+  .script-block p{margin:0 0 14px;display:flex;gap:10px;align-items:flex-start}
   .script-block p:last-child{margin-bottom:0}
-  .script-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(15,110,86,.1);color:var(--green);font-weight:600;margin-right:6px;vertical-align:middle}
+  .script-tag{flex:none;font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(15,110,86,.1);color:var(--green);font-weight:600;white-space:nowrap;line-height:1.6}
+  .script-body{flex:1;min-width:0;white-space:pre-wrap}
 
   /* 空态 */
   .empty{padding:28px 20px;text-align:center}
@@ -216,7 +233,7 @@
     <div class="brand">
       <svg class="brand-mark" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#0F6E56"/><path d="M24 9.6c5.6 7.7 9.2 12.4 9.2 16.2a9.2 9.2 0 1 1-18.4 0c0-3.8 3.6-8.5 9.2-16.2z" fill="#fff"/></svg>
       <div class="brand-txt">
-        <div class="brand-title">花洲艾坊方案引擎</div>
+        <div class="brand-title">花洲艾坊解决方案</div>
         <div class="brand-sub">输入客户肌肤问题 → 产品搭配 + 早晚流程 + 使用话术</div>
       </div>
     </div>
@@ -276,18 +293,32 @@
       </button>
     </div>
     <div class="gen-hint" id="genHint" role="status" aria-live="polite"></div>
-    <!-- 状态区：数据源三灯 + 状态文案 -->
-    <div class="ds-bar" id="dsBar"></div>
-    <span class="ds-status" id="dsStatus"></span>
     <div class="seed-btns">
       <button class="btn btn-ghost" id="btnImportScheme">导入方案库种子</button>
       <button class="btn btn-ghost" id="btnImportName">导入命名对照种子</button>
     </div>
+    <!-- 痛点速选标签墙 -->
+    <div class="tag-wall" id="tagWall">
+      <div class="tag-wall-title">痛点速选</div>
+    </div>
+    <!-- 最近方案 -->
+    <div class="recent-cases" id="recentCases" style="display:none">
+      <div class="tag-wall-title">最近方案</div>
+      <div id="recentList" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+    <!-- 状态区：数据源三灯 + 状态文案（sticky 底部） -->
+    <div class="ds-sticky">
+      <div class="ds-bar" id="dsBar"></div>
+      <span class="ds-status" id="dsStatus"></span>
+    </div>
     <!-- 案例列表面板 -->
     <div class="case-panel" id="casePanel" style="display:none;padding:14px;border:1px solid var(--line);border-radius:12px;background:#FAFAFB">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px">
         <b style="font-size:13.5px">已保存方案 <span id="caseCount" style="color:var(--t3);font-weight:400"></span></b>
-        <button class="btn btn-ghost" id="btnCloseCases" style="height:28px;font-size:12px;padding:0 10px">收起</button>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost" id="btnExportCase" style="height:28px;font-size:12px;padding:0 10px">导出备份</button>
+          <button class="btn btn-ghost" id="btnCloseCases" style="height:28px;font-size:12px;padding:0 10px">收起</button>
+        </div>
       </div>
       <div id="caseList" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto"></div>
     </div>
@@ -542,7 +573,7 @@
     var html = '<div class="concern-summary">' + escapeHtml(concern) + '</div>';
     html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">';
     if (scheme) {
-      html += '<span class="fa-badge">' + scheme.faId + ' · ' + escapeHtml(scheme.name) + '</span>';
+      html += '<span class="fa-badge" title="方案案例：' + escapeHtml(scheme.name) + '">' + scheme.faId + ' · ' + escapeHtml(scheme.name) + '</span>';
     } else {
       html += '<span class="fa-badge rule">关键词规则匹配（未命中方案库）</span>';
     }
@@ -576,8 +607,10 @@
       var sealed = r.sealedBlocked;
       html += '<div class="prod-card' + (locked ? ' locked' : '') + '">';
       html += '<div class="prod-head">';
-      html += '<span class="prod-sku">' + escapeHtml(p.sku) + '</span>';
+      html += '<div class="prod-meta">';
       html += '<span class="prod-name">' + escapeHtml(p.name) + '</span>';
+      html += '<span class="prod-sku">' + escapeHtml(p.sku) + '</span>';
+      html += '</div>';
       html += '<span class="prod-codes">';
       splitCodes(p.effCode).forEach(function (c) {
         var isSealed = SEALED[c];
@@ -640,7 +673,7 @@
       var p = it.product || it;
       var r = it;
       html += '<div class="pair-item">';
-      html += '<div class="pair-head"><span class="prod-sku">' + escapeHtml(p.sku) + '</span><span class="prod-name">' + escapeHtml(p.name) + '</span><span class="prod-score">' + (r.score || 0) + ' 分</span></div>';
+      html += '<div class="pair-head"><div class="prod-meta"><span class="prod-name">' + escapeHtml(p.name) + '</span><span class="prod-sku">' + escapeHtml(p.sku) + '</span></div><span class="prod-score">' + (r.score || 0) + ' 分</span></div>';
       html += '<div class="pair-why">';
       if (r.hits && r.hits.length) {
         r.hits.slice(0, 2).forEach(function (h) { html += '<div>' + hitToText(h) + '</div>'; });
@@ -705,7 +738,7 @@
     var tags = ['问题共情', '方案解释', '使用叮嘱'];
     var html = '<div class="script-block">';
     paragraphs.forEach(function (p, i) {
-      html += '<p><span class="script-tag">' + (tags[i] || '段落' + (i + 1)) + '</span>' + escapeHtml(p) + '</p>';
+      html += '<p><span class="script-tag">' + (tags[i] || '段落' + (i + 1)) + '</span><span class="script-body">' + escapeHtml(p) + '</span></p>';
     });
     html += '</div>';
     html += '<textarea id="scriptEditor" rows="6" placeholder="在此改写话术，自动保存到案例 edited.script…" style="width:100%;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#FAFAFB;outline:none;font-size:13px;line-height:1.7;resize:vertical;font-family:inherit"></textarea>';
@@ -1070,8 +1103,10 @@
   }
 
   /* ========== 案例存储（sb_scheme_case_v1） ========== */
-  function saveCase() {
+  async function saveCase() {
     if (!lastResult) { showBanner('请先生成方案'); return; }
+    /* 自动标题：确定性本地生成（不走 AI）。取 concern 前两个片段，超 14 字截断加… */
+    var autoTitle = buildAutoTitle(lastResult.concern);
     var data = {
       id: lastResult.id,
       concern: lastResult.concern,
@@ -1083,12 +1118,24 @@
       pair: lastResult.pair.map(stripForSave),
       flow: lastResult.edited.flow,
       script: lastResult.edited.script,
-      edited: lastResult.edited
+      edited: lastResult.edited,
+      title: autoTitle
     };
-    var c = SbCaseStore.save(data);
+    var c = await SbCaseStore.save(data);
     lastResult.id = c.id;
-    showBanner('方案已保存（' + c.id + '），共 ' + SbCaseStore.count() + ' 条', true);
+    var total = await SbCaseStore.count();
+    showBanner('方案已保存（' + c.id + '），共 ' + total + ' 条', true);
     renderCaseList();
+    renderRecentCases();
+  }
+
+  function buildAutoTitle(concern) {
+    var raw = (concern || '').trim();
+    if (!raw) return '未命名方案';
+    var parts = raw.split(/[、,，\s]+/).filter(Boolean);
+    var head = parts.slice(0, 2).join('、');
+    if (head.length > 14) head = head.slice(0, 14) + '…';
+    return head || '未命名方案';
   }
 
   function stripForSave(r) {
@@ -1100,10 +1147,10 @@
     };
   }
 
-  function renderCaseList() {
+  async function renderCaseList() {
     var list = $('caseList');
-    var cases = SbCaseStore.list();
-    $('caseCount').textContent = '（' + cases.length + '/50）';
+    var cases = await SbCaseStore.list();
+    $('caseCount').textContent = '（' + cases.length + '）';
     if (!cases.length) {
       list.innerHTML = '<div style="font-size:12.5px;color:var(--t3);padding:8px 4px">暂无保存的方案</div>';
       return;
@@ -1112,10 +1159,14 @@
     cases.slice().reverse().forEach(function (c) {
       var d = new Date(c.updatedAt);
       var ts = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-      html += '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid var(--line)">';
+      /* 裸码消隐：功效码转中文，FA 案例码仅出现在 title 悬浮 */
+      var cnCodes = (c.effectCodes || []).map(function (code) { return codeCn(code); }).filter(Boolean).join('/') || '综合护理';
+      var title = c.title || buildAutoTitle(c.concern) || '未命名方案';
+      var faHint = c.faId ? ('方案案例：' + c.faId) : '关键词规则匹配';
+      html += '<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;background:#fff;border-radius:8px;border:1px solid var(--line)" title="' + escapeHtml(faHint) + '">';
       html += '<div style="flex:1;min-width:0">';
-      html += '<div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(c.concern.slice(0, 30)) + '</div>';
-      html += '<div style="font-size:11px;color:var(--t3)">' + (c.faId || '关键词规则') + ' · ' + (c.effectCodes || []).join('/') + ' · ' + ts + '</div>';
+      html += '<div class="case-title" data-id="' + c.id + '" style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer">' + escapeHtml(title) + '</div>';
+      html += '<div style="font-size:11px;color:var(--t3);margin-top:2px">' + ts + ' · ' + escapeHtml(cnCodes) + '</div>';
       html += '</div>';
       html += '<button class="btn btn-ghost" data-load="' + c.id + '" style="height:26px;font-size:11.5px;padding:0 8px">载入</button>';
       html += '<button class="btn btn-ghost" data-del="' + c.id + '" style="height:26px;font-size:11.5px;padding:0 8px;color:var(--red)">删</button>';
@@ -1127,16 +1178,48 @@
       b.addEventListener('click', function () { loadCase(b.getAttribute('data-load')); });
     });
     list.querySelectorAll('[data-del]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        SbCaseStore.remove(b.getAttribute('data-del'));
+      b.addEventListener('click', async function () {
+        await SbCaseStore.remove(b.getAttribute('data-del'));
         renderCaseList();
+        renderRecentCases();
         showBanner('已删除');
       });
     });
+    /* 双击标题手改 */
+    list.querySelectorAll('.case-title').forEach(function (el) {
+      el.addEventListener('dblclick', function () { editCaseTitle(el); });
+    });
   }
 
-  function loadCase(id) {
-    var c = SbCaseStore.get(id);
+  function editCaseTitle(el) {
+    var id = el.getAttribute('data-id');
+    var oldText = el.textContent;
+    var input = document.createElement('input');
+    input.value = oldText;
+    input.style.cssText = 'width:100%;font-size:13px;font-weight:500;padding:2px 4px;border:1px solid rgba(15,110,86,.4);border-radius:6px;outline:none;background:#fff';
+    el.replaceWith(input);
+    input.focus();
+    input.select();
+    var commit = async function () {
+      var newTitle = input.value.trim() || oldText;
+      var caseList = await SbCaseStore.list();
+      var c = null;
+      for (var i = 0; i < caseList.length; i++) if (caseList[i].id === id) { c = caseList[i]; break; }
+      if (c) {
+        c.title = newTitle;
+        await SbCaseStore.save(c);
+      }
+      renderCaseList();
+    };
+    input.addEventListener('blur', commit);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+      else if (e.key === 'Escape') { input.value = oldText; input.blur(); }
+    });
+  }
+
+  async function loadCase(id) {
+    var c = await SbCaseStore.get(id);
     if (!c) { showBanner('案例不存在'); return; }
     $('concern').value = c.concern;
     $('budget').value = c.budget || '';
@@ -1172,6 +1255,55 @@
   function recalc() {
     if (!lastResult) { showBanner('请先生成方案'); return; }
     tryGenerate(true);
+  }
+
+  /* ---------- 痛点速选标签墙 + 最近方案 ---------- */
+  var CONCERN_TAGS = [
+    { name: '暗沉黄气', items: ['脸色蜡黄', '熬夜暗沉', '肤色不均', '色斑加深', '痘印暗沉', '气色差', '无光泽', '泛黄'] },
+    { name: '敏感泛红', items: ['敏感泛红', '干痒起皮', '屏障受损', '反复长痘', '晒后修复', '红血丝', '刺痛', '换季过敏'] },
+    { name: '干燥细纹', items: ['干燥缺水', '细纹干纹', '松弛下垂', '黑眼圈', '毛孔粗大', 'T区出油', '外油内干', '护肤品不吸收'] }
+  ];
+
+  function initTagWall() {
+    var wall = $('tagWall');
+    if (!wall) return;
+    var html = '<div class="tag-wall-title">痛点速选</div>';
+    CONCERN_TAGS.forEach(function (g) {
+      html += '<div class="tag-group"><div class="tag-group-name">' + g.name + '</div><div class="tag-chips">';
+      g.items.forEach(function (w) {
+        html += '<span class="tag-chip" data-word="' + escapeHtml(w) + '">' + escapeHtml(w) + '</span>';
+      });
+      html += '</div></div>';
+    });
+    wall.innerHTML = html;
+    wall.querySelectorAll('.tag-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var word = chip.getAttribute('data-word');
+        var ta = $('concern');
+        var cur = ta.value.trim();
+        if (cur.indexOf(word) >= 0) return;
+        ta.value = cur ? (cur + '、' + word) : word;
+        ta.focus();
+      });
+    });
+  }
+
+  async function renderRecentCases() {
+    var box = $('recentCases');
+    var list = $('recentList');
+    if (!box || !list) return;
+    var all = await SbCaseStore.list();
+    if (!all.length) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var html = '';
+    all.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); }).slice(0, 5).forEach(function (c) {
+      var title = c.title || buildAutoTitle(c.concern) || '未命名方案';
+      html += '<div class="recent-item" data-load="' + c.id + '" title="' + escapeHtml(c.faId ? ('方案案例：' + c.faId) : '关键词规则') + '">' + escapeHtml(title) + '</div>';
+    });
+    list.innerHTML = html;
+    list.querySelectorAll('[data-load]').forEach(function (el) {
+      el.addEventListener('click', function () { loadCase(el.getAttribute('data-load')); });
+    });
   }
 
   /* ---------- 区块折叠（偏好持久化到 sb_engine_fold_v1） ---------- */
@@ -1226,6 +1358,21 @@
     if (p.style.display === 'block') renderCaseList();
   });
   $('btnCloseCases').addEventListener('click', function () { $('casePanel').style.display = 'none'; });
+  /* 导出备份：一键下载案例库 JSON */
+  if ($('btnExportCase')) {
+    $('btnExportCase').addEventListener('click', async function () {
+      try {
+        var path = await SbCaseStore.exportBackup();
+        showBanner(path ? '已导出备份到：' + path : '当前环境不支持导出（请在工作台内使用）', !!path);
+      } catch (e) {
+        showBanner('导出失败：' + (e && e.message ? e.message : String(e)));
+      }
+    });
+  }
+  /* 初始化案例存储（迁移 localStorage → userData） */
+  SbCaseStore.init().catch(function (e) { console.error('[scheme-engine] case store init failed', e); });
+  initTagWall();
+  renderRecentCases();
   renderDsBar();
 })();
 </script>

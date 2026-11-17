@@ -248,6 +248,64 @@ export default function WorkbenchPage() {
         return
       }
 
+      if (request?.method === 'caseStoreInit') {
+        const args = request.args as { legacyRaw: string | null } | undefined
+        void window.api
+          .caseStoreInit({ legacyRaw: args?.legacyRaw ?? null })
+          .then((data) => respond(id, { ok: true, data }))
+          .catch((error: unknown) =>
+            respond(id, { ok: false, error: error instanceof Error ? error.message : String(error) })
+          )
+        return
+      }
+      if (request?.method === 'caseStoreList') {
+        void window.api
+          .caseStoreList()
+          .then((data) => respond(id, { ok: true, data }))
+          .catch((error: unknown) =>
+            respond(id, { ok: false, error: error instanceof Error ? error.message : String(error) })
+          )
+        return
+      }
+      if (request?.method === 'caseStoreSave') {
+        const args = request.args as { data?: Record<string, unknown> } | undefined
+        void window.api
+          .caseStoreSave({ data: args?.data ?? {} })
+          .then((data) => respond(id, { ok: true, data }))
+          .catch((error: unknown) =>
+            respond(id, { ok: false, error: error instanceof Error ? error.message : String(error) })
+          )
+        return
+      }
+      if (request?.method === 'caseStoreRemove') {
+        const args = request.args as { id?: string } | undefined
+        void window.api
+          .caseStoreRemove({ id: args?.id ?? '' })
+          .then((data) => respond(id, { ok: true, data }))
+          .catch((error: unknown) =>
+            respond(id, { ok: false, error: error instanceof Error ? error.message : String(error) })
+          )
+        return
+      }
+      if (request?.method === 'caseStoreClear') {
+        void window.api
+          .caseStoreClear()
+          .then((data) => respond(id, { ok: true, data }))
+          .catch((error: unknown) =>
+            respond(id, { ok: false, error: error instanceof Error ? error.message : String(error) })
+          )
+        return
+      }
+      if (request?.method === 'caseStoreExport') {
+        void window.api
+          .caseStoreExport()
+          .then((data) => respond(id, { ok: true, data }))
+          .catch((error: unknown) =>
+            respond(id, { ok: false, error: error instanceof Error ? error.message : String(error) })
+          )
+        return
+      }
+
       respond(id, { ok: false, error: `未知的桥方法：${String(request?.method)}` })
     }
 

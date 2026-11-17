@@ -78,7 +78,21 @@ const bridge = {
     invoke('askSchemeAI', args).then((data) => data as { text: string }),
   /** 经宿主 webview.printToPDF 直接导出 PDF，并弹出保存对话框。 */
   printToPdf: (args: { filename?: string } = {}): Promise<{ savedPath?: string }> =>
-    invoke('printToPdf', args).then((data) => (data as { savedPath?: string }) || {})
+    invoke('printToPdf', args).then((data) => (data as { savedPath?: string }) || {}),
+  /** 方案案例库（补九 P1）：主进程 userData JSON，含一次性 localStorage 迁移。 */
+  caseStore: {
+    init: (legacyRaw: string | null): Promise<{ migrated: boolean; count: number }> =>
+      invoke('caseStoreInit', { legacyRaw }).then((data) => data as { migrated: boolean; count: number }),
+    list: (): Promise<{ v: number; updatedAt: number; cases: unknown[] }> =>
+      invoke('caseStoreList').then((data) => data as { v: number; updatedAt: number; cases: unknown[] }),
+    save: (data: Record<string, unknown>): Promise<{ saved: unknown }> =>
+      invoke('caseStoreSave', { data }).then((data) => data as { saved: unknown }),
+    remove: (id: string): Promise<{ removed: boolean }> =>
+      invoke('caseStoreRemove', { id }).then((data) => data as { removed: boolean }),
+    clear: (): Promise<{ cleared: boolean }> => invoke('caseStoreClear').then((data) => data as { cleared: boolean }),
+    export: (): Promise<{ savedPath: string }> =>
+      invoke('caseStoreExport').then((data) => (data as { savedPath: string }) || { savedPath: '' })
+  }
 }
 
 if (process.contextIsolated) {

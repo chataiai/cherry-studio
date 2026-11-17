@@ -376,6 +376,43 @@ const api = {
       throw new Error('Invalid IpcApi result')
     }
   },
+  /** 方案案例库：一次性从 localStorage 迁移至 userData JSON（补九 P1）。 */
+  caseStoreInit: async (payload: { legacyRaw: string | null }): Promise<{ migrated: boolean; count: number }> => {
+    const result = await ipcApi.request('workbench.case_store_init', payload)
+    if (typeof result !== 'object' || result === null || !('ok' in result)) throw new Error('Invalid IpcApi result')
+    if (result.ok === true && 'data' in result) return result.data as { migrated: boolean; count: number }
+    throw new Error('Invalid IpcApi result')
+  },
+  caseStoreList: async (): Promise<{ v: number; updatedAt: number; cases: unknown[] }> => {
+    const result = await ipcApi.request('workbench.case_store_list', {})
+    if (typeof result !== 'object' || result === null || !('ok' in result)) throw new Error('Invalid IpcApi result')
+    if (result.ok === true && 'data' in result) return result.data as { v: number; updatedAt: number; cases: unknown[] }
+    throw new Error('Invalid IpcApi result')
+  },
+  caseStoreSave: async (payload: { data: Record<string, unknown> }): Promise<{ saved: unknown }> => {
+    const result = await ipcApi.request('workbench.case_store_save', payload)
+    if (typeof result !== 'object' || result === null || !('ok' in result)) throw new Error('Invalid IpcApi result')
+    if (result.ok === true && 'data' in result) return result.data as { saved: unknown }
+    throw new Error('Invalid IpcApi result')
+  },
+  caseStoreRemove: async (payload: { id: string }): Promise<{ removed: boolean }> => {
+    const result = await ipcApi.request('workbench.case_store_remove', payload)
+    if (typeof result !== 'object' || result === null || !('ok' in result)) throw new Error('Invalid IpcApi result')
+    if (result.ok === true && 'data' in result) return result.data as { removed: boolean }
+    throw new Error('Invalid IpcApi result')
+  },
+  caseStoreClear: async (): Promise<{ cleared: boolean }> => {
+    const result = await ipcApi.request('workbench.case_store_clear', {})
+    if (typeof result !== 'object' || result === null || !('ok' in result)) throw new Error('Invalid IpcApi result')
+    if (result.ok === true && 'data' in result) return result.data as { cleared: boolean }
+    throw new Error('Invalid IpcApi result')
+  },
+  caseStoreExport: async (): Promise<{ savedPath: string }> => {
+    const result = await ipcApi.request('workbench.case_store_export', {})
+    if (typeof result !== 'object' || result === null || !('ok' in result)) throw new Error('Invalid IpcApi result')
+    if (result.ok === true && 'data' in result) return result.data as { savedPath: string }
+    throw new Error('Invalid IpcApi result')
+  },
   // IpcApi RPC channel — generic forwarder; the typed facade lives in src/renderer/ipc
   ipcApi
 }

@@ -43,7 +43,9 @@
     display:flex;align-items:center;
     padding:14px 20px;background:#FFFFFF;border-radius:16px;
     box-shadow:0 1px 2px rgba(0,0,0,.03), 0 6px 22px rgba(0,0,0,.05);
+    transition:box-shadow .15s ease;
   }
+  .topbar:hover{box-shadow:0 2px 6px rgba(0,0,0,.05),0 12px 28px rgba(0,0,0,.09)}
   .brand{display:flex;align-items:center;gap:16px;min-width:0}
   .brand-mark{width:48px;height:48px;flex:none;border-radius:13px;
     box-shadow:0 2px 8px rgba(15,110,86,.26),0 6px 18px rgba(15,110,86,.18)}
@@ -54,15 +56,15 @@
   .actions{display:flex;align-items:center;gap:10px}
   .btn{
     height:36px;padding:0 15px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;
-    font-size:13.5px;font-weight:500;transition:all .18s var(--ease);white-space:nowrap;
+    font-size:13.5px;font-weight:500;transition:all .15s ease;white-space:nowrap;
   }
   .btn svg{width:16px;height:16px;flex:none}
   .btn-primary{background:var(--green);color:#fff;box-shadow:0 1px 3px rgba(15,110,86,.32)}
-  .btn-primary:hover{background:var(--green-press)}
-  .btn-primary:active{transform:scale(.97)}
-  .btn-ghost{background:rgba(0,0,0,.05);color:var(--t1)}
-  .btn-ghost:hover{background:rgba(0,0,0,.09)}
-  .btn-ghost:active{transform:scale(.97)}
+  .btn-primary:hover{background:var(--green-press);transform:translateY(-1px);box-shadow:0 2px 6px rgba(15,110,86,.4)}
+  .btn-primary:active{transform:none;box-shadow:0 1px 3px rgba(15,110,86,.32)}
+  .btn-ghost{background:rgba(0,0,0,.05);color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .btn-ghost:hover{background:rgba(0,0,0,.09);transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .btn-ghost:active{transform:none;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   .btn-plain{color:var(--t2)}
   .btn-plain:hover{color:var(--t1);background:rgba(0,0,0,.05)}
   .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
@@ -95,13 +97,14 @@
     flex:1;min-height:0;margin:0 24px;background:var(--card);border-radius:var(--r);
     box-shadow:var(--sh-sm);overflow:auto;position:relative;
   }
-  table.grid{border-collapse:separate;border-spacing:0;width:100%;min-width:1120px;table-layout:fixed;font-size:13px}
+  table.grid{border-collapse:separate;border-spacing:0;width:100%;min-width:1080px;table-layout:fixed;font-size:13px}
   table.grid th{
     position:sticky;top:0;z-index:3;background:#FBFBFC;text-align:left;font-weight:600;
     color:var(--t2);font-size:12px;letter-spacing:.02em;white-space:nowrap;
-    padding:11px 14px;border-bottom:1px solid var(--line);
+    padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.08);
   }
-  table.grid td{padding:11px 14px;border-bottom:1px solid rgba(0,0,0,.045);vertical-align:middle;white-space:nowrap}
+  table.grid th.col-center,table.grid td.col-center{text-align:center}
+  table.grid td{padding:16px 14px;border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;white-space:nowrap}
   /* 长文本列：最多 2 行 + 省略号，完整内容走 title */
   table.grid td.cell-wrap{white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
   table.grid td.cell-wrap .clamp2{
@@ -110,10 +113,10 @@
   }
   /* 短列：定宽不换行，超长省略，不挤占相邻列 */
   table.grid td.cell-clip{overflow:hidden;text-overflow:ellipsis}
-  table.grid th.sticky,table.grid td.sticky{position:sticky;left:0;z-index:2;background:#fff;width:320px;min-width:300px;max-width:360px}
+  table.grid th.sticky,table.grid td.sticky{position:sticky;left:0;z-index:2;background:#fff;width:280px;min-width:260px;max-width:320px}
   table.grid th.sticky{z-index:4;background:#FBFBFC}
   table.grid th.sticky::after,table.grid td.sticky::after{
-    content:"";position:absolute;top:0;right:-1px;bottom:0;width:1px;background:var(--line);
+    content:"";position:absolute;top:0;right:-1px;bottom:0;width:1px;background:rgba(0,0,0,.08);
   }
   table.grid td.sticky{box-shadow:8px 0 12px -10px rgba(0,0,0,.22)}
   table.grid tbody tr{cursor:pointer;transition:background .13s}
@@ -280,29 +283,29 @@
   <div class="table-wrap">
     <table class="grid">
       <colgroup>
-        <col style="width:320px" />
-        <col style="width:9.3%" />
-        <col style="width:6.9%" />
-        <col style="width:7.7%" />
-        <col style="width:10.8%" />
-        <col style="width:9.2%" />
-        <col style="width:9.2%" />
-        <col style="width:7.7%" />
-        <col style="width:10%" />
-        <col style="width:6.2%" />
+        <col style="width:280px" />
+        <col style="width:8%" />
+        <col style="width:6%" />
+        <col style="width:7%" />
+        <col style="width:15%" />
+        <col style="width:12%" />
+        <col style="width:8%" />
+        <col style="width:7%" />
+        <col style="width:9%" />
+        <col style="width:5%" />
       </colgroup>
       <thead>
         <tr>
           <th class="sticky">SKU / 产品名称 / 功效码</th>
-          <th class="cell-wrap">产品系列</th>
-          <th class="cell-clip">产品类别</th>
-          <th class="cell-clip">规格净含量</th>
+          <th class="cell-wrap col-center">产品系列</th>
+          <th class="cell-clip col-center">产品类别</th>
+          <th class="cell-clip col-center">规格净含量</th>
           <th class="cell-wrap">适用肌肤问题</th>
           <th class="cell-wrap">使用流程位置</th>
-          <th class="cell-wrap">搭配角色</th>
-          <th class="cell-clip">建议零售价</th>
-          <th class="cell-clip">备案编号</th>
-          <th class="cell-clip">状态</th>
+          <th class="cell-wrap col-center">搭配角色</th>
+          <th class="cell-clip col-center">建议零售价</th>
+          <th class="cell-clip col-center">备案编号</th>
+          <th class="cell-clip col-center">状态</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -394,6 +397,13 @@
   function fmtTime(ts) {
     if (!ts) return '—';
     try { return new Date(ts).toLocaleString('zh-CN', { hour12: false }); } catch (e) { return '—'; }
+  }
+  /* 建议零售价显示层：¥ + 千分位；数据层仍纯数字 */
+  function fmtPrice(v) {
+    if (v == null || v === '') return '—';
+    var n = Number(v);
+    if (!isFinite(n)) return esc(v);
+    return '¥' + n.toLocaleString('en-US');
   }
 
   /* ---------- 存储 ---------- */
@@ -802,15 +812,15 @@
             (missImg ? '<span class="badge badge-miss">图片缺失</span>' : '') +
             (it.monitorNote ? '<span class="badge badge-note" title="' + esc(it.monitorNote) + '">预警</span>' : '') +
           '</span></div></div></td>' +
-        '<td class="cell-wrap" title="' + esc(it.series || '') + '"><span class="clamp2">' + esc(it.series || '—') + '</span></td>' +
-        '<td class="cell-clip">' + esc(it.category || '—') + '</td>' +
-        '<td class="cell-clip mono">' + esc(it.spec || '—') + '</td>' +
+        '<td class="cell-wrap col-center" title="' + esc(it.series || '') + '"><span class="clamp2">' + esc(it.series || '—') + '</span></td>' +
+        '<td class="cell-clip col-center">' + esc(it.category || '—') + '</td>' +
+        '<td class="cell-clip mono col-center">' + esc(it.spec || '—') + '</td>' +
         '<td class="cell-wrap" title="' + esc(it.concerns || '') + '"><span class="clamp2">' + (esc(it.concerns) || '—') + '</span></td>' +
         '<td class="cell-wrap" title="' + esc(it.flowPos || '') + '"><span class="clamp2">' + esc(it.flowPos || '—') + '</span></td>' +
-        '<td class="cell-wrap" title="' + esc(it.mechanism || '') + '"><span class="clamp2">' + esc(it.mechanism || '—') + '</span></td>' +
-        '<td class="cell-clip mono">' + esc(it.priceRetail || '—') + '</td>' +
-        '<td class="cell-clip mono" title="' + esc(it.recordNo || '') + '">' + esc(it.recordNo || '—') + '</td>' +
-        '<td class="cell-clip">' + esc(it.status) + '</td>' +
+        '<td class="cell-wrap col-center" title="' + esc(it.mechanism || '') + '"><span class="clamp2">' + esc(it.mechanism || '—') + '</span></td>' +
+        '<td class="cell-clip mono col-center">' + fmtPrice(it.priceRetail) + '</td>' +
+        '<td class="cell-clip mono col-center" title="' + esc(it.recordNo || '') + '">' + esc(it.recordNo || '—') + '</td>' +
+        '<td class="cell-clip col-center">' + esc(it.status) + '</td>' +
       '</tr>';
     }).join('');
     var empty = document.getElementById('empty');

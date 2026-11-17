@@ -900,7 +900,7 @@ export class ScreenshotOverlayService extends BaseService {
   private async showPermissionDialog(): Promise<void> {
     // The grant attaches to the running binary, which in development is the generic
     // Electron one — naming the product sends the user after a non-existent entry.
-    const appName = isDev ? 'Electron' : app.getName()
+    const appName = isDev ? 'Electron' : 'SkinBuddy Studio'
     const { response } = await dialog.showMessageBox({
       type: 'warning',
       title: t('dialog.screen_capture_permission.title'),
